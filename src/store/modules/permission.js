@@ -117,6 +117,28 @@ const GUARDRAIL_MENU = {
   children: []
 }
 
+// V9.28 M2.3 后处理引擎：枚举/关联候选识别 + 三处同步 + 命中度仪表盘（静态入口，正式权限走 sys_menu）。
+const POLISH_MENU = {
+  id: 'gen_polish',
+  title: '后处理引擎',
+  icon: 'el-icon-connection',
+  type: 2,
+  path: '/gen/polish',
+  component: 'gen/polish/index',
+  children: []
+}
+
+// V9.29 M2.4 验收巡检看板：逐页巡检 + 空表格 + 视觉回归 + 验收签名（静态入口，正式权限走 sys_menu）。
+const INSPECT_MENU = {
+  id: 'gen_inspect',
+  title: '截图验收',
+  icon: 'el-icon-camera',
+  type: 2,
+  path: '/gen/inspect',
+  component: 'gen/inspect/index',
+  children: []
+}
+
 // V9.23 MCP Server：连接配置、工具目录与调用审计静态入口。
 const MCP_MENU = {
   id: 'gen_mcp',
@@ -136,7 +158,7 @@ const FUNCTION_GROUPS = [
   { id: 'fg_project', title: '项目与数据', icon: 'el-icon-folder-opened', path: '/gen-project',
     order: ['/gen/project', '/gen/table', '/gen/i18n', '/gen/api-catalog', '/gen/mcp'] },
   { id: 'fg_spec', title: '规格与质量', icon: 'el-icon-document-checked', path: '/gen-spec',
-    order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/converge'] },
+    order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/polish', '/gen/inspect', '/gen/converge'] },
   { id: 'fg_template', title: '模板与范式', icon: 'el-icon-files', path: '/gen-template',
     order: ['/gen/template', '/gen/template-market', '/gen/template-impact', '@industry'] },
   { id: 'fg_build', title: '生成作业', icon: 'el-icon-set-up', path: '/gen-build',
@@ -155,7 +177,7 @@ const TITLE_OVERRIDES = {
 const STATIC_MENUS = [
   V95_AIBUILD_MENU, TEMPLATE_IMPACT_MENU, TEMPLATE_MARKET_MENU, SPEC_MENU, CONVERGE_MENU,
   INDUSTRY_PACK_MENU, INDUSTRY_INSTALL_MENU, INDUSTRY_INSTALLED_MENU, MCP_MENU,
-  CLARIFY_MENU, GUARDRAIL_MENU
+  CLARIFY_MENU, GUARDRAIL_MENU, POLISH_MENU, INSPECT_MENU
 ]
 
 function regroupMenus(serverRouters) {
