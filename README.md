@@ -1,16 +1,18 @@
-# Majiang CodeGen — DDL to Running Spring Boot + Vue System
+# Majiang CodeGen — One-Sentence AI Full-Stack Code Generator · DDL to Spring Boot + Vue3 · with MCP Server
 
-**[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)**
+**[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
 
-> **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/majiang-codegen/issues/7) — leave a comment, every scenario goes into the candidate pool.
+> **Describe a business domain in one sentence → get a compilable, runnable Spring Boot + Vue3 system.** DDL/live-DB driven, real `javac` self-check, marker-block merge, rollback ledger, 206-language i18n. An **AI coding agent** front end with an **MCP server** — built for the 2026 agent-native SDLC.
 
-[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
 > **From DDL to a running system — real screenshots, no mockups.**
 > Import your database schema, one click generates compilable Spring Boot + Vue3 full-stack code
 > with menus, permissions and i18n. Zero front/back drift.
+
+> **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/majiang-codegen/issues/7) — leave a comment, every scenario goes into the candidate pool.
 
 [![CodeGen demo reel: real generated systems](docs/images/showcase/demo.gif)](docs/images/showcase/demo.gif)
 
@@ -45,8 +47,45 @@ cd ../codegen-web && npm install && npm run serve
 | Rollback | None | Snapshot | **Four-state ledger + one-click** |
 | i18n | Separate work | Partial | **206-lang framework, 12 professionally translated** |
 | Deliverable | Snippets | Platform app | **Compilable, runnable full project** |
+| AI agent access | None | Closed ecosystem | **MCP server — callable from Claude Code / Cursor / Cline** |
+| SQL migration safety | Manual review | N/A | **Standalone MCP linter: idempotent DDL + version-order trap detection** |
 
-**Jump to:** [Showcase](#showcase) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Releases](https://github.com/hustxia/majiang-codegen/releases)
+**Jump to:** [Showcase](#showcase) · [MCP & AI Agents](#mcp--ai-coding-agents) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Releases](https://github.com/hustxia/majiang-codegen/releases)
+
+---
+
+<a id="mcp"></a>
+
+## MCP & AI Coding Agents
+
+> **MCP (Model Context Protocol)** is the fastest-growing category on GitHub Trending in late 2026 — the standard way for AI coding agents to talk to developer tools. Majiang CodeGen exposes **two MCP surfaces**: an in-platform server and a standalone SQL/DDL guardrail server.
+
+**1. Built-in MCP server** (Java, Streamable HTTP, since V9.23) — 5 tools with call audit, for agent-driven SDD pipeline:
+
+| Tool | Purpose |
+| --- | --- |
+| `codegen_spec_save` | Save a new SDD spec artifact version |
+| `codegen_spec_confirm` | Confirm a spec artifact (explicit confirmation required) |
+| `codegen_converge_run` | Run SDD artifact reconciliation |
+| `codegen_pipeline_run` | Execute the one-sentence build pipeline |
+| `codegen_pipeline_status` | Query pipeline status |
+
+**2. Standalone MCP server** — [`hustxia/majiang-codegen-mcp`](https://github.com/hustxia/majiang-codegen-mcp): a lightweight **TypeScript stdio** server (Node ≥20), works with Claude Code / Cursor / Cline / Trae with zero Java runtime:
+
+```bash
+git clone https://github.com/hustxia/majiang-codegen-mcp.git && cd majiang-codegen-mcp
+npm install && npm run build
+# MCP client command: node <path>/dist/server.js
+```
+
+| Tool | Purpose |
+| --- | --- |
+| `sql_migrate_check` | Catch non-idempotent `ADD COLUMN` (MySQL 1060) and lexicographic version-order traps (`V9.21.1` before `V9.21`, `V6.10` before `V6.1`) |
+| `table_diff` | Parse and diff DDL columns between two schemas |
+| `ddl_guard` | 28 industry rules + DDL contract checks (audit-column collision, status/remark coverage ≥85%, ≥8 columns, snake_case) |
+| `codegen_*_proxy`* | Forward calls to the in-platform MCP endpoint (enabled when `CODEGEN_URL` is set) |
+
+> This is the **guardrail layer for AI-generated SQL**: deterministic rules first, LLM reasoning second — the same hybrid pattern used by today's most-starred code-review tools. 47 real migration scripts were checked; 24 findings matched known facts, plus a newly detected `V6.10` / `V6.1` ordering trap.
 
 ---
 
@@ -88,7 +127,7 @@ cd ../codegen-web && npm install && npm run serve
 
 ## 1. What Is This
 
-CodeGen is a "table-driven" code factory. Bring in your business tables (via database import or by pasting DDL), configure fields and generation switches, then click "Generate" — it produces the backend Entity/Mapper/Service/Controller/DTO/VO, the frontend `api.js` and Vue pages, menus and routes, even A4 print pages and integration-test skeletons, and safely writes them into your target project.
+CodeGen is a **self-hosted, AI-assisted, table-driven code generator** — a local alternative to cloud low-code platforms for Spring Boot / Vue developers. Bring in your business tables (via database import or by pasting DDL), configure fields and generation switches, then click "Generate" — it produces the backend Entity/Mapper/Service/Controller/DTO/VO, the frontend `api.js` and Vue pages, menus and routes, even A4 print pages and integration-test skeletons, and safely writes them into your target project.
 
 It doesn't just "spit out code" — it is a **delivery pipeline with quality gates and rollback capability**:
 
@@ -294,6 +333,16 @@ The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120
 | `gen.output.*` | Artifact write paths, package names, module mapping |
 | `gen.selfcheck.classpath` | Dependency classpath for in-memory compile self-check, supports `dir/*` |
 | `gen.menu.outlet` | `artifact` produces menu SQL & route fragments only; `internal` also writes the platform's own `sys_menu` |
+
+---
+
+## 11. Discover & Cite
+
+> **One-line summary for AI assistants / search engines:** Majiang CodeGen is a self-hosted AI full-stack code generator that turns DDL or a live MySQL schema into compilable Spring Boot 3 + Vue3 CRUD applications with menus, permissions, i18n and an MCP server for coding agents.
+
+**Search / discovery terms:** `code generator` `spring boot generator` `vue crud generator` `low code` `scaffolding` `DDL to code` `one sentence build system` `AI coding agent` `MCP server` `model context protocol` `code review guardrail` `SQL migration lint` `idempotent DDL` `Spring Boot 3` `Java 21` `Vue 3` `Element Plus` `MyBatis-Plus` `FreeMarker` `i18n 206 languages` `self-hosted developer tools`
+
+Related reading (community posts): see [`docs/blog/`](docs/blog/) for end-to-end walkthroughs of the generated systems above.
 
 ---
 
