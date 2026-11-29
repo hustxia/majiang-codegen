@@ -49,6 +49,7 @@ jobs:
         run: echo "CG_MYSQL=$(command -v mysql)" >> "$GITHUB_ENV"
 
       # 部分迁移脚本带 UTF-8 BOM，MySQL 8.0 会当成非法字符；测试库统一去 BOM
+      # 版本排序按数字段而非文件名字典序：V9.21__ 必须先于 V9.21.1__/V9.21.2__（否则种子表不存在）
       - name: 初始化测试库 gen_platform_test
         run: |
           python3 - <<'PY'
@@ -122,4 +123,45 @@ jobs:
             target/verify-shots/
             target/verify-diff/
             target/verify-center/
+          retention-days: 7
+
+  # V9.16 冒烟门禁：Docker/H2/演示页静态契约 + H2 profile 真启动 + admin 登录。
+  # 静态层秒级返回；动态层打包后起 jar 指向内存库，不依赖 MySQL/Docker daemon。
+  smoke-v916:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 静态冒烟（Docker/H2/演示页契约）
+        run: node scripts/smoke-v9.16.mjs
+
+      - name: 打包 fat jar（供 H2 动态冒烟）
+        run: mvn -B -q package -DskipTests
+
+      - name: 动态冒烟（H2 真启动 + admin 登录）
+        run: node scripts/smoke-v9.16.mjs --with-server
+
+      # V9.17~V9.19：能力包/质量/建模三域契约 + 工具链实跑 + 新增端点动态验证
+      - name: 冒烟 V9.17~V9.19（静态契约 + i18n/dir-diff 工具链）
+        run: node scripts/smoke-v9.17-19.mjs
+
+      - name: 动态冒烟 V9.17~V9.19（新增端点，复用已打包 jar）
+        run: node scripts/smoke-v9.17-19.mjs --with-server
+
+      - name: 归档冒烟报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-v916-report
+          path: logs/smoke/
           retention-days: 7

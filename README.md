@@ -1,67 +1,56 @@
-# Majiang · Code Generator (CodeGen) — Project Introduction
+# Majiang CodeGen — DDL to Running Spring Boot + Vue System
 
-**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
+**[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)**
 
 > **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/majiang-codegen/issues/7) — leave a comment, every scenario goes into the candidate pool.
 
-[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![demo live](https://img.shields.io/badge/demo-live-2563eb.svg)](https://hustxia.github.io/majiang-codegen/) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
-
-> **Try it first:** [open the live demo](https://hustxia.github.io/majiang-codegen/) — real generated-system homepages and the V9.15 dashboard, no signup and no install. If it saves you a day of CRUD wiring, a Star helps other developers find it.
-> **[简体中文文档 →](README_ZH.md)** · **[Watch Releases →](https://github.com/hustxia/majiang-codegen/releases)** (get notified for new versions)
-
-**From DDL to a running system — real screenshots, no mockups:**
-
-[![CodeGen demo reel: 8 real generated systems](docs/images/showcase/demo.gif)](docs/images/showcase/demo.gif)
+[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
-## At a glance
+> **From DDL to a running system — real screenshots, no mockups.**
+> Import your database schema, one click generates compilable Spring Boot + Vue3 full-stack code
+> with menus, permissions and i18n. Zero front/back drift.
 
-**CodeGen turns a database schema into a complete Spring Boot + Vue business system — code that compiles, runs, and ships with menus, permissions and i18n.**
+[![CodeGen demo reel: real generated systems](docs/images/showcase/demo.gif)](docs/images/showcase/demo.gif)
 
-- **Table-driven, not prompt-driven** — import DDL or connect your DB; one click generates Entity / Mapper / Service / Controller / DTO / VO, Vue pages, routes and menus from the same metadata, so front end and back end never drift apart.
-- **Quality gates built in** — real `javac` self-check, structural contract checks, `.gen-backup` batch backups, marker-block merge that preserves hand-written code, and a four-state ledger with one-click rollback.
-- **One-sentence system build** — a 12-step pipeline takes you from a plain-language description to a running system: create DB → scaffold → generate → seed data → register menus.
-- **Proven across industries** — full systems generated end to end for public security, apparel ERP, HR and manufacturing MES (screenshots below); generated pages support 206 languages out of the box.
+---
 
-**Jump to:** [Showcase](#showcase) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Contributing](CONTRIBUTING.md)
-
-<details>
-<summary><b>Why CodeGen? Comparison with other approaches</b></summary>
-
-| Dimension | Traditional CRUD generator | Low-code platform | Prompt-only tool | CodeGen |
-| --- | --- | --- | --- | --- |
-| Input | One-table config | Drag-and-drop model | Natural language | DDL / live DB connection |
-| Front/back consistency | Manually aligned | Platform-internal | Not guaranteed | Same metadata, zero drift |
-| Compile self-check | Rare | Platform-managed | None | Real `javac` self-check |
-| Merge with existing code | Overwrite risk | Platform lock-in | N/A | Marker-block merge preserves hand-written code |
-| Rollback | None | Platform snapshot | None | Four-state ledger + one-click rollback |
-| i18n | Separate work | Partial | Model-dependent | 206-language framework, 12 professionally translated |
-| Deliverable | Code snippets | Platform-only app | Text | Compilable, runnable full project |
-
-</details>
-
-**60-second quick start** (commands verified; full guide in [Quick Start](#10-quick-start)):
+## 60-Second Start
 
 ```bash
+# 1. Create DB & seed
 mysql -uroot -p -e "CREATE DATABASE gen_platform DEFAULT CHARSET utf8mb4;"
 mysql -uroot -p gen_platform < docs/sql/V1.0__init.sql
+
+# 2. Run backend
 cp src/main/resources/application-local.yml.example src/main/resources/application-local.yml
-mvn package -DskipTests
-java -jar target/codegen-server.jar
+mvn package -DskipTests && java -jar target/codegen-server.jar
+
+# 3. Run frontend
+cd ../codegen-web && npm install && npm run serve
+# Open http://localhost:9530  →  admin / admin123
 ```
-
-Then `cd ../codegen-web && npm install && npm run serve`, open `http://localhost:9530`, login `admin / admin123`.
-
-> Stuck? Open a [Discussion](https://github.com/hustxia/majiang-codegen/discussions) with the full error message. If this saved you time, a Star helps other developers find it.
 
 ---
 
-> **Language support**: generated systems ship with full-page internationalization built in. The framework supports switching and fallback across **206 languages**; **12 are professionally translated** (zh-CN, en-US, ja-JP, ko-KR, fr-FR, de-DE, es-ES, ar-SA, ru-RU, pt-BR, id-ID, vi-VN), and all others fall back to Simplified Chinese. Want to contribute a translation? See [`多语言项目介绍/CONTRIBUTING.md`](多语言项目介绍/CONTRIBUTING.md).
+## What Makes CodeGen Different
 
-> A **code generator** and **low-code scaffold** for **Spring Boot 3 + Vue3**: starting from database table structures (DDL-to-code), it produces **compilable, runnable, menu-and-permission-ready** front-end and back-end CRUD, and supports a **one-sentence system build** — the full delivery loop of writing to disk, backup, ledgering and rollback.
+| Dimension | Traditional Generator | Low-code Platform | CodeGen |
+|---|---|---|---|
+| Input | One-table config | Drag-and-drop | **DDL / live DB** |
+| Front/back drift | Manual fix | Locked in | **Same metadata → zero drift** |
+| Compile self-check | Rare | Platform-internal | **Real `javac` self-check** |
+| Merge with existing | Overwrite risk | Locked in | **Marker-block + three-way merge** |
+| Rollback | None | Snapshot | **Four-state ledger + one-click** |
+| i18n | Separate work | Partial | **206-lang framework, 12 professionally translated** |
+| Deliverable | Snippets | Platform app | **Compilable, runnable full project** |
 
-GitHub: https://github.com/hustxia/majiang-codegen
+**Jump to:** [Showcase](#showcase) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Releases](https://github.com/hustxia/majiang-codegen/releases)
+
+---
+
+> **Language support**: the framework covers **206 languages**; **12 are professionally translated** (zh-CN, en-US, ja-JP, ko-KR, fr-FR, de-DE, es-ES, ar-SA, ru-RU, pt-BR, id-ID, vi-VN). Generated pages fall back gracefully when a language is not translated. Want to contribute? See [`多语言项目介绍/CONTRIBUTING.md`](多语言项目介绍/CONTRIBUTING.md).
 
 <a id="showcase"></a>
 
@@ -326,6 +315,7 @@ The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120
 ## 14. Author & Support
 
 - **Author**: a Chinese programmer (independent developer)
+- **Repositories**: [GitHub](https://github.com/hustxia/majiang-codegen) · [Gitee](https://gitee.com/hustxiayuhong/CodeGen.git)
 - **Email**: `hustxiayuhong@126.com`
 - **Technical support**: please write your email **in Chinese**, including the problem description, runtime environment (JDK / MySQL / version) and reproduction steps
 
