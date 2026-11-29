@@ -77,6 +77,10 @@ cd ../codegen-web && npm install && npm run serve
 **2. 独立 MCP Server** —— [`hustxia/majiang-codegen-mcp`](https://github.com/hustxia/majiang-codegen-mcp)：轻量 **TypeScript stdio** 服务（Node ≥20），Claude Code / Cursor / Cline / Trae 都能接，无需 Java 环境：
 
 ```bash
+# 零配置接入（已发布到 npm）：
+#   { "command": "npx", "args": ["-y", "majiang-codegen-mcp"] }
+# 或全局安装：npm i -g majiang-codegen-mcp
+# 贡献者源码构建：
 git clone https://github.com/hustxia/majiang-codegen-mcp.git && cd majiang-codegen-mcp
 npm install && npm run build
 # MCP 客户端命令：node <path>/dist/server.js

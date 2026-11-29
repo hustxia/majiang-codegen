@@ -77,6 +77,10 @@ cd ../codegen-web && npm install && npm run serve
 **2. Standalone MCP server** — [`hustxia/majiang-codegen-mcp`](https://github.com/hustxia/majiang-codegen-mcp): a lightweight **TypeScript stdio** server (Node ≥20), works with Claude Code / Cursor / Cline / Trae with zero Java runtime:
 
 ```bash
+# Zero-config client entry (published on npm):
+#   { "command": "npx", "args": ["-y", "majiang-codegen-mcp"] }
+# Or install globally: npm i -g majiang-codegen-mcp
+# Source build for contributors:
 git clone https://github.com/hustxia/majiang-codegen-mcp.git && cd majiang-codegen-mcp
 npm install && npm run build
 # MCP client command: node <path>/dist/server.js
