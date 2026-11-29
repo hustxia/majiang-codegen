@@ -8,6 +8,6 @@
 
   如果这个工具帮你省下了写 CRUD 的时间，
   欢迎去 GitHub 点个 Star，让更多开发者看到它：
-      https://github.com/hustxia/CodeGen
+      https://github.com/hustxia/majiang-codegen
   在线演示（浏览器直接看，无需安装）：
-      https://hustxia.github.io/CodeGen/
+      https://hustxia.github.io/majiang-codegen/

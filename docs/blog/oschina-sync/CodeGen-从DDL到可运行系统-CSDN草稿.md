@@ -1,7 +1,7 @@
 # 从 DDL 到可运行系统：我用代码生成器把 79 张表变成了一个真实警务平台
 
-> CSDN 草稿 · 对应仓库：https://github.com/hustxia/CodeGen （觉得有用请点个 Star ⭐）
-> 在线演示：https://hustxia.github.io/CodeGen/ （浏览器直接看真实生成效果，无需安装）
+> CSDN 草稿 · 对应仓库：https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star ⭐）
+> 在线演示：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装）
 > 发布前请：替换本地截图为图床链接；首尾钩子块不可删（见 docs/blog/文章钩子模板-每篇必加.md）；提交后把 GitHub 主页 Homepage 指到本文。
 
 ## 开篇：为什么又写一个代码生成器
@@ -24,7 +24,7 @@ CRUD 生成器很多，但真正让人头疼的不是"生成几张页面的代�
 - 智慧 HR：组织、考勤、薪酬
 - 制造 MES：工单、批次追溯
 
-在线演示首页：https://hustxia.github.io/CodeGen/
+在线演示首页：https://hustxia.github.io/majiang-codegen/
 
 ![村务系统首页](images/01-home.png)
 
@@ -74,6 +74,6 @@ java -jar target/codegen-server.jar
 
 ## 如果这个项目帮到了你
 
-- **点个 Star** ⭐：https://github.com/hustxia/CodeGen —— 让更多开发者少写一天 CRUD
-- **先看效果再决定**：[在线演示](https://hustxia.github.io/CodeGen/) 展示四套真实生成系统的首页与 V9.15 数据看板
-- **遇到问题**：提 [Discussions](https://github.com/hustxia/CodeGen/discussions) 或 Issue，我会回复
+- **点个 Star** ⭐：https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD
+- **先看效果再决定**：[在线演示](https://hustxia.github.io/majiang-codegen/) 展示四套真实生成系统的首页与 V9.15 数据看板
+- **遇到问题**：提 [Discussions](https://github.com/hustxia/majiang-codegen/discussions) 或 Issue，我会回复

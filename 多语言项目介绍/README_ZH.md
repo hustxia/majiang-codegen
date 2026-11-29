@@ -7,7 +7,7 @@
 > 面向 **Spring Boot + Vue** 的多工程代码生成器：从数据库表结构出发，产出**可编译、可运行、带菜单权限**的前后端业务代码，并负责写盘、备份、记账、回滚的完整交付闭环。
 
 ---
-github 地址：https://github.com/hustxia/CodeGen
+github 地址：https://github.com/hustxia/majiang-codegen
 
 
 > **当前版本 V9.8 · 多流水线并发运行 + 启动恢复：`PipelineRunGate` 全局并发上限（`max-running`）与同系统互斥取代单线程执行器 + 全局运行标记；服务重启后处于 `running` 的孤儿流水线自动置 failed。此前版本：V9.7 快速建表（骨架生成实测提速约 3.6 倍 + 电商/ERP/CRM/CMS 行业模板库）、V9.6 大型/超大型分批建模任务、V9.5 AI 建表推荐与人工确认、V9.4 分阶段确认**

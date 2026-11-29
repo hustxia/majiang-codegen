@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue**-ისთვის განკუთვნილი მრავალპროექტული კოდის გენერატორი: მონაცემთა ბაზის ცხრილის სტრუქტურებიდან გამომდინარე, იგი ქმნის **კომპილირებად, გასაშვებ** ბიზნეს კოდს წინა და უკანა ნაწილისთვის მენიუებითა და უფლებებით, და მართავს მიწოდების სრულ ციკლს დისკზე ჩაწერიდან, სარეზერვო ასლიდან, ლეჯერიდან და უკან დაბრუნებიდან.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **Current version V9.2 · ტესტირების ცენტრი & ვერიფიკაციის ცენტრი · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · მოვლადობის რეფაქტორინგი · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

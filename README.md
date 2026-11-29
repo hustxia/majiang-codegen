@@ -1,10 +1,10 @@
 # Majiang CodeGen — DDL to Running Spring Boot + Vue System
 
-**[Live Demo](https://hustxia.github.io/CodeGen/)** · **[GitHub](https://github.com/hustxia/CodeGen)** · **[简体中文](README_ZH.md)**
+**[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)**
 
-> **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/CodeGen/issues/7) — leave a comment, every scenario goes into the candidate pool.
+> **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/majiang-codegen/issues/7) — leave a comment, every scenario goes into the candidate pool.
 
-[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/CodeGen/releases) [![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/CodeGen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -46,7 +46,7 @@ cd ../codegen-web && npm install && npm run serve
 | i18n | Separate work | Partial | **206-lang framework, 12 professionally translated** |
 | Deliverable | Snippets | Platform app | **Compilable, runnable full project** |
 
-**Jump to:** [Showcase](#showcase) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Releases](https://github.com/hustxia/CodeGen/releases)
+**Jump to:** [Showcase](#showcase) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Releases](https://github.com/hustxia/majiang-codegen/releases)
 
 ---
 
@@ -315,7 +315,7 @@ The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120
 ## 14. Author & Support
 
 - **Author**: a Chinese programmer (independent developer)
-- **Repositories**: [GitHub](https://github.com/hustxia/CodeGen) · [Gitee](https://gitee.com/hustxiayuhong/CodeGen.git)
+- **Repositories**: [GitHub](https://github.com/hustxia/majiang-codegen) · [Gitee](https://gitee.com/hustxiayuhong/CodeGen.git)
 - **Email**: `hustxiayuhong@126.com`
 - **Technical support**: please write your email **in Chinese**, including the problem description, runtime environment (JDK / MySQL / version) and reproduction steps
 

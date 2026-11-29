@@ -3,8 +3,8 @@
 > 一个高校教务场景的完整实战：11 个业务域建模 → 12 步流水线生成 → 66 页菜单规划 → 真实业务演示数据 → OBE 达成度评价闭环。
 > 附 6 张系统实拍截图，以及 5 个真实踩坑记录和修法。
 
-> **代码仓库**：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/CodeGen （觉得有用请点个 Star ⭐）
-> **在线演示**：https://hustxia.github.io/CodeGen/ （浏览器直接看真实生成效果，无需安装任何东西）
+> **代码仓库**：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star ⭐）
+> **在线演示**：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装任何东西）
 
 ---
 
@@ -168,7 +168,7 @@
 
 ## 如果这个项目帮到了你
 
-- **点个 Star** ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需代理，顺手一点）｜ GitHub https://github.com/hustxia/CodeGen —— 让更多开发者少写一天 CRUD
+- **点个 Star** ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需代理，顺手一点）｜ GitHub https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD
 - **国内克隆**：直接用 Gitee 镜像：`git clone https://gitee.com/hustxiayuhong/CodeGen.git`
-- **先看效果再决定**：[在线演示](https://hustxia.github.io/CodeGen/) 展示真实生成系统的首页与数据看板
-- **遇到问题**：提 [Discussions](https://github.com/hustxia/CodeGen/discussions) 或 Issue，我会回复
+- **先看效果再决定**：[在线演示](https://hustxia.github.io/majiang-codegen/) 展示真实生成系统的首页与数据看板
+- **遇到问题**：提 [Discussions](https://github.com/hustxia/majiang-codegen/discussions) 或 Issue，我会回复

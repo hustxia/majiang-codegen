@@ -37,8 +37,8 @@
 摘要：这是「一句话建系统」系列的第三篇实战。如果说智慧警务考验的是"表要真"，那服装 ERP 考验的就是"表要专业"——款色码矩阵、BOM 齐套、缸号批次、铺补调、售罄率翻单，每一个都是服装行业特有的硬骨头。本文记录从一份《服装 ERP 功能清单》（14 模块 / 137 功能点）出发，先结构化建模出 <strong>71 张业务表 + 15 张通用表（1137 字段）</strong>，再用自研代码生成器跑完 12 步流水线，最终交付 <strong>14 业务域、71 个页面、71 页全有数据、71 张功能截图</strong> 的完整系统。重点复盘建模方法与四个极具服装行业特色的坑，适合做低代码平台、行业 ERP 建模、或需要快速交付复杂业务系统的同学参考。
 </blockquote>
 <div style="border-left:4px solid #2563eb;background:#eff6ff;padding:10px 14px;margin:14px 0;font-size:15px;line-height:1.7">
-<b>代码仓库</b>：GitHub <a href="https://github.com/hustxia/CodeGen">github.com/hustxia/CodeGen</a> ｜ 国内镜像 Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a>（觉得有用请点个 Star ⭐）<br>
-<b>在线演示</b>：<a href="https://hustxia.github.io/CodeGen/">hustxia.github.io/CodeGen</a>（浏览器直接看真实生成效果，无需安装任何东西）
+<b>代码仓库</b>：GitHub <a href="https://github.com/hustxia/majiang-codegen">github.com/hustxia/majiang-codegen</a> ｜ 国内镜像 Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a>（觉得有用请点个 Star ⭐）<br>
+<b>在线演示</b>：<a href="https://hustxia.github.io/majiang-codegen/">hustxia.github.io/majiang-codegen</a>（浏览器直接看真实生成效果，无需安装任何东西）
 </div>
 
 
@@ -212,9 +212,9 @@ elif 'status' in col.name or 'type' in col.name and col.type.startswith('varchar
 <hr>
 <div style="border-left:4px solid #f59e0b;background:#fffbeb;padding:10px 14px;margin:14px 0;font-size:15px;line-height:1.8">
 <b>如果这个项目帮到了你</b><br>
-- <b>点个 Star</b> ⭐：GitHub <a href="https://github.com/hustxia/CodeGen">github.com/hustxia/CodeGen</a> ｜ Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a> —— 让更多开发者少写一天 CRUD<br>
+- <b>点个 Star</b> ⭐：GitHub <a href="https://github.com/hustxia/majiang-codegen">github.com/hustxia/majiang-codegen</a> ｜ Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a> —— 让更多开发者少写一天 CRUD<br>
 - <b>国内克隆慢</b>：没有代理请直接用 Gitee 镜像：<code>git clone https://gitee.com/hustxiayuhong/CodeGen.git</code><br>
-- <b>先看效果再决定</b>：<a href="https://hustxia.github.io/CodeGen/">在线演示</a> 展示四套真实生成系统的首页与数据看板
+- <b>先看效果再决定</b>：<a href="https://hustxia.github.io/majiang-codegen/">在线演示</a> 展示四套真实生成系统的首页与数据看板
 </div>
 
 <div class="footer">

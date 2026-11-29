@@ -6,7 +6,7 @@
 
 > ബഹു-പ്രോജക്റ്റ് കോഡ് ജനറേറ്റർ **Spring Boot + Vue** നുള്ളത്: ഡാറ്റാബേസ് ടേബിൾ ഘടനകളിൽ നിന്ന് ആരംഭിച്ച്, ഇത് **കംപൈൽ ചെയ്യാവുന്ന, പ്രവർത്തിപ്പിക്കാവുന്ന, മെനു-ആൻഡ്-അനുമതി-റെഡി** ഫ്രണ്ട്-എൻഡും ബാക്ക്-എൻഡ് ബിസിനസ് കോഡും ഉത്പാദിപ്പിക്കുകയും, ഡിസ്കിൽ എഴുതുന്നത്, ബാക്കപ്പ്, ലെഡ്ജർ ചെയ്യൽ, റോൾബാക്ക് എന്നിവയുടെ പൂർണ്ണ ഡെലിവറി ലൂപ്പ് കൈകാര്യം ചെയ്യുകയും ചെയ്യുന്നു.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **നിലവിലെ പതിപ്പ് V9.2 · പരിശോധനാ കേന്ദ്രം & സ്ഥിരീകരണ കേന്ദ്രം · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · പരിപാലനക്ഷമത പുനഃക്രമീകരണം · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

@@ -37,8 +37,8 @@
 摘要：本文记录了一次完整的「一句话建系统」实战——从一份《智慧警务系统功能设计》文档出发，用自研 V9.4 代码生成器落地出一套含 <strong>12 个业务域、64 张真实业务表、64 个前端页面、69 个后端接口</strong> 的可运行系统。重点复盘了三个极具迷惑性的坑：AI stub 导致「库表对了但页面是模板」、字典表缺失导致「下拉永远为空」、MySQL 保留字 <code>rank</code> 导致「单表 500 / 页面空列表」，并给出全量验收方法。适合正在做低代码平台、代码生成器、或需要快速交付业务系统的同学参考。
 </blockquote>
 <div style="border-left:4px solid #2563eb;background:#eff6ff;padding:10px 14px;margin:14px 0;font-size:15px;line-height:1.7">
-<b>代码仓库</b>：GitHub <a href="https://github.com/hustxia/CodeGen">github.com/hustxia/CodeGen</a> ｜ 国内镜像 Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a>（觉得有用请点个 Star ⭐）<br>
-<b>在线演示</b>：<a href="https://hustxia.github.io/CodeGen/">hustxia.github.io/CodeGen</a>（浏览器直接看真实生成效果，无需安装任何东西）
+<b>代码仓库</b>：GitHub <a href="https://github.com/hustxia/majiang-codegen">github.com/hustxia/majiang-codegen</a> ｜ 国内镜像 Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a>（觉得有用请点个 Star ⭐）<br>
+<b>在线演示</b>：<a href="https://hustxia.github.io/majiang-codegen/">hustxia.github.io/majiang-codegen</a>（浏览器直接看真实生成效果，无需安装任何东西）
 </div>
 
 
@@ -194,9 +194,9 @@ UNION ALL ...</code></pre>
 <hr>
 <div style="border-left:4px solid #f59e0b;background:#fffbeb;padding:10px 14px;margin:14px 0;font-size:15px;line-height:1.8">
 <b>如果这个项目帮到了你</b><br>
-- <b>点个 Star</b> ⭐：GitHub <a href="https://github.com/hustxia/CodeGen">github.com/hustxia/CodeGen</a> ｜ Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a> —— 让更多开发者少写一天 CRUD<br>
+- <b>点个 Star</b> ⭐：GitHub <a href="https://github.com/hustxia/majiang-codegen">github.com/hustxia/majiang-codegen</a> ｜ Gitee <a href="https://gitee.com/hustxiayuhong/CodeGen">gitee.com/hustxiayuhong/CodeGen</a> —— 让更多开发者少写一天 CRUD<br>
 - <b>国内克隆慢</b>：没有代理请直接用 Gitee 镜像：<code>git clone https://gitee.com/hustxiayuhong/CodeGen.git</code><br>
-- <b>先看效果再决定</b>：<a href="https://hustxia.github.io/CodeGen/">在线演示</a> 展示四套真实生成系统的首页与数据看板
+- <b>先看效果再决定</b>：<a href="https://hustxia.github.io/majiang-codegen/">在线演示</a> 展示四套真实生成系统的首页与数据看板
 </div>
 
 <div class="footer">

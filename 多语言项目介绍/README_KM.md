@@ -6,7 +6,7 @@
 
 > ម៉ាស៊ីនបង្កើតកូដសម្រាប់ពហុគម្រោងសម្រាប់ **Spring Boot + Vue**: ចាប់ផ្តើមពីរចនាសម្ព័ន្ធតារាងមូលដ្ឋានទិន្នន័យ វាបង្កើតកូដអាជីវកម្មផ្នែកខាងមុខ និងខាងក្រោយ ដែល **អាចចងក្រង និងអាចប្រតិបត្តិបាន** ជាមួយនឹងម៉ឺនុយ និងសិទ្ធិ ហើយគ្រប់គ្រងវដ្តនៃការផ្តល់ពេញលេញនៃការសរសេរទៅឌីស ចម្លងបម្រុង សៀវភៅគណនី (ledger) និងការត្រឡប់មកវិញ។
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **Current version V9.2 · មជ្ឈមណ្ឌលសាកល្បង និងផ្ទៀងផ្ទាត់ · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · ការរៀបចំឡើងវិញដើម្បីងាយថែទាំ · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

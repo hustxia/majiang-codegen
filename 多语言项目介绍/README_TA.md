@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue** க்கான பல திட்ட குறியீடு உருவாக்கி: தரவுத்தள அட்டவணை அமைப்புகளிலிருந்து தொடங்கி, **தொகுக்கக்கூடிய, இயக்கக்கூடிய** முன் மற்றும் பின் இறுதி வணிக குறியீட்டை மெனுக்கள் மற்றும் உரிமைகளுடன் உருவாக்குகிறது, மற்றும் வட்டில் எழுதுதல், காப்புப்பிரதி, லெட்ஜர் மற்றும் திரும்பப்பெறுதல் ஆகிய முழுமையான வழங்கல் சுழற்சியை கையாளுகிறது.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **தற்போதைய பதிப்பு V9.2 · சோதனை மையம் & சரிபார்ப்பு மையம் · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · பராமரிப்புத்திறன் மறுசீரமைப்பு · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

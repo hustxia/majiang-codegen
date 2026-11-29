@@ -7,7 +7,7 @@
 > **Spring Boot + Vue** 대상 멀티 프로젝트 코드 생성기: 데이터베이스 테이블 구조에서 출발하여 **컴파일 가능하고 실행 가능하며 메뉴·권한까지 갖춘** 프론트엔드/백엔드 비즈니스 코드를 생성하고, 디스크 기록, 백업, 대장(台账) 기록, 롤백까지 아우르는 완전한 전달 루프를 책임집니다.
 
 ---
-GitHub 주소: https://github.com/hustxia/CodeGen
+GitHub 주소: https://github.com/hustxia/majiang-codegen
 
 > **현재 버전 V9.2 · 테스트 센터 및 검증 허브 · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · 유지보수성 리팩터링 · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**
