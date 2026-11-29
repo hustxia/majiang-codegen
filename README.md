@@ -52,6 +52,8 @@ cd ../codegen-web && npm install && npm run serve
 
 **Jump to:** [Showcase](#showcase) · [MCP & AI Agents](#mcp--ai-coding-agents) · [Quick Start](#10-quick-start) · [Latest updates](#12-latest-updates) · [Releases](https://github.com/hustxia/majiang-codegen/releases)
 
+> 📖 **MCP 调用示范文档**：[`docs/MCP调用示范.md`](docs/MCP调用示范.md) —— 两套 Server 的客户端配置、完整 JSON-RPC 报文、8 个工具参数表、端到端实战与错误排查，可直接复制运行。
+
 ---
 
 <a id="mcp"></a>
@@ -59,6 +61,8 @@ cd ../codegen-web && npm install && npm run serve
 ## MCP & AI Coding Agents
 
 > **MCP (Model Context Protocol)** is the fastest-growing category on GitHub Trending in late 2026 — the standard way for AI coding agents to talk to developer tools. Majiang CodeGen exposes **two MCP surfaces**: an in-platform server and a standalone SQL/DDL guardrail server.
+>
+> 📖 **Full walkthrough with copy-paste JSON-RPC examples: [`docs/MCP调用示范.md`](docs/MCP调用示范.md)** — client setup, all 8 tool schemas, end-to-end pipeline calls, and troubleshooting.
 
 **1. Built-in MCP server** (Java, Streamable HTTP, since V9.23) — 5 tools with call audit, for agent-driven SDD pipeline:
 
