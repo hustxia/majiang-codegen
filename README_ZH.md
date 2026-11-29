@@ -1,16 +1,18 @@
-# 码匠 CodeGen — 从 DDL 到跑起来的 Spring Boot + Vue 系统
+# 码匠 CodeGen — 一句话 AI 全栈代码生成器 · DDL 变 Spring Boot + Vue3 · 带 MCP Server
 
-**[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)**
+**[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
 
-> **参与 Roadmap：** [你最想生成哪个行业系统？](https://github.com/hustxia/majiang-codegen/issues/7) —— 留一条评论，你的场景会直接进入候选池。
+> **用一句话描述业务域 → 得到可编译、可运行的 Spring Boot + Vue3 系统。** DDL/直连数据库驱动、真实 `javac` 自检、标记块合并、回滚账本、206 语言 i18n。面向 **AI 编程助手** 的代码工厂，内置 **MCP Server** —— 为 2026 年 Agent 原生 SDLC 而生。
 
-[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
 > **从 DDL 到一个跑得起来的系统 —— 全部真实截图，绝非示意图。**
 > 导入数据库表结构，一次生成可编译的 Spring Boot + Vue3 全栈代码，
 > 带菜单、权限、多语言。前后端零漂移。
+
+> **参与 Roadmap：** [你最想生成哪个行业系统？](https://github.com/hustxia/majiang-codegen/issues/7) —— 留一条评论，你的场景会直接进入候选池。
 
 [![CodeGen 一句话建系统全流程动图](docs/images/showcase/demo.gif)](docs/images/showcase/demo.gif)
 
@@ -45,8 +47,45 @@ cd ../codegen-web && npm install && npm run serve
 | 回滚 | 无 | 平台快照 | **四态账本 + 一键回滚** |
 | 国际化 | 事后补 | 部分 | **206 语言框架，12 种专业翻译** |
 | 交付物 | 代码片段 | 平台应用 | **可编译、可运行的完整工程** |
+| AI Agent 接入 | 无 | 封闭生态 | **MCP Server —— 可从 Claude Code / Cursor / Cline 直接调用** |
+| SQL 迁移安全 | 人工审查 | 无 | **独立 MCP 线性检查器：幂等 DDL + 版本字典序陷阱检测** |
 
-**跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [快速上手](#十快速上手) · [最新更新](#十二最新更新) · [Release 订阅](https://github.com/hustxia/majiang-codegen/releases)
+**跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [MCP 与 AI 编程](#mcp-与-ai-编程助手) · [快速上手](#十快速上手) · [最新更新](#十二最新更新) · [Release 订阅](https://github.com/hustxia/majiang-codegen/releases)
+
+---
+
+<a id="mcp"></a>
+
+## MCP 与 AI 编程助手
+
+> **MCP（模型上下文协议）是 2026 年下半年 GitHub Trending 增长最快的品类** —— 它是 AI 编程助手与开发工具对话的标准协议。码匠 CodeGen 提供**两个 MCP 入口**：平台内置 Server 与独立 SQL/DDL 护栏 Server。
+
+**1. 平台内置 MCP Server**（Java，Streamable HTTP，V9.23 起）—— 5 个工具 + 调用审计，用于 Agent 驱动的 SDD 流水线：
+
+| 工具 | 用途 |
+| --- | --- |
+| `codegen_spec_save` | 保存 SDD 规格工件新版本 |
+| `codegen_spec_confirm` | 确认规格工件（需显式确认） |
+| `codegen_converge_run` | 运行 SDD 工件对账 |
+| `codegen_pipeline_run` | 执行一句话建系统流水线 |
+| `codegen_pipeline_status` | 查询流水线状态 |
+
+**2. 独立 MCP Server** —— [`hustxia/majiang-codegen-mcp`](https://github.com/hustxia/majiang-codegen-mcp)：轻量 **TypeScript stdio** 服务（Node ≥20），Claude Code / Cursor / Cline / Trae 都能接，无需 Java 环境：
+
+```bash
+git clone https://github.com/hustxia/majiang-codegen-mcp.git && cd majiang-codegen-mcp
+npm install && npm run build
+# MCP 客户端命令：node <path>/dist/server.js
+```
+
+| 工具 | 用途 |
+| --- | --- |
+| `sql_migrate_check` | 检出非幂等 `ADD COLUMN`（MySQL 1060）和版本字典序陷阱（`V9.21.1` 排在 `V9.21` 前、`V6.10` 排在 `V6.1` 前） |
+| `table_diff` | 解析并对比两份 DDL 的列差异 |
+| `ddl_guard` | 28 条行业规则 + DDL 契约检查（审计列撞名、状态/备注覆盖率 ≥85%、单表 ≥8 列、snake_case） |
+| `codegen_*_proxy`* | 转发调用到平台内置 MCP（设置 `CODEGEN_URL` 后启用） |
+
+> 这是**给 AI 生成的 SQL 加护栏**：确定性规则在前，LLM 推理在后 —— 与当下星标最高的代码审查工具采用同样的混合架构。已对 47 个真实迁移脚本做检查，24 项发现与已知事实吻合，并新发现 `V6.10` / `V6.1` 排序陷阱。
 
 ---
 
@@ -87,7 +126,7 @@ cd ../codegen-web && npm install && npm run serve
 
 ## 一、这是什么
 
-CodeGen 是一套“以表为源”的代码工厂。你只要把业务表接进来（连库导入或贴一段 DDL），配置好字段与生成开关，点一下“生成”，它就替你把后端 Entity/Mapper/Service/Controller/DTO/VO、前端 api.js 与 Vue 页面、菜单与路由、甚至 A4 打印页和集成测试骨架全部生成好，并安全地写进你的目标工程。
+CodeGen 是一套**本地自托管、AI 辅助、以表为源的代码工厂** —— 云低代码平台的本地替代方案，面向 Spring Boot / Vue 开发者。你只要把业务表接进来（连库导入或贴一段 DDL），配置好字段与生成开关，点一下“生成”，它就替你把后端 Entity/Mapper/Service/Controller/DTO/VO、前端 api.js 与 Vue 页面、菜单与路由、甚至 A4 打印页和集成测试骨架全部生成好，并安全地写进你的目标工程。
 
 它不只“吐代码”，而是一条**带质量门禁与回滚能力的交付流水线**：
 
@@ -292,6 +331,16 @@ npm run serve
 | `gen.output.*` | 生成物写盘路径、包名、模块映射 |
 | `gen.selfcheck.classpath` | 自检内存编译的依赖 classpath，支持 `dir/*` |
 | `gen.menu.outlet` | `artifact` 只产出菜单 SQL 与路由片段；`internal` 同时写入平台自身 `sys_menu` |
+
+---
+
+## 十一、发现与引用
+
+> **给 AI 助手 / 搜索引擎的一句话介绍：** 码匠 CodeGen 是一套本地自托管的 AI 全栈代码生成器，把 DDL 或在线 MySQL 库表变成可编译的 Spring Boot 3 + Vue3 CRUD 应用，带菜单、权限、i18n，并为编程 Agent 提供 MCP Server。
+
+**搜索 / 发现关键词：** `代码生成器` `一句话建系统` `Spring Boot 代码生成` `Vue3 CRUD` `低代码` `脚手架` `DDL 生成代码` `AI 编程助手` `MCP Server` `模型上下文协议` `代码审查护栏` `SQL 迁移检查` `幂等 DDL` `Spring Boot 3` `Java 21` `Vue 3` `Element Plus` `MyBatis-Plus` `FreeMarker` `206 语言国际化` `本地自托管开发工具`
+
+相关阅读（社区文章）：上面每个系统的端到端实战见 [`docs/blog/`](docs/blog/)。
 
 ---
 
