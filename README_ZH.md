@@ -52,6 +52,8 @@ cd ../codegen-web && npm install && npm run serve
 
 **跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [MCP 与 AI 编程](#mcp-与-ai-编程助手) · [快速上手](#十快速上手) · [最新更新](#十二最新更新) · [Release 订阅](https://github.com/hustxia/majiang-codegen/releases)
 
+> 📖 **MCP 调用示范文档**：[`docs/MCP调用示范.md`](docs/MCP调用示范.md) —— 两套 Server 的客户端配置、完整 JSON-RPC 报文、8 个工具参数表、端到端实战与错误排查，可直接复制运行。
+
 ---
 
 <a id="mcp"></a>
@@ -59,6 +61,8 @@ cd ../codegen-web && npm install && npm run serve
 ## MCP 与 AI 编程助手
 
 > **MCP（模型上下文协议）是 2026 年下半年 GitHub Trending 增长最快的品类** —— 它是 AI 编程助手与开发工具对话的标准协议。码匠 CodeGen 提供**两个 MCP 入口**：平台内置 Server 与独立 SQL/DDL 护栏 Server。
+>
+> 📖 **完整调用示范（可复制的 JSON-RPC 报文、8 个工具参数表、端到端实战、错误排查）：[`docs/MCP调用示范.md`](docs/MCP调用示范.md)**
 
 **1. 平台内置 MCP Server**（Java，Streamable HTTP，V9.23 起）—— 5 个工具 + 调用审计，用于 Agent 驱动的 SDD 流水线：
 
