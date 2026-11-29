@@ -1,8 +1,8 @@
 # Majiang · కోడ్ జెనరేటర్ (CodeGen) — ప్రాజెక్ట్ పరిచయం
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > **Spring Boot + Vue** కోసం బహుళ-ప్రాజెక్ట్ కోడ్ జెనరేటర్: డేటాబేస్ పట్టిక నిర్మాణాల నుండి ప్రారంభించి, **సంకలనం చేయదగిన, అమలు చేయదగిన** మెనూలు మరియు హక్కులతో ముందు మరియు వెనుక చివర వ్యాపార కోడ్‌ను ఉత్పత్తి చేస్తుంది, మరియు డిస్క్‌కు వ్రాయడం, బ్యాకప్, లెడ్జర్ మరియు రోల్‌బ్యాక్ యొక్క పూర్తి డెలివరీ చక్రాన్ని నిర్వహిస్తుంది.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. ఇది ఏమిటి
 

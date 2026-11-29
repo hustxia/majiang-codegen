@@ -8,7 +8,7 @@
 
 > **Spring Boot + Vue**-এর জন্য একটি মাল্টি-প্রজেক্ট কোড জেনারেটর: ডেটাবেস টেবিল স্ট্রাকচার থেকে শুরু করে এটি **কম্পাইলযোগ্য, চালানো-যায়-এমন, মেনু-ও-পারমিশনসহ** ফ্রন্ট-এন্ড ও ব্যাক-এন্ড বিজনেস কোড তৈরি করে, এবং ডিস্কে লেখা, ব্যাকআপ, লেজার হিসাব ও রোলব্যাকের সম্পূর্ণ ডেলিভারি লুপটি পরিচালনা করে।
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **বর্তমান সংস্করণ V9.2 · পরীক্ষা কেন্দ্র ও যাচাই কেন্দ্র · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · রক্ষণাবেক্ষণযোগ্যতার রিফ্যাক্টরিং · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

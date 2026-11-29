@@ -1,8 +1,8 @@
 # Majiang · Generátor kódu (CodeGen) — Predstavenie projektu
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > Viacprojektový generátor kódu pre **Spring Boot + Vue**: vychádzajúc zo štruktúr databázových tabuliek produkuje **kompilovateľný, spustiteľný** business kód pre front-end a back-end s menu a oprávneniami a zaoberá sa celým doručovacím cyklom zápisom na disk, zálohováním, účtovníctvom (ledger) a vrátením.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Čo to je
 

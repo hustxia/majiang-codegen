@@ -9,7 +9,7 @@
 
 > 一個針對 **Spring Boot + Vue** 的多專案程式碼產生器：從資料庫表結構出發，產出**可編譯、可執行、具備選單與權限**的前後端業務程式碼，並處理寫入磁碟、備份、記帳與回滾的完整交付流程。
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. 這是什麼
 

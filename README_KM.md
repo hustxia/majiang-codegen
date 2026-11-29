@@ -1,8 +1,8 @@
 # Majiang · ម៉ាស៊ីនបង្កើតកូដ (CodeGen) — សេចក្តីផ្តើមគម្រោង
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > ម៉ាស៊ីនបង្កើតកូដសម្រាប់ពហុគម្រោងសម្រាប់ **Spring Boot + Vue**: ចាប់ផ្តើមពីរចនាសម្ព័ន្ធតារាងមូលដ្ឋានទិន្នន័យ វាបង្កើតកូដអាជីវកម្មផ្នែកខាងមុខ និងខាងក្រោយ ដែល **អាចចងក្រង និងអាចប្រតិបត្តិបាន** ជាមួយនឹងម៉ឺនុយ និងសិទ្ធិ ហើយគ្រប់គ្រងវដ្តនៃការផ្តល់ពេញលេញនៃការសរសេរទៅឌីស ចម្លងបម្រុង សៀវភៅគណនី (ledger) និងការត្រឡប់មកវិញ។
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## ១។ តើនេះជាអ្វី
 

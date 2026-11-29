@@ -3,8 +3,8 @@
 > 场景：一所大学要建智慧校园平台，涉及 SSO 单点登录、统一门户、教务教研、学生服务、OA、人事、采购、档案、资产、维修、能耗、预约、一卡通、物联网、驾驶舱、API 开放平台——16 个系统、估算新增 524 张表。
 > 这篇文章讲的是落地前的**全景设计怎么做**：四层架构怎么分层、16 个系统怎么分期、UI 效果图先画给谁看、每个系统按什么 SOP 落地。文中的 UI 效果图是按生成器真实产出风格绘制的高保真设计稿（HTML），用于立项汇报与开发对齐。
 
-> **代码仓库**：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/CodeGen （觉得有用请点个 Star ⭐）
-> **在线演示**：https://hustxia.github.io/CodeGen/ （浏览器直接看真实生成效果，无需安装任何东西）
+> **代码仓库**：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star ⭐）
+> **在线演示**：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装任何东西）
 
 ---
 
@@ -138,7 +138,7 @@ S9 沉淀（坑库补缺 + 增长钩子 + 实战文）
 
 ## 如果这个项目帮到了你
 
-- **点个 Star** ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/CodeGen —— 让更多开发者少写一天 CRUD
+- **点个 Star** ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD
 - **国内克隆**：直接用 Gitee 镜像：`git clone https://gitee.com/hustxiayuhong/CodeGen.git`
-- **先看效果再决定**：[在线演示](https://hustxia.github.io/CodeGen/) 展示真实生成系统的首页与数据看板
-- **遇到问题**：提 [Discussions](https://github.com/hustxia/CodeGen/discussions) 或 Issue，我会回复
+- **先看效果再决定**：[在线演示](https://hustxia.github.io/majiang-codegen/) 展示真实生成系统的首页与数据看板
+- **遇到问题**：提 [Discussions](https://github.com/hustxia/majiang-codegen/discussions) 或 Issue，我会回复

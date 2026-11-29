@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue** အတွက် ပရောဂျက်မျိုးစုံ ကုဒ်ဂျင်နရေတာ: ဒေတာဘေ့စ်ဇယားဖွဲ့စည်းပုံများမှ စတင်ပြီး **ကုဒ်ပြုစုနိုင်သော၊ လုပ်ဆောင်နိုင်သော** မီနူးများနှင့် ခွင့်ပြုချက်များပါရှိသော ရှေ့ပိုင်းနှင့် နောက်ပိုင်း လုပ်ငန်းကုဒ်ကို ထုတ်လုပ်ပြီး ဒစ်ခ်သို့ရေးသားခြင်း၊ ဘက်အပူဆွေးခြင်း၊ စာရင်းစာအုပ် (ledger) နှင့် ပြန်လည်ပြင်ဆင်ခြင်းတို့၏ ပြီးပြည့်စုံသော ပေးပို့မှုစက်ဝန်းကို ကိုင်တွယ်သည်။
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **Current version V9.2 · စမ်းသပ်မှုစင်တာနှင့် အတည်ပြုစင်တာ · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · ပြုပြင်ထိန်းသိမ်းလွယ်မှု ပြန်လည်ဖွဲ့စည်းခြင်း · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

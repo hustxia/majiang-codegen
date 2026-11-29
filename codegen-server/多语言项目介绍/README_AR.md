@@ -8,7 +8,7 @@
 
 > مولّد أكواد متعدد المشاريع موجّه إلى **Spring Boot + Vue**: انطلاقًا من بنية جداول قاعدة البيانات، ينتج أكواد أعمال للواجهة الأمامية والخلفية **قابلة للترجمة والتشغيل وجاهزة بالقوائم والصلاحيات**، ويتولّى حلقة التسليم الكاملة من الكتابة على القرص والنسخ الاحتياطي والتسجيل في السجل والتراجع.
 
-عنوان GitHub: https://github.com/hustxia/CodeGen
+عنوان GitHub: https://github.com/hustxia/majiang-codegen
 
 > **الإصدار الحالي V9.2 · مركز الاختبارات ومركز التحقق · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · إعادة هيكلة لقابلية الصيانة · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

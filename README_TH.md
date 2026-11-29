@@ -1,8 +1,8 @@
 # Majiang · ตัวสร้างโค้ด (CodeGen) — แนะนำโปรเจกต์
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > เครื่องมือสร้างโค้ดแบบหลายโปรเจกต์สำหรับ **Spring Boot + Vue**: เริ่มต้นจากโครงสร้างตารางฐานข้อมูล สร้างโค้ดธุรกิจฝั่งหน้าและหลังที่ **คอมไพล์ได้ รันได้ พร้อมเมนูและสิทธิ์** และจัดการวงจรส่งมอบทั้งหมด ได้แก่ เขียนลงดิสก์ สำรองข้อมูล จดบันทึก และย้อนกลับ (rollback)
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. นี่คืออะไร
 

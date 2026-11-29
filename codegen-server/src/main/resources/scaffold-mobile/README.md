@@ -36,4 +36,4 @@ src/
 
 ---
 
-> 本工程由 [Majiang CodeGen](https://github.com/hustxia/CodeGen) 一键生成（DDL → 可运行系统）· [在线演示](https://hustxia.github.io/CodeGen/) · 觉得省事就点个 [Star ⭐](https://github.com/hustxia/CodeGen/stargazers) 吧
+> 本工程由 [Majiang CodeGen](https://github.com/hustxia/majiang-codegen) 一键生成（DDL → 可运行系统）· [在线演示](https://hustxia.github.io/majiang-codegen/) · 觉得省事就点个 [Star ⭐](https://github.com/hustxia/majiang-codegen/stargazers) 吧

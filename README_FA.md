@@ -1,8 +1,8 @@
 # Majiang · تولیدکننده کد (CodeGen) — معرفی پروژه
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > یک تولیدکننده کد چندپروژه‌ای برای **Spring Boot + Vue**: با شروع از ساختار جداول پایگاه داده، کد تجاری فرانت‌اند و بک‌اند **قابل کامپایل، قابل اجرا و آماده منو و دسترسی** تولید می‌کند و کل چرخه تحویل شامل نوشتن روی دیسک، پشتیبان‌گیری، دفترداری و بازگشت (rollback) را مدیریت می‌کند.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## ۱. این چیست؟
 

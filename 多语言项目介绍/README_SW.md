@@ -6,7 +6,7 @@
 
 > Jenereta ya kanuni ya miradi mingi kwa **Spring Boot + Vue**: ikianza na muundo wa meza za hifadhidata, inazalisha kanuni ya biashara ya **inayoweza kukusanywa, inayoweza kuendeshwa** kwa mbele na nyuma na menyu na ruhusa, na inasimamia mzunguko kamili wa utoaji: kuandika kwenye diski, nakala za chelezo, leja, na kurudisha nyuma.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Ni Nini Hii
 

@@ -1,13 +1,13 @@
 # Majiang · Code Generator (CodeGen) — Project Introduction
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-> **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/CodeGen/issues/7) — leave a comment, every scenario goes into the candidate pool.
+> **Help shape the Roadmap:** [which industry system should we generate next?](https://github.com/hustxia/majiang-codegen/issues/7) — leave a comment, every scenario goes into the candidate pool.
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/CodeGen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/i18n-contract.yml) [![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/CodeGen/releases) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![demo live](https://img.shields.io/badge/demo-live-2563eb.svg)](https://hustxia.github.io/CodeGen/) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![demo live](https://img.shields.io/badge/demo-live-2563eb.svg)](https://hustxia.github.io/majiang-codegen/) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
-> **Try it first:** [open the live demo](https://hustxia.github.io/CodeGen/) — real generated-system homepages and the V9.15 dashboard, no signup and no install. If it saves you a day of CRUD wiring, a Star helps other developers find it.
-> **[简体中文文档 →](README_ZH.md)** · **[Watch Releases →](https://github.com/hustxia/CodeGen/releases)** (get notified for new versions)
+> **Try it first:** [open the live demo](https://hustxia.github.io/majiang-codegen/) — real generated-system homepages and the V9.15 dashboard, no signup and no install. If it saves you a day of CRUD wiring, a Star helps other developers find it.
+> **[简体中文文档 →](README_ZH.md)** · **[Watch Releases →](https://github.com/hustxia/majiang-codegen/releases)** (get notified for new versions)
 
 **From DDL to a running system — real screenshots, no mockups:**
 
@@ -53,7 +53,7 @@ java -jar target/codegen-server.jar
 
 Then `cd ../codegen-web && npm install && npm run serve`, open `http://localhost:9530`, login `admin / admin123`.
 
-> Stuck? Open a [Discussion](https://github.com/hustxia/CodeGen/discussions) with the full error message. If this saved you time, a Star helps other developers find it.
+> Stuck? Open a [Discussion](https://github.com/hustxia/majiang-codegen/discussions) with the full error message. If this saved you time, a Star helps other developers find it.
 
 ---
 
@@ -61,7 +61,7 @@ Then `cd ../codegen-web && npm install && npm run serve`, open `http://localhost
 
 > A **code generator** and **low-code scaffold** for **Spring Boot 3 + Vue3**: starting from database table structures (DDL-to-code), it produces **compilable, runnable, menu-and-permission-ready** front-end and back-end CRUD, and supports a **one-sentence system build** — the full delivery loop of writing to disk, backup, ledgering and rollback.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 <a id="showcase"></a>
 

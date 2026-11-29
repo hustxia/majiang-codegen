@@ -1,8 +1,8 @@
 # Majiang · குறியீடு உருவாக்கி (CodeGen) — திட்ட அறிமுகம்
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > **Spring Boot + Vue** க்கான பல திட்ட குறியீடு உருவாக்கி: தரவுத்தள அட்டவணை அமைப்புகளிலிருந்து தொடங்கி, **தொகுக்கக்கூடிய, இயக்கக்கூடிய** முன் மற்றும் பின் இறுதி வணிக குறியீட்டை மெனுக்கள் மற்றும் உரிமைகளுடன் உருவாக்குகிறது, மற்றும் வட்டில் எழுதுதல், காப்புப்பிரதி, லெட்ஜர் மற்றும் திரும்பப்பெறுதல் ஆகிய முழுமையான வழங்கல் சுழற்சியை கையாளுகிறது.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. இது என்ன
 

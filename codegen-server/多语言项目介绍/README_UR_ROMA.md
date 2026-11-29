@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue** ke liye ek multi-project code generator: database table structures se shuruat karke ye **compilable, runnable, menu-aur-permission-ready** front-end aur back-end business code tayar karta hai, aur disk par likhne, backup, ledgering aur rollback ka poora delivery loop sambhalta hai.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **maujooda version V9.2 · Test Center aur tasdeeqi markaz · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · Dekh bhaal ke liye refactoring · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

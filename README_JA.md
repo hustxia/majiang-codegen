@@ -1,8 +1,8 @@
 # 碼匠（マージャン）· コードジェネレーター（CodeGen）— プロジェクト紹介
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -25,7 +25,7 @@
 
 > **Spring Boot + Vue** 向けのマルチプロジェクト対応コードジェネレーター。データベースのテーブル構造を出発点として、**コンパイル可能・そのまま実行可能・メニュー権限付き**のフロントエンド／バックエンド業務コードを生成し、ディスクへの書き込み、バックアップ、台帳記録、ロールバックまでの完全なデリバリーループを担います。
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. これは何か
 

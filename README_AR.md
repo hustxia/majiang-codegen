@@ -1,8 +1,8 @@
 # ما جيانغ · مولّد الأكواد (CodeGen) — مقدمة المشروع
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -25,7 +25,7 @@
 
 > مولّد أكواد متعدد المشاريع موجّه إلى **Spring Boot + Vue**: انطلاقًا من بنية جداول قاعدة البيانات، ينتج أكواد أعمال للواجهة الأمامية والخلفية **قابلة للترجمة والتشغيل وجاهزة بالقوائم والصلاحيات**، ويتولّى حلقة التسليم الكاملة من الكتابة على القرص والنسخ الاحتياطي والتسجيل في السجل والتراجع.
 
-عنوان GitHub: https://github.com/hustxia/CodeGen
+عنوان GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. ما هذا
 

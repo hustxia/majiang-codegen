@@ -8,7 +8,7 @@
 
 > Ein Multi-Projekt-Code-Generator für **Spring Boot + Vue**: Ausgehend von Datenbank-Tabellenstrukturen erzeugt er **kompilierbaren, lauffähigen** Frontend- und Backend-Businesscode mit Menü- und Rechteverwaltung, und übernimmt den kompletten Lieferzyklus aus Schreiben auf die Festplatte, Backup, Führung des Protokolls (Ledger) und Rollback.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **Aktuelle Version V9.2 · Testzentrum & Verifizierungs-Hub · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · Wartbarkeits-Refactoring · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

@@ -6,7 +6,7 @@
 
 > Sebuah pembuat kode multi-proyek untuk **Spring Boot + Vue**: mulai dari struktur tabel basis data, menghasilkan kode bisnis front-end dan back-end **yang dapat dikompilasi, dapat dijalankan, dan siap dengan menu serta izin**, serta menangani seluruh siklus pengiriman berupa penulisan ke disk, pencadangan, pembukuan, dan rollback.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Apa Ini
 

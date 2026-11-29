@@ -1,8 +1,8 @@
 # Majiang · കോഡ് ജനറേറ്റർ (CodeGen) — പദ്ധതി ആമുഖം
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > ബഹു-പ്രോജക്റ്റ് കോഡ് ജനറേറ്റർ **Spring Boot + Vue** നുള്ളത്: ഡാറ്റാബേസ് ടേബിൾ ഘടനകളിൽ നിന്ന് ആരംഭിച്ച്, ഇത് **കംപൈൽ ചെയ്യാവുന്ന, പ്രവർത്തിപ്പിക്കാവുന്ന, മെനു-ആൻഡ്-അനുമതി-റെഡി** ഫ്രണ്ട്-എൻഡും ബാക്ക്-എൻഡ് ബിസിനസ് കോഡും ഉത്പാദിപ്പിക്കുകയും, ഡിസ്കിൽ എഴുതുന്നത്, ബാക്കപ്പ്, ലെഡ്ജർ ചെയ്യൽ, റോൾബാക്ക് എന്നിവയുടെ പൂർണ്ണ ഡെലിവറി ലൂപ്പ് കൈകാര്യം ചെയ്യുകയും ചെയ്യുന്നു.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. ഇതെന്താണ്
 

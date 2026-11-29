@@ -3,8 +3,8 @@
 > 场景：一家制造企业要上企业级信息系统，涉及 ERP（财务/供应链/生产）、CRM、OA/BPM、HRM、费控、PLM、MES、SCM/SRM、WMS、TMS、QMS、APS、SCADA、BI 数据中台、CLM、GRC、DMS、OMS——20 个系统、估算新增约 520 张表。
 > 企业系统和智慧校园最大的不同：**缩写密集**。每个缩写（ERP/CRM/MES/WMS…）背后是一个独立系统、一套独立库，拆不好就是 600 张表的巨型单体。这篇文章讲的是全景设计怎么做：缩写怎么拆库、20 个系统怎么分三期、UI 效果图先画给谁看、跨库单据链怎么追。文中的 UI 效果图是按生成器真实产出风格绘制的高保真设计稿（HTML），用于立项汇报与开发对齐。
 
-> **代码仓库**：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/CodeGen （觉得有用请点个 Star ⭐）
-> **在线演示**：https://hustxia.github.io/CodeGen/ （浏览器直接看真实生成效果，无需安装任何东西）
+> **代码仓库**：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star ⭐）
+> **在线演示**：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装任何东西）
 
 ---
 
@@ -169,7 +169,7 @@ S9 沉淀         —— 坑库查漏补缺 + CSDN 实战文一篇
 
 ## 如果这个项目帮到了你
 
-- **点个 Star** ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/CodeGen —— 让更多开发者少写一天 CRUD
+- **点个 Star** ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD
 - **国内克隆**：直接用 Gitee 镜像：`git clone https://gitee.com/hustxiayuhong/CodeGen.git`
-- **先看效果再决定**：[在线演示](https://hustxia.github.io/CodeGen/) 展示真实生成系统的首页与数据看板
-- **遇到问题**：提 [Discussions](https://github.com/hustxia/CodeGen/discussions) 或 Issue，我会回复
+- **先看效果再决定**：[在线演示](https://hustxia.github.io/majiang-codegen/) 展示真实生成系统的首页与数据看板
+- **遇到问题**：提 [Discussions](https://github.com/hustxia/majiang-codegen/discussions) 或 Issue，我会回复

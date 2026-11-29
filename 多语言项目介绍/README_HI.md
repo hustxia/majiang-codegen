@@ -8,7 +8,7 @@
 
 ---
 
-GitHub पता: https://github.com/hustxia/CodeGen
+GitHub पता: https://github.com/hustxia/majiang-codegen
 
 ## 1. यह क्या है
 

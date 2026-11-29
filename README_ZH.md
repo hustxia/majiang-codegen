@@ -1,10 +1,10 @@
 # 码匠 · 代码生成器（CodeGen）项目介绍
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-> **参与 Roadmap：** [你最想生成哪个行业系统？](https://github.com/hustxia/CodeGen/issues/7) —— 留一条评论，你的场景会直接进入候选池。
+> **参与 Roadmap：** [你最想生成哪个行业系统？](https://github.com/hustxia/majiang-codegen/issues/7) —— 留一条评论，你的场景会直接进入候选池。
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/CodeGen/releases) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![demo live](https://img.shields.io/badge/demo-live-2563eb.svg)](https://hustxia.github.io/CodeGen/) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![demo live](https://img.shields.io/badge/demo-live-2563eb.svg)](https://hustxia.github.io/majiang-codegen/) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -19,7 +19,7 @@
 
 [![CodeGen 一句话建系统全流程动图](docs/images/showcase/demo.gif)](docs/images/showcase/demo.gif)
 
-> **先看效果**：[在线演示](https://hustxia.github.io/CodeGen/)（国内可直连，无需注册安装）——真实生成系统首页实景 + V9.15 数据看板。489 个测试守护，已端到端生成 6 套完整业务系统（智慧警务 / 村务 / 服装 ERP / HR / MES / 学校人才培养方案）。
+> **先看效果**：[在线演示](https://hustxia.github.io/majiang-codegen/)（国内可直连，无需注册安装）——真实生成系统首页实景 + V9.15 数据看板。489 个测试守护，已端到端生成 6 套完整业务系统（智慧警务 / 村务 / 服装 ERP / HR / MES / 学校人才培养方案）。
 
 ## 一眼看懂
 
@@ -27,7 +27,7 @@
 
 - **表驱动而非提示词驱动** —— 导入 DDL 或连接数据库，一次生成后端全栈代码与前端页面、路由、菜单，前后端不会漂移。
 - **安全交付** —— 真实 `javac` 自检、写盘前备份、标记块合并保留手写代码、四态账本一键回滚。
-- **先看效果** —— [在线演示](https://hustxia.github.io/CodeGen/)展示四套真实生成系统的首页与 V9.15 数据看板。
+- **先看效果** —— [在线演示](https://hustxia.github.io/majiang-codegen/)展示四套真实生成系统的首页与 V9.15 数据看板。
 
 > 如果它帮你省下一天 CRUD 时间，请点个 Star，让更多开发者看到。
 
@@ -36,7 +36,7 @@
 > 面向 **Spring Boot + Vue** 的多工程代码生成器：从数据库表结构出发，产出**可编译、可运行、带菜单权限**的前后端业务代码，并负责写盘、备份、记账、回滚的完整交付闭环。
 
 ---
-github 地址：https://github.com/hustxia/CodeGen
+github 地址：https://github.com/hustxia/majiang-codegen
 
 
 ## 实战截图 · 用 CodeGen 生成的系统

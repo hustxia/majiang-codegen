@@ -6,7 +6,7 @@
 
 > เครื่องมือสร้างโค้ดแบบหลายโปรเจกต์สำหรับ **Spring Boot + Vue**: เริ่มต้นจากโครงสร้างตารางฐานข้อมูล สร้างโค้ดธุรกิจฝั่งหน้าและหลังที่ **คอมไพล์ได้ รันได้ พร้อมเมนูและสิทธิ์** และจัดการวงจรส่งมอบทั้งหมด ได้แก่ เขียนลงดิสก์ สำรองข้อมูล จดบันทึก และย้อนกลับ (rollback)
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **เวอร์ชันปัจจุบัน V9.2 · ศูนย์ทดสอบและศูนย์ตรวจสอบ · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · การปรับโครงสร้างเพื่อความสามารถในการดูแลรักษา · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

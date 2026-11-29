@@ -6,7 +6,7 @@
 
 > En projektövergripande kodgenerator för **Spring Boot + Vue**: med utgångspunkt i databastabellstrukturer producerar den **kompilerbar, körbar** affärskod för front- och back-end med menyer och behörigheter, och hanterar den fullständiga leveranscykeln: skrivning till disk, backup, reskontra (ledger) och återställning.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Vad är detta
 

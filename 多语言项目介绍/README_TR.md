@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue** için çok projeli bir kod üreticisi: veritabanı tablo yapılarından başlayarak, **derlenebilir, çalıştırılabilir, menü ve yetki hazır** ön yüz ve arka uç iş kodunu üretir; diske yazma, yedekleme, kayıt tutma ve geri alma işlemlerinden oluşan tüm teslimat döngüsünü yönetir.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Bu Nedir
 

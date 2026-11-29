@@ -1,8 +1,8 @@
 # Majiang · Générateur de code (CodeGen) — Présentation du projet
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -24,7 +24,7 @@
 > Un générateur de code multi-projets pour **Spring Boot + Vue** : à partir de la structure des tables de la base de données, il produit du code métier front-end et back-end **compilable, exécutable et doté des menus et des permissions**, et assure la boucle de livraison complète — écriture sur disque, sauvegarde, tenue du registre et retour arrière.
 
 ---
-Adresse GitHub : https://github.com/hustxia/CodeGen
+Adresse GitHub : https://github.com/hustxia/majiang-codegen
 
 
 ## 1. Qu'est-ce que c'est

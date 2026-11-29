@@ -6,7 +6,7 @@
 
 > Viacprojektový generátor kódu pre **Spring Boot + Vue**: vychádzajúc zo štruktúr databázových tabuliek produkuje **kompilovateľný, spustiteľný** business kód pre front-end a back-end s menu a oprávneniami a zaoberá sa celým doručovacím cyklom zápisom na disk, zálohováním, účtovníctvom (ledger) a vrátením.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Čo to je
 

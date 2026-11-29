@@ -6,7 +6,7 @@
 
 > Mitmeprojektiline koodigeneraator **Spring Boot + Vue** jaoks: lähtudes andmebaasi tabeli struktuuridest toodab see **kompileeritavat, käivitatavat** ärikoodi esi- ja tagaküljele menüüde ja õigustega, ning haldab kogu tarneahelat: ketas kirjutamine, varukoopia, pearaamat (ledger) ja tagasiminek.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Mis see on
 

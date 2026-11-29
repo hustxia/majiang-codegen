@@ -1,8 +1,8 @@
 # 码匠 CodeGen — 从 DDL 到跑起来的 Spring Boot + Vue 系统
 
-**[在线演示](https://hustxia.github.io/CodeGen/)** · **[GitHub](https://github.com/hustxia/CodeGen)** · **[English](README.md)**
+**[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)**
 
-[![version](https://img.shields.io/badge/V9.19-blue)](https://github.com/hustxia/CodeGen/releases) [![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/CodeGen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/i18n-contract.yml) [![tests 574](https://img.shields.io/badge/tests-574%20passing-green.svg)](#十一文档导航) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.19-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 574](https://img.shields.io/badge/tests-574%20passing-green.svg)](#十一文档导航) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -44,7 +44,7 @@ cd ../codegen-web && npm install && npm run serve
 | 国际化 | 事后补 | 部分 | **206 语言框架，12 种专业翻译** |
 | 交付物 | 代码片段 | 平台应用 | **可编译、可运行的完整工程** |
 
-**跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [快速上手](#十快速上手) · [文档导航](#十一文档导航) · [Release 订阅](https://github.com/hustxia/CodeGen/releases)
+**跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [快速上手](#十快速上手) · [文档导航](#十一文档导航) · [Release 订阅](https://github.com/hustxia/majiang-codegen/releases)
 
 ---
 

@@ -1,8 +1,8 @@
 # Majiang · ကုဒ်ဂျင်နရေတာ (CodeGen) — ပရောဂျက် မိတ်ဆက်
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > **Spring Boot + Vue** အတွက် ပရောဂျက်မျိုးစုံ ကုဒ်ဂျင်နရေတာ: ဒေတာဘေ့စ်ဇယားဖွဲ့စည်းပုံများမှ စတင်ပြီး **ကုဒ်ပြုစုနိုင်သော၊ လုပ်ဆောင်နိုင်သော** မီနူးများနှင့် ခွင့်ပြုချက်များပါရှိသော ရှေ့ပိုင်းနှင့် နောက်ပိုင်း လုပ်ငန်းကုဒ်ကို ထုတ်လုပ်ပြီး ဒစ်ခ်သို့ရေးသားခြင်း၊ ဘက်အပူဆွေးခြင်း၊ စာရင်းစာအုပ် (ledger) နှင့် ပြန်လည်ပြင်ဆင်ခြင်းတို့၏ ပြီးပြည့်စုံသော ပေးပို့မှုစက်ဝန်းကို ကိုင်တွယ်သည်။
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## ၁။ ဤသည်မှာ ဘာလဲ
 

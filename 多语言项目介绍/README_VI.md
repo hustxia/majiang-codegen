@@ -6,7 +6,7 @@
 
 > Một công cụ sinh mã đa dự án cho **Spring Boot + Vue**: bắt đầu từ cấu trúc bảng cơ sở dữ liệu, tạo ra mã nghiệp vụ **có thể biên dịch, chạy được, sẵn sàng menu và quyền** ở cả front-end và back-end, đồng thời xử lý toàn bộ quy trình giao hàng: ghi đĩa, sao lưu, ghi sổ và khôi phục (rollback).
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Đây là gì
 

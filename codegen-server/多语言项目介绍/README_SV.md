@@ -6,7 +6,7 @@
 
 > En projektövergripande kodgenerator för **Spring Boot + Vue**: med utgångspunkt i databastabellstrukturer producerar den **kompilerbar, körbar** affärskod för front- och back-end med menyer och behörigheter, och hanterar den fullständiga leveranscykeln: skrivning till disk, backup, reskontra (ledger) och återställning.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **aktuell version V9.2 · Testcenter & verifieringshubb · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · Underhållsrefaktorering · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

@@ -6,7 +6,7 @@
 
 > 一個針對 **Spring Boot + Vue** 的多專案程式碼產生器：從資料庫表結構出發，產出**可編譯、可執行、具備選單與權限**的前後端業務程式碼，並處理寫入磁碟、備份、記帳與回滾的完整交付流程。
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **目前版本 V9.8 · 多流水線並發執行 + 啟動復原：`PipelineRunGate` 全域並發上限（`max-running`）與同系統互斥取代單執行緒執行器 + 全域執行標記；服務重啟後處於 `running` 的孤兒流水線自動置 failed。先前版本：V9.7 快速建表（骨架生成實測提速約 3.6 倍 + 電商/ERP/CRM/CMS 行業模板庫）、V9.6 大型/超大型分批建模任務、V9.5 AI 建表推薦與人工確認、V9.4 分階段確認**
 > **V9.1 · 可維護性重構：GenScaffoldServiceImpl 5072 → 931 行拆為 8 個 Writer；產物逐位元組零差異（新舊 jar 共 119 + 62 檔案 diff -r 為空）；312/312 單測；離線 i18n 契約 9/9**

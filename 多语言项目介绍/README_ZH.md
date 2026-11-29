@@ -9,7 +9,7 @@
 > 面向 **Spring Boot + Vue** 的多工程代码生成器：从数据库表结构出发，产出**可编译、可运行、带菜单权限**的前后端业务代码，并负责写盘、备份、记账、回滚的完整交付闭环。
 
 ---
-github 地址：https://github.com/hustxia/CodeGen
+github 地址：https://github.com/hustxia/majiang-codegen
 
 
 ## 名字由来

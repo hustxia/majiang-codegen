@@ -8,7 +8,7 @@
 
 > **Spring Boot + Vue** 向けのマルチプロジェクト対応コードジェネレーター。データベースのテーブル構造を出発点として、**コンパイル可能・そのまま実行可能・メニュー権限付き**のフロントエンド／バックエンド業務コードを生成し、ディスクへの書き込み、バックアップ、台帳記録、ロールバックまでの完全なデリバリーループを担います。
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. これは何か
 

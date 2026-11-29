@@ -1,8 +1,8 @@
 # Majiang · Генератор кода (CodeGen) — обзор проекта
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -24,7 +24,7 @@
 > Мультипроектный генератор кода для **Spring Boot + Vue**: отправной точкой служит структура таблиц базы данных, а на выходе получается **компилируемый, работоспособный бизнес-код бэкенда и фронтенда с меню и правами доступа**, вместе с полным циклом поставки — запись на диск, резервное копирование, ведение реестра и откат.
 
 ---
-Адрес GitHub: https://github.com/hustxia/CodeGen
+Адрес GitHub: https://github.com/hustxia/majiang-codegen
 
 
 ## 1. Что это такое

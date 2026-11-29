@@ -28,10 +28,10 @@
 Majiang CodeGen（码匠代码生成器）
 
 ## 项目地址
-https://github.com/hustxia/CodeGen
+https://github.com/hustxia/majiang-codegen
 
 ## 在线演示
-https://hustxia.github.io/CodeGen/
+https://hustxia.github.io/majiang-codegen/
 
 ## 开源协议
 MulanPSL-2.0（木兰宽松许可证第 2 版，宽松许可，可商用）

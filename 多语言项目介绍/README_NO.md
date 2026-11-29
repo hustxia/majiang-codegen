@@ -6,7 +6,7 @@
 
 > En flerprosjekt kodegenerator for **Spring Boot + Vue**: Utgangspunkt i databasetabellstrukturer produserer den **kompileringbar, kjørbar** forretningskode for for- og bakre deler med menyer og rettigheter, og håndterer hele leveringssyklusen: skriving til disk, sikkerhetskopi, hovedbok (ledger) og tilbakestilling.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Hva er dette
 

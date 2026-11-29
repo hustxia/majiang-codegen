@@ -6,7 +6,7 @@
 
 > Mitmeprojektiline koodigeneraator **Spring Boot + Vue** jaoks: lähtudes andmebaasi tabeli struktuuridest toodab see **kompileeritavat, käivitatavat** ärikoodi esi- ja tagaküljele menüüde ja õigustega, ning haldab kogu tarneahelat: ketas kirjutamine, varukoopia, pearaamat (ledger) ja tagasiminek.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **praegune versioon V9.2 · Testikeskus & kontrollikeskus · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · Hooldatavuse refaktoreerimine · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

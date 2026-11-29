@@ -6,7 +6,7 @@
 
 > Egy többprojektet kezelő kódgenerátor **Spring Boot + Vue** rendszerekhez: adatbázistábla-szerkezetekből kiindulva **lefordítható, futtatható** üzleti kódot állít elő front-end és back-end oldalra menükkel és jogosultságokkal, valamint kezeli a teljes szállítási ciklust: lemezre írás, biztonsági mentés, naplózás (ledger) és visszaállítás.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Mi ez
 

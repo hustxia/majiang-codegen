@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue** కోసం బహుళ-ప్రాజెక్ట్ కోడ్ జెనరేటర్: డేటాబేస్ పట్టిక నిర్మాణాల నుండి ప్రారంభించి, **సంకలనం చేయదగిన, అమలు చేయదగిన** మెనూలు మరియు హక్కులతో ముందు మరియు వెనుక చివర వ్యాపార కోడ్‌ను ఉత్పత్తి చేస్తుంది, మరియు డిస్క్‌కు వ్రాయడం, బ్యాకప్, లెడ్జర్ మరియు రోల్‌బ్యాక్ యొక్క పూర్తి డెలివరీ చక్రాన్ని నిర్వహిస్తుంది.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 > **ప్రస్తుత వెర్షన్ V9.2 · పరీక్షా కేంద్రం & ధృవీకరణ కేంద్రం · Test Center (7 tables: env/suite/case/dataset/run/result/schedule) + Verification Center (tc_run/tc_case_result/tc_artifact, 9 suites S1-S9, single-run 409 lock, `codegen.testcenter/v1`); 373/373 tests; 206/206 locales; output byte-identical**
 > **V9.1 · నిర్వహణ సౌలభ్య పునర్నిర్మాణం · `GenScaffoldServiceImpl` 5,072 → 931 lines / 8 Writers; generated output byte-identical (new vs old jar: 119 + 62 files, `diff -r` empty); 312/312 tests; offline i18n contract 9/9**

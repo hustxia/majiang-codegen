@@ -1,8 +1,8 @@
 # Majiang · Trình tạo mã (CodeGen) — Giới thiệu dự án
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -17,7 +17,7 @@
 
 > Một công cụ sinh mã đa dự án cho **Spring Boot + Vue**: bắt đầu từ cấu trúc bảng cơ sở dữ liệu, tạo ra mã nghiệp vụ **có thể biên dịch, chạy được, sẵn sàng menu và quyền** ở cả front-end và back-end, đồng thời xử lý toàn bộ quy trình giao hàng: ghi đĩa, sao lưu, ghi sổ và khôi phục (rollback).
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Đây là gì
 

@@ -6,7 +6,7 @@
 
 > **Spring Boot + Vue** ke liye ek multi-project code generator: database table structures se shuruat karke ye **compilable, runnable, menu-aur-permission-ready** front-end aur back-end business code tayar karta hai, aur disk par likhne, backup, ledgering aur rollback ka poora delivery loop sambhalta hai.
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. Ye kya hai
 

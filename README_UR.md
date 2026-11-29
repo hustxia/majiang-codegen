@@ -1,8 +1,8 @@
 # ماجیانگ · کوڈ جنریٹر (CodeGen) — منصوبے کا تعارف
 
-**Live demo:** [hustxia.github.io/CodeGen](https://hustxia.github.io/CodeGen/) · **Source:** [github.com/hustxia/CodeGen](https://github.com/hustxia/CodeGen)
+**Live demo:** [hustxia.github.io/majiang-codegen](https://hustxia.github.io/majiang-codegen/) · **Source:** [github.com/hustxia/majiang-codegen](https://github.com/hustxia/majiang-codegen)
 
-[![verify](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/CodeGen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 
 <details>
@@ -25,7 +25,7 @@
 
 > **Spring Boot + Vue** کے لیے ایک کثیر المنصوبہ کوڈ جنریٹر: ڈیٹابیس ٹیبل کے ڈھانچے سے آغاز کرتے ہوئے ایسا فرنٹ اینڈ و بیک اینڈ بزنس کوڈ تیار کرتا ہے جو **کمپائل ہو سکے، چل سکے اور مینو و اجازتوں کے ساتھ آئے**، اور ڈسک پر تحریر، بیک اپ، لیجر اور رول بیک کا مکمل ترسیلی چکر سنبھالتا ہے۔
 
-GitHub: https://github.com/hustxia/CodeGen
+GitHub: https://github.com/hustxia/majiang-codegen
 
 ## 1. یہ کیا ہے؟
 
