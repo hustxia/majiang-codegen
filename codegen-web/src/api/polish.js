@@ -40,3 +40,33 @@ export function syncLogPage(data) {
 export function polishThresholds() {
   return request({ url: '/gen/polish/thresholds', method: 'get' })
 }
+
+// 质量看板：枚举/关联总数、命中、命中率、误判、待人工（后端计算，前端直接渲染）
+export function polishDashboard(projectId) {
+  return request({ url: '/gen/polish/dashboard', method: 'get', params: { projectId } })
+}
+
+// 转人工：保持待处理，不写字段元数据
+export function markManual(id) {
+  return request({ url: `/gen/polish/items/${id}/manual`, method: 'post' })
+}
+
+// 标记误判：仅未应用项可标记
+export function markFalsePositive(id) {
+  return request({ url: `/gen/polish/items/${id}/false-positive`, method: 'post' })
+}
+
+// 规则列表
+export function ruleList(projectId) {
+  return request({ url: '/gen/polish/rules', method: 'get', params: { projectId } })
+}
+
+// 规则新增/修改
+export function saveRule(data) {
+  return request({ url: '/gen/polish/rule/save', method: 'post', data })
+}
+
+// 规则启用/停用
+export function toggleRule(id) {
+  return request({ url: `/gen/polish/rule/${id}/toggle`, method: 'post' })
+}

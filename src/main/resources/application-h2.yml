@@ -68,6 +68,13 @@ spring:
         classpath:db/h2/V9.28__polish_enums_refs.sql,
         classpath:db/h2/V9.29__inspect_visual_regression.sql,
         classpath:db/h2/V9.29.1__inspect_seed.sql,
+        classpath:db/h2/V9.30__release_chain.sql,
+        classpath:db/h2/V9.30.1__release_seed.sql,
+        classpath:db/h2/V9.31__polish_rule.sql,
+        classpath:db/h2/V9.32__memory.sql,
+        classpath:db/h2/V9.32.1__memory_seed.sql,
+        classpath:db/h2/V9.33__batch.sql,
+        classpath:db/h2/V9.33.1__batch_seed.sql,
         classpath:db/h2/999_demo_seed.sql
       data-locations: ""
       mode: always

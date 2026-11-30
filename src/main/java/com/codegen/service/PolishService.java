@@ -5,6 +5,7 @@ import com.codegen.dto.PolishCorrectDTO;
 import com.codegen.dto.PolishPageDTO;
 import com.codegen.vo.PolishApplyVO;
 import com.codegen.vo.PolishCandidateVO;
+import com.codegen.vo.PolishDashboardVO;
 import com.codegen.vo.PolishMetricVO;
 import com.codegen.vo.PolishScanVO;
 import com.codegen.vo.PolishSyncLogVO;
@@ -37,4 +38,13 @@ public interface PolishService {
 
     /** 同步留痕分页 */
     Page<PolishSyncLogVO> syncLogPage(PolishPageDTO dto);
+
+    /** 质量看板：按类型与状态聚合，指标全部由后端计算 */
+    PolishDashboardVO dashboard(Long projectId);
+
+    /** 转人工：只改 source=MANUAL，保持 PENDING，不写字段元数据 */
+    void markManual(Long id);
+
+    /** 标记误判：仅未应用项可标记，置 REJECTED；已应用项拒绝 */
+    void markFalsePositive(Long id);
 }

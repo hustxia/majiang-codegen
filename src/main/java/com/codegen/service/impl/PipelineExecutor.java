@@ -69,7 +69,7 @@ public class PipelineExecutor {
 
     /** 步骤 key 常量（与 gen_pipeline_step 种子一致）。V5.2 起 db 后插入 seed；V7.0 起 db 后插入 ai_recommend */
     public static final String[] STEP_KEYS = {
-            "model", "db", "ai_recommend", "seed", "scaffold", "gen", "converge",
+            "model", "db", "ai_recommend", "seed", "scaffold", "polish_enums_refs", "gen", "converge",
             "package_backend", "deploy_backend",
             "package_frontend", "package_mobile", "deploy_frontend",
             "health"
@@ -99,6 +99,9 @@ public class PipelineExecutor {
     private final com.codegen.service.GenSqlDeliverService sqlDeliverService;
     private final MonitorMetrics monitorMetrics;
     private final GenConvergeService convergeService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.codegen.service.PolishService polishService;
 
     public PipelineExecutor(GenPipelineMapper pipelineMapper,
                             GenPipelineStepMapper stepMapper,
@@ -199,6 +202,7 @@ public class PipelineExecutor {
                         case "ai_recommend" -> stepAiRecommend(pipeline);
                         case "seed" -> stepSeed(pipeline);
                         case "scaffold" -> stepScaffold(pipeline);
+                        case "polish_enums_refs" -> stepPolish(pipeline);
                         case "gen" -> stepGen(pipeline);
                         case "converge" -> stepConverge(pipeline);
                         case "package_backend" -> stepPackageBackend(pipeline);
@@ -633,6 +637,28 @@ public class PipelineExecutor {
                         + " WHERE table_schema = ? AND table_name = ? AND column_name = ?",
                 Integer.class, schema, table, column);
         return c != null && c > 0;
+    }
+
+    /** polish_enums_refs：枚举/关联后处理（scaffold 后、gen 前执行） */
+    private String stepPolish(GenPipeline pipeline) {
+        Long projectId = pipeline.getProjectId();
+        var scan = polishService.scan(projectId);
+        var d = polishService.dashboard(projectId);
+        int pending = nz(d.getEnumPending()) + nz(d.getRefPending());
+        return String.format("枚举 %d/%d（%s），关联 %d/%d（%s），待人工 %d，本次新增 %d/%d",
+                nz(d.getEnumHit()), nz(d.getEnumTotal()), rateText(d.getEnumRate()),
+                nz(d.getRefHit()), nz(d.getRefTotal()), rateText(d.getRefRate()),
+                pending, nz(scan.getEnumCount()), nz(scan.getRefCount()));
+    }
+
+    private int nz(Integer v) {
+        return v == null ? 0 : v;
+    }
+
+    private String rateText(java.math.BigDecimal rate) {
+        return rate == null ? "—"
+                : rate.multiply(new java.math.BigDecimal("100"))
+                        .setScale(1, java.math.RoundingMode.HALF_UP) + "%";
     }
 
     /** gen：一键生成（自检→备份→写盘→菜单→路由），自检不过直接失败 */

@@ -139,6 +139,39 @@ const INSPECT_MENU = {
   children: []
 }
 
+// V9.30 W13 集成发布全链路联调：门禁→巡检→签名三卡点交付链（静态入口，正式权限走 sys_menu）。
+const RELEASE_MENU = {
+  id: 'gen_release',
+  title: '集成发布',
+  icon: 'el-icon-finished',
+  type: 2,
+  path: '/gen/release',
+  component: 'gen/release/index',
+  children: []
+}
+
+// V7.30 M3.1 跨会话生成记忆：三层记忆 + 自动捕获 + 向量召回（静态入口，正式权限走 sys_menu）。
+const MEMORY_MENU = {
+  id: 'gen_memory',
+  title: '项目记忆',
+  icon: 'el-icon-collection',
+  type: 2,
+  path: '/gen/memory',
+  component: 'gen/memory/index',
+  children: []
+}
+
+// V9.33 数据批量操作能力包：批量增改删 + CSV 导入 + 分片并发（静态入口，正式权限走 sys_menu）。
+const BATCH_MENU = {
+  id: 'gen_batch',
+  title: '批量操作',
+  icon: 'el-icon-s-operation',
+  type: 2,
+  path: '/gen/batch',
+  component: 'gen/batch/index',
+  children: []
+}
+
 // V9.23 MCP Server：连接配置、工具目录与调用审计静态入口。
 const MCP_MENU = {
   id: 'gen_mcp',
@@ -158,7 +191,7 @@ const FUNCTION_GROUPS = [
   { id: 'fg_project', title: '项目与数据', icon: 'el-icon-folder-opened', path: '/gen-project',
     order: ['/gen/project', '/gen/table', '/gen/i18n', '/gen/api-catalog', '/gen/mcp'] },
   { id: 'fg_spec', title: '规格与质量', icon: 'el-icon-document-checked', path: '/gen-spec',
-    order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/polish', '/gen/inspect', '/gen/converge'] },
+    order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/polish', '/gen/inspect', '/gen/release', '/gen/memory', '/gen/batch', '/gen/converge'] },
   { id: 'fg_template', title: '模板与范式', icon: 'el-icon-files', path: '/gen-template',
     order: ['/gen/template', '/gen/template-market', '/gen/template-impact', '@industry'] },
   { id: 'fg_build', title: '生成作业', icon: 'el-icon-set-up', path: '/gen-build',
@@ -177,7 +210,7 @@ const TITLE_OVERRIDES = {
 const STATIC_MENUS = [
   V95_AIBUILD_MENU, TEMPLATE_IMPACT_MENU, TEMPLATE_MARKET_MENU, SPEC_MENU, CONVERGE_MENU,
   INDUSTRY_PACK_MENU, INDUSTRY_INSTALL_MENU, INDUSTRY_INSTALLED_MENU, MCP_MENU,
-  CLARIFY_MENU, GUARDRAIL_MENU, POLISH_MENU, INSPECT_MENU
+  CLARIFY_MENU, GUARDRAIL_MENU, POLISH_MENU, INSPECT_MENU, RELEASE_MENU, MEMORY_MENU, BATCH_MENU
 ]
 
 function regroupMenus(serverRouters) {
