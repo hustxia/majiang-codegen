@@ -618,6 +618,7 @@ public class GenPipelineServiceImpl implements GenPipelineService {
                 {"ai_recommend", "AI 页面与菜单推荐", "pipeline"},
                 {"seed", "数据初始化", "pipeline"},
                 {"scaffold", "前后端骨架", "pipeline"},
+                {"polish_enums_refs", "枚举与关联后处理", "pipeline"},
                 {"gen", "代码生成+自检", "pipeline"},
                 {"converge", "规格一致性对账", "pipeline"},
                 {"package_backend", "后端打包", "backend"},

@@ -7,12 +7,14 @@ import com.codegen.dto.PolishApplyDTO;
 import com.codegen.dto.PolishCorrectDTO;
 import com.codegen.entity.GenPolishCandidate;
 import com.codegen.entity.GenPolishMetric;
+import com.codegen.entity.GenPolishRule;
 import com.codegen.entity.GenPolishSyncLog;
 import com.codegen.entity.GenTable;
 import com.codegen.entity.GenTableColumn;
 import com.codegen.entity.SysProject;
 import com.codegen.mapper.GenPolishCandidateMapper;
 import com.codegen.mapper.GenPolishMetricMapper;
+import com.codegen.mapper.GenPolishRuleMapper;
 import com.codegen.mapper.GenPolishSyncLogMapper;
 import com.codegen.mapper.GenTableColumnMapper;
 import com.codegen.mapper.GenTableMapper;
@@ -21,6 +23,7 @@ import com.codegen.service.DictDetectService;
 import com.codegen.service.PolishArtifactWriter;
 import com.codegen.vo.DictDetectItemVO;
 import com.codegen.vo.PolishApplyVO;
+import com.codegen.vo.PolishDashboardVO;
 import com.codegen.vo.PolishMetricVO;
 import com.codegen.vo.PolishScanVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,6 +59,7 @@ class PolishServiceImplTest {
     @Mock private GenPolishCandidateMapper candidateMapper;
     @Mock private GenPolishSyncLogMapper syncLogMapper;
     @Mock private GenPolishMetricMapper metricMapper;
+    @Mock private GenPolishRuleMapper ruleMapper;
     @Mock private GenTableMapper tableMapper;
     @Mock private GenTableColumnMapper columnMapper;
     @Mock private SysProjectMapper projectMapper;
@@ -70,6 +74,7 @@ class PolishServiceImplTest {
         ReflectionTestUtils.setField(service, "candidateMapper", candidateMapper);
         ReflectionTestUtils.setField(service, "syncLogMapper", syncLogMapper);
         ReflectionTestUtils.setField(service, "metricMapper", metricMapper);
+        ReflectionTestUtils.setField(service, "ruleMapper", ruleMapper);
         ReflectionTestUtils.setField(service, "tableMapper", tableMapper);
         ReflectionTestUtils.setField(service, "columnMapper", columnMapper);
         ReflectionTestUtils.setField(service, "projectMapper", projectMapper);
@@ -289,6 +294,112 @@ class PolishServiceImplTest {
         assertEquals(BigDecimal.ONE, c.getConfidence());
         assertEquals("cm_event_type_new", c.getCandidate());
         verify(candidateMapper, times(1)).updateById(c);
+    }
+
+    @Test
+    @DisplayName("dashboard：按类型与状态聚合，命中率与后端一致")
+    void dashboardAggregatesByKindAndStatus() {
+        GenPolishCandidate e1 = candidate();
+        e1.setStatus(GenPolishCandidate.STATUS_APPLIED);
+        GenPolishCandidate e2 = candidate();
+        e2.setStatus(GenPolishCandidate.STATUS_PENDING);
+        GenPolishCandidate e3 = candidate();
+        e3.setStatus(GenPolishCandidate.STATUS_REJECTED);
+        GenPolishCandidate r1 = candidate();
+        r1.setTargetKind(GenPolishCandidate.KIND_REF);
+        r1.setStatus(GenPolishCandidate.STATUS_APPLIED);
+        GenPolishCandidate r2 = candidate();
+        r2.setTargetKind(GenPolishCandidate.KIND_REF);
+        r2.setStatus(GenPolishCandidate.STATUS_PENDING);
+        when(candidateMapper.selectList(any(LambdaQueryWrapper.class)))
+                .thenReturn(List.of(e1, e2, e3, r1, r2));
+
+        PolishDashboardVO d = service.dashboard(1L);
+
+        assertEquals(3, d.getEnumTotal());
+        assertEquals(1, d.getEnumHit());
+        assertEquals(1, d.getEnumPending());
+        assertEquals(1, d.getEnumFalsePositive());
+        assertEquals(new BigDecimal("0.3333"), d.getEnumRate());
+        assertEquals(2, d.getRefTotal());
+        assertEquals(1, d.getRefHit());
+        assertEquals(new BigDecimal("0.5000"), d.getRefRate());
+    }
+
+    @Test
+    @DisplayName("转人工：只改 source=MANUAL，保持 PENDING")
+    void markManualKeepsPending() {
+        GenPolishCandidate c = candidate();
+        when(candidateMapper.selectById(7L)).thenReturn(c);
+
+        service.markManual(7L);
+
+        assertEquals("MANUAL", c.getSource());
+        assertEquals(GenPolishCandidate.STATUS_PENDING, c.getStatus());
+        verify(candidateMapper, times(1)).updateById(c);
+    }
+
+    @Test
+    @DisplayName("误判：已应用项拒绝标记")
+    void markFalsePositiveRejectsApplied() {
+        GenPolishCandidate c = candidate();
+        c.setStatus(GenPolishCandidate.STATUS_APPLIED);
+        when(candidateMapper.selectById(7L)).thenReturn(c);
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.markFalsePositive(7L));
+        assertTrue(e.getMessage().contains("已应用"));
+        verify(candidateMapper, never()).updateById(any(GenPolishCandidate.class));
+    }
+
+    @Test
+    @DisplayName("误判：未应用项置 REJECTED 并重算统计")
+    void markFalsePositiveSetsRejected() {
+        GenPolishCandidate c = candidate();
+        when(candidateMapper.selectById(7L)).thenReturn(c);
+        lenient().when(candidateMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(c));
+
+        service.markFalsePositive(7L);
+
+        assertEquals(GenPolishCandidate.STATUS_REJECTED, c.getStatus());
+        verify(candidateMapper, times(1)).updateById(c);
+    }
+
+    @Test
+    @DisplayName("scan：启用规则命中列时按规则目标落库，并跳过内置识别")
+    void scanAppliesEnabledRule() {
+        SysProject p = new SysProject();
+        p.setProjectCode("cm");
+        when(projectMapper.selectById(1L)).thenReturn(p);
+        when(tableMapper.selectList(any(LambdaQueryWrapper.class)))
+                .thenReturn(List.of(table(10L, "cm_event")));
+        GenTableColumn col = column(100L, "order_status");
+        col.setColumnComment("订单状态");
+        when(columnMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(col));
+
+        GenPolishRule rule = new GenPolishRule();
+        rule.setId(1L);
+        rule.setProjectId(1L);
+        rule.setRuleName("状态规则");
+        rule.setRuleType(GenPolishRule.TYPE_DICT);
+        rule.setMatchField(GenPolishRule.FIELD_COLUMN_NAME);
+        rule.setMatchPattern("status$");
+        rule.setTargetConfig("{\"dictCode\":\"cm_order_status\"}");
+        rule.setPriority(10);
+        rule.setEnabled(1);
+        when(ruleMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(rule));
+        when(candidateMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
+        when(dictDetectService.detect(10L)).thenReturn(List.of());
+        lenient().when(metricMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
+
+        PolishScanVO vo = service.scan(1L);
+
+        assertEquals(1, vo.getEnumCount());
+        org.mockito.ArgumentCaptor<GenPolishCandidate> cap =
+                org.mockito.ArgumentCaptor.forClass(GenPolishCandidate.class);
+        verify(candidateMapper, times(1)).insert(cap.capture());
+        assertEquals("cm_order_status", cap.getValue().getCandidate());
+        assertEquals(GenPolishCandidate.KIND_ENUM, cap.getValue().getTargetKind());
+        assertEquals("RULE", cap.getValue().getSource());
     }
 
     private GenPolishCandidate candidate() {

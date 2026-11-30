@@ -1,0 +1,30 @@
+-- V9.30 集成发布全链路联调（V4.30 W13）：交付链台账
+-- 幂等设计：CREATE TABLE IF NOT EXISTS，可重复执行
+CREATE TABLE IF NOT EXISTS gen_release_chain (
+  id              bigint       NOT NULL COMMENT '雪花ID',
+  project_id      bigint       NOT NULL COMMENT 'sys_project.id',
+  pipeline_id     bigint       DEFAULT NULL COMMENT 'gen_pipeline.id，可选关联',
+  chain_name      varchar(128) NOT NULL DEFAULT '' COMMENT '链名称',
+  table_ids       varchar(1000) NOT NULL DEFAULT '' COMMENT '门禁扫描表ID清单，逗号分隔',
+  status          varchar(20)  NOT NULL DEFAULT 'INIT' COMMENT 'INIT/GATE_FAIL/GATE_PASS/INSPECT_PASS/SIGNED/REJECTED',
+  gate_report_id  bigint       DEFAULT NULL COMMENT 'gen_quality_report.id',
+  gate_status     varchar(16)  NOT NULL DEFAULT '' COMMENT '门禁卡点 PASS/FAIL',
+  blocker_count   int          NOT NULL DEFAULT 0 COMMENT '门禁 BLOCKER 数',
+  inspect_task_id bigint       DEFAULT NULL COMMENT 'gen_inspect_task.id',
+  inspect_status  varchar(16)  NOT NULL DEFAULT '' COMMENT '巡检卡点 PASS/FAIL/PENDING',
+  signature_id    bigint       DEFAULT NULL COMMENT 'gen_inspect_signature.id',
+  sign_conclusion varchar(16)  NOT NULL DEFAULT '' COMMENT '签名结论 PASS/REJECT',
+  sign_by         varchar(64)  NOT NULL DEFAULT '' COMMENT '签名人',
+  gate_time       datetime     DEFAULT NULL COMMENT '门禁完成时间',
+  inspect_time    datetime     DEFAULT NULL COMMENT '巡检完成时间',
+  sign_time       datetime     DEFAULT NULL COMMENT '签名时间',
+  last_msg        varchar(500) NOT NULL DEFAULT '' COMMENT '最近一次卡点回显',
+  create_by       bigint       DEFAULT NULL,
+  create_time     datetime     DEFAULT CURRENT_TIMESTAMP,
+  update_by       bigint       DEFAULT NULL,
+  update_time     datetime     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted         tinyint      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_release_project (project_id),
+  KEY idx_release_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='集成发布交付链台账（W13 全链路联调）';

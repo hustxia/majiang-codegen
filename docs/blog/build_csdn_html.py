@@ -2,26 +2,34 @@
 """把博客 Markdown + 本地截图打包成 CSDN 可直接粘贴的 HTML（图片 base64 内嵌）。"""
 import base64
 import re
+import sys
 from pathlib import Path
 
 import markdown
 
 ROOT = Path(__file__).resolve().parent
-MD = ROOT / "智慧村务管理系统实战.md"
-OUT = ROOT / "智慧村务管理系统实战-CSDN粘贴版.html"
+# 用法：python build_csdn_html.py [博客.md]；不传参时保持原有默认行为
+MD = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "智慧村务管理系统实战.md"
+OUT = MD.with_name(MD.stem + "-CSDN粘贴版.html")
 
 text = MD.read_text(encoding="utf-8")
-img_dir = ROOT / "images"
+TITLE = next((line.lstrip("# ").strip() for line in text.splitlines()
+              if line.startswith("# ")), MD.stem)
+# 图片先找 docs/blog/images/，再找 docs/design/ui/（V9.29 验收截图所在目录）
+IMG_DIRS = [ROOT / "images", ROOT.parent / "design" / "ui"]
+MIMES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+         ".gif": "image/gif", ".webp": "image/webp"}
 
 
 def inline_image(match):
     alt = match.group(1)
     rel = match.group(2)
-    path = img_dir / Path(rel).name
-    if not path.exists():
+    name = Path(rel).name
+    path = next((d / name for d in IMG_DIRS if (d / name).is_file()), None)
+    if path is None:
         print("WARN missing image:", rel)
         return match.group(0)
-    mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    mime = MIMES.get(path.suffix.lower(), "image/png")
     b64 = base64.b64encode(path.read_bytes()).decode("ascii")
     return f'<img src="data:{mime};base64,{b64}" alt="{alt}" style="max-width:100%;height:auto;" />'
 
@@ -37,7 +45,7 @@ doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<title>智慧村务管理系统实战</title>
+<title>{TITLE}</title>
 <style>
 body {{ font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
        font-size: 15px; line-height: 1.85; color: #333; max-width: 860px; margin: 0 auto; padding: 24px; }}

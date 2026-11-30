@@ -8,12 +8,14 @@ import com.codegen.dto.PolishCorrectDTO;
 import com.codegen.dto.PolishPageDTO;
 import com.codegen.entity.GenPolishCandidate;
 import com.codegen.entity.GenPolishMetric;
+import com.codegen.entity.GenPolishRule;
 import com.codegen.entity.GenPolishSyncLog;
 import com.codegen.entity.GenTable;
 import com.codegen.entity.GenTableColumn;
 import com.codegen.entity.SysProject;
 import com.codegen.mapper.GenPolishCandidateMapper;
 import com.codegen.mapper.GenPolishMetricMapper;
+import com.codegen.mapper.GenPolishRuleMapper;
 import com.codegen.mapper.GenPolishSyncLogMapper;
 import com.codegen.mapper.GenTableColumnMapper;
 import com.codegen.mapper.GenTableMapper;
@@ -26,9 +28,12 @@ import com.codegen.util.GenUtils;
 import com.codegen.vo.DictDetectItemVO;
 import com.codegen.vo.PolishApplyVO;
 import com.codegen.vo.PolishCandidateVO;
+import com.codegen.vo.PolishDashboardVO;
 import com.codegen.vo.PolishMetricVO;
 import com.codegen.vo.PolishScanVO;
 import com.codegen.vo.PolishSyncLogVO;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +53,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -68,10 +74,12 @@ public class PolishServiceImpl implements PolishService {
     private static final BigDecimal THRESHOLD_ENUM = new BigDecimal("0.85");
     private static final BigDecimal THRESHOLD_REF = new BigDecimal("0.75");
     private static final Set<String> REF_SUFFIXES = Set.of("_id", "id");
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     @Autowired private GenPolishCandidateMapper candidateMapper;
     @Autowired private GenPolishSyncLogMapper syncLogMapper;
     @Autowired private GenPolishMetricMapper metricMapper;
+    @Autowired private GenPolishRuleMapper ruleMapper;
     @Autowired private GenTableMapper tableMapper;
     @Autowired private GenTableColumnMapper columnMapper;
     @Autowired private SysProjectMapper projectMapper;
@@ -99,12 +107,22 @@ public class PolishServiceImpl implements PolishService {
 
         int enumCount = 0;
         int refCount = 0;
+        List<GenPolishRule> rules = loadEnabledRules(projectId);
         for (GenTable table : tables) {
             List<GenTableColumn> cols = columnMapper.selectList(
                     new LambdaQueryWrapper<GenTableColumn>().eq(GenTableColumn::getTableId, table.getId()));
 
+            // --- 自定义规则优先：命中列不再走内置识别 ---
+            RuleResult ruleResult = applyRules(projectId, table, cols, rules);
+            enumCount += ruleResult.dictCount();
+            refCount += ruleResult.refCount();
+            Set<String> ruleMatched = ruleResult.matched();
+
             // --- ENUM：复用 DictDetectService（单一实现原则） ---
             for (DictDetectItemVO item : dictDetectService.detect(table.getId())) {
+                if (ruleMatched.contains(item.getColumnName().toLowerCase(Locale.ROOT))) {
+                    continue;
+                }
                 String code = StringUtils.hasText(item.getDictCode())
                         ? item.getDictCode()
                         : GenNaming.dictCode(projectCode, table.getTableName(), item.getColumnName());
@@ -124,6 +142,9 @@ public class PolishServiceImpl implements PolishService {
             for (GenTableColumn col : cols) {
                 String name = col.getColumnName();
                 if (name == null || !isRefColumn(name)) {
+                    continue;
+                }
+                if (ruleMatched.contains(name.toLowerCase(Locale.ROOT))) {
                     continue;
                 }
                 String stem = name.toLowerCase(Locale.ROOT).replaceAll("_id$", "");
@@ -150,8 +171,7 @@ public class PolishServiceImpl implements PolishService {
         return vo;
     }
 
-    private boolean isRefColumn(String name) {
-        String n = name.toLowerCase(Locale.ROOT);
+    private boolean isRefColumn(String name) {        String n = name.toLowerCase(Locale.ROOT);
         if (!n.endsWith("_id")) {
             return false;
         }
@@ -193,6 +213,81 @@ public class PolishServiceImpl implements PolishService {
         c.setReason(reason);
         candidateMapper.insert(c);
         return true;
+    }
+
+    private record RuleResult(Set<String> matched, int dictCount, int refCount) {
+    }
+
+    /** 每次扫描实时查询启用规则，不做缓存，保证停用立即生效 */
+    private List<GenPolishRule> loadEnabledRules(Long projectId) {
+        return ruleMapper.selectList(new LambdaQueryWrapper<GenPolishRule>()
+                .eq(GenPolishRule::getProjectId, projectId)
+                .eq(GenPolishRule::getEnabled, 1)
+                .orderByDesc(GenPolishRule::getPriority)
+                .orderByAsc(GenPolishRule::getId));
+    }
+
+    private RuleResult applyRules(Long projectId, GenTable table, List<GenTableColumn> cols,
+                                  List<GenPolishRule> rules) {
+        Set<String> matched = new HashSet<>();
+        int dict = 0;
+        int ref = 0;
+        if (rules.isEmpty()) {
+            return new RuleResult(matched, dict, ref);
+        }
+        for (GenTableColumn col : cols) {
+            for (GenPolishRule rule : rules) {
+                String value = ruleMatchValue(rule, col);
+                if (value == null) {
+                    continue;
+                }
+                Pattern pattern;
+                try {
+                    pattern = Pattern.compile(rule.getMatchPattern());
+                } catch (Exception e) {
+                    continue;
+                }
+                if (!pattern.matcher(value).find()) {
+                    continue;
+                }
+                String target = ruleTarget(rule);
+                if (target == null) {
+                    continue;
+                }
+                boolean isDict = GenPolishRule.TYPE_DICT.equals(rule.getRuleType());
+                if (saveCandidate(projectId, col.getId(), table.getTableName(), col.getColumnName(),
+                        isDict ? GenPolishCandidate.KIND_ENUM : GenPolishCandidate.KIND_REF,
+                        target, BigDecimal.ONE, "RULE", "规则命中: " + rule.getRuleName())) {
+                    if (isDict) {
+                        dict++;
+                    } else {
+                        ref++;
+                    }
+                }
+                matched.add(col.getColumnName().toLowerCase(Locale.ROOT));
+                break;
+            }
+        }
+        return new RuleResult(matched, dict, ref);
+    }
+
+    private String ruleMatchValue(GenPolishRule rule, GenTableColumn col) {
+        return switch (rule.getMatchField()) {
+            case GenPolishRule.FIELD_COLUMN_NAME -> col.getColumnName();
+            case GenPolishRule.FIELD_COLUMN_COMMENT -> col.getColumnComment();
+            case GenPolishRule.FIELD_COLUMN_TYPE -> col.getColumnType();
+            default -> null;
+        };
+    }
+
+    private String ruleTarget(GenPolishRule rule) {
+        try {
+            JsonNode node = JSON.readTree(rule.getTargetConfig());
+            String field = GenPolishRule.TYPE_DICT.equals(rule.getRuleType()) ? "dictCode" : "refTable";
+            return node != null && node.hasNonNull(field) ? node.get(field).asText() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override
@@ -354,6 +449,68 @@ public class PolishServiceImpl implements PolishService {
         if (StringUtils.hasText(dto.getReason())) {
             c.setReason(dto.getReason());
         }
+        candidateMapper.updateById(c);
+        refreshMetric(c.getProjectId());
+    }
+
+    @Override
+    public PolishDashboardVO dashboard(Long projectId) {
+        List<GenPolishCandidate> all = candidateMapper.selectList(
+                new LambdaQueryWrapper<GenPolishCandidate>().eq(GenPolishCandidate::getProjectId, projectId));
+        int enumTotal = 0, enumHit = 0, enumFp = 0, enumPending = 0;
+        int refTotal = 0, refHit = 0, refFp = 0, refPending = 0;
+        for (GenPolishCandidate c : all) {
+            boolean hit = GenPolishCandidate.STATUS_APPLIED.equals(c.getStatus());
+            boolean rejected = GenPolishCandidate.STATUS_REJECTED.equals(c.getStatus());
+            boolean pending = GenPolishCandidate.STATUS_PENDING.equals(c.getStatus());
+            if (GenPolishCandidate.KIND_ENUM.equals(c.getTargetKind())) {
+                enumTotal++;
+                if (hit) enumHit++;
+                if (rejected) enumFp++;
+                if (pending) enumPending++;
+            } else {
+                refTotal++;
+                if (hit) refHit++;
+                if (rejected) refFp++;
+                if (pending) refPending++;
+            }
+        }
+        PolishDashboardVO v = new PolishDashboardVO();
+        v.setEnumTotal(enumTotal);
+        v.setEnumHit(enumHit);
+        v.setEnumFalsePositive(enumFp);
+        v.setEnumPending(enumPending);
+        v.setEnumRate(enumTotal == 0 ? null : rate(enumHit, enumTotal));
+        v.setRefTotal(refTotal);
+        v.setRefHit(refHit);
+        v.setRefFalsePositive(refFp);
+        v.setRefPending(refPending);
+        v.setRefRate(refTotal == 0 ? null : rate(refHit, refTotal));
+        return v;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void markManual(Long id) {
+        GenPolishCandidate c = candidateMapper.selectById(id);
+        if (c == null) {
+            throw new BusinessException(404, "候选不存在");
+        }
+        c.setSource("MANUAL");
+        candidateMapper.updateById(c);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void markFalsePositive(Long id) {
+        GenPolishCandidate c = candidateMapper.selectById(id);
+        if (c == null) {
+            throw new BusinessException(404, "候选不存在");
+        }
+        if (GenPolishCandidate.STATUS_APPLIED.equals(c.getStatus())) {
+            throw new BusinessException(400, "已应用项不能标记误判，请先人工修正字段配置");
+        }
+        c.setStatus(GenPolishCandidate.STATUS_REJECTED);
         candidateMapper.updateById(c);
         refreshMetric(c.getProjectId());
     }
