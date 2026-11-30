@@ -95,4 +95,4 @@ CREATE TABLE IF NOT EXISTS `gen_batch_idempotency` (
 
 COMMENT ON TABLE `gen_batch_idempotency` IS '批量操作幂等记录';
 
-ALTER TABLE gen_table ADD COLUMN version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本';
+ALTER TABLE gen_table ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本';

@@ -1,7 +1,7 @@
 -- V9.33 数据批量操作能力包：批次主表 / 明细 / 幂等记录 + 乐观锁列
 -- 对应规划：docs/代码生成器-V9.30-规划.md（内部实现号顺延）
 
-CREATE TABLE gen_batch_job (
+CREATE TABLE IF NOT EXISTS gen_batch_job (
   id              BIGINT       NOT NULL COMMENT '主键',
   batch_no        VARCHAR(64)  NOT NULL COMMENT '批号：时间戳+序号+UUID',
   biz_type        VARCHAR(64)  NOT NULL COMMENT '业务类型，如 gen_table',
@@ -29,7 +29,7 @@ CREATE TABLE gen_batch_job (
   UNIQUE KEY uk_idem (idempotency_key, fingerprint)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='批量操作批次主表';
 
-CREATE TABLE gen_batch_item (
+CREATE TABLE IF NOT EXISTS gen_batch_item (
   id          BIGINT       NOT NULL,
   batch_no    VARCHAR(64)  NOT NULL,
   row_no      INT          NOT NULL COMMENT '原始行号（从1开始）',
@@ -48,7 +48,7 @@ CREATE TABLE gen_batch_item (
   KEY idx_batch_no (batch_no, row_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='批量操作逐条明细';
 
-CREATE TABLE gen_batch_idempotency (
+CREATE TABLE IF NOT EXISTS gen_batch_idempotency (
   id              BIGINT       NOT NULL,
   idempotency_key VARCHAR(128) NOT NULL,
   fingerprint     VARCHAR(64)  NOT NULL,
@@ -65,4 +65,10 @@ CREATE TABLE gen_batch_idempotency (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='批量操作幂等记录';
 
 -- 只新增列，不改既有列语义（坑库 N+13：审计列不得漏；铁律 6：ADD COLUMN 允许）
-ALTER TABLE gen_table ADD COLUMN version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本';
+-- MySQL 不支持 ADD COLUMN IF NOT EXISTS，按信息_schema 判定保证二遍执行幂等
+SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS
+           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gen_table' AND COLUMN_NAME = 'version');
+SET @s := IF(@c = 0,
+  'ALTER TABLE gen_table ADD COLUMN version INT NOT NULL DEFAULT 0 COMMENT ''乐观锁版本''',
+  'SELECT 1');
+PREPARE stmt FROM @s; EXECUTE stmt; DEALLOCATE PREPARE stmt;
