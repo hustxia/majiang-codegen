@@ -2,7 +2,7 @@
 -- 原始脚本: docs/sql/V9.33.1__batch_seed.sql
 -- 转换记录:
 
-INSERT INTO gen_batch_job
+INSERT IGNORE INTO gen_batch_job
 (id,batch_no,biz_type,operation,mode,status,total_rows,ok_rows,fail_rows,total_shards,done_shards,
  idempotency_key,fingerprint,request_by,start_time,end_time,fail_summary,deleted,create_by,create_time,update_by,update_time)
 VALUES
@@ -14,7 +14,7 @@ VALUES
  (9603,'B202611301510000003E5F6','gen_table','IMPORT','SHARD','RUNNING',4,2,0,1,0,
   'seed-import-001','fp-seed-import-001','admin','2026-11-30 15:10:00',NULL,NULL,0,1,'2026-11-30 15:10:00',NULL,NULL);
 
-INSERT INTO gen_batch_item
+INSERT IGNORE INTO gen_batch_item
 (id,batch_no,row_no,biz_id,operation,status,fail_reason,raw_json,result_id,deleted,create_by,create_time,update_by,update_time)
 VALUES
  (96011,'B202611301500000001A1B2',1,NULL,'CREATE','SUCCESS',NULL,'{"tableName":"school_student","tableComment":"学生档案"}','9600001',0,1,'2026-11-30 15:00:01',1,'2026-11-30 15:00:01'),
@@ -28,7 +28,7 @@ VALUES
  (96031,'B202611301510000003E5F6',1,NULL,'IMPORT','SUCCESS',NULL,'{"tableName":"mall_order","tableComment":"商城订单"}','9600011',0,1,'2026-11-30 15:10:01',1,'2026-11-30 15:10:01'),
  (96032,'B202611301510000003E5F6',2,NULL,'IMPORT','SUCCESS',NULL,'{"tableName":"mall_goods","tableComment":"商城商品"}','9600012',0,1,'2026-11-30 15:10:01',1,'2026-11-30 15:10:01');
 
-INSERT INTO gen_batch_idempotency
+INSERT IGNORE INTO gen_batch_idempotency
 (id,idempotency_key,fingerprint,batch_no,status,response_json,deleted,create_by,create_time,update_by,update_time)
 VALUES
  (96001,'seed-create-001','fp-seed-create-001','B202611301500000001A1B2','SUCCESS','{"batchNo":"B202611301500000001A1B2","ok":5,"failed":0}',0,1,'2026-11-30 15:00:00',1,'2026-11-30 15:00:03'),
