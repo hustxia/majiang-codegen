@@ -4,7 +4,7 @@
 
 > **用一句话描述业务域 → 得到可编译、可运行的 Spring Boot + Vue3 系统。** DDL/直连数据库驱动、真实 `javac` 自检、标记块合并、回滚账本、206 语言 i18n。面向 **AI 编程助手** 的代码工厂，内置 **MCP Server** —— 为 2026 年 Agent 原生 SDLC 而生。
 
-[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.33-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 693](https://img.shields.io/badge/tests-693%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -356,6 +356,12 @@ npm run serve
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **V9.33** | 数据批量操作能力包：批量增删改 + CSV 导入，四层设防（滑动窗口限流、线程池隔离 + `CallerRunsPolicy`、信号量、`update_time` CAS），幂等键 + 指纹、失败明细隔离、生成侧批量模板与看板。693 项单测 / 冒烟 30/30 全绿。 |
+| **V9.32** | 跨会话生成记忆：WORKING/FACT/EPISODE 三层、本地 bigram TF 向量召回（零外部依赖）、幂等自动捕获、中文标签记忆看板。冒烟 25/25 全绿。 |
+| **V9.31** | 后处理规则可配置并接入生成流水线；规则看板支持启停。 |
+| **V9.30** | 集成发布全链路：门禁与签名状态机、审批与驳回路径、视觉回归证据绑定。冒烟 23/23 全绿。 |
+| **V9.29** | 截图验收与视觉回归：CDP 逐页巡检、空表格检测、像素差异基线、验收签名。 |
+| **V9.28** | 枚举与关联后处理：候选扫描、一键应用、三处同步真实写盘（数据字典表 / 后端枚举类 / 前端字典 JSON）、命中度仪表盘。 |
 | **V9.27** | 菜单按功能域归位与后台 UI 优化：系统监控 / 测试中心 / 验证中心归入系统管理，MCP 归入项目与数据，三级 flyout 导航，主题色入口恢复，功能菜单全量对账（28 叶子 / 5 分组）。含 V9.26.1–V9.27.3 全部修复。 |
 | **V9.26** | 菜单按功能域重构；行业范式 404 通过三级 flyout 路由修复。 |
 | **V9.25** | 护栏澄清向导 + 28 条行业规则（SDD 工件链 M2.1）。 |

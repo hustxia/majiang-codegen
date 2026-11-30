@@ -4,7 +4,7 @@
 
 > **Describe a business domain in one sentence → get a compilable, runnable Spring Boot + Vue3 system.** DDL/live-DB driven, real `javac` self-check, marker-block merge, rollback ledger, 206-language i18n. An **AI coding agent** front end with an **MCP server** — built for the 2026 agent-native SDLC.
 
-[![version](https://img.shields.io/badge/V9.27-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 620](https://img.shields.io/badge/tests-620%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.33-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 693](https://img.shields.io/badge/tests-693%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -358,6 +358,12 @@ Related reading (community posts): see [`docs/blog/`](docs/blog/) for end-to-end
 
 | Version | What changed |
 | --- | --- |
+| **V9.33** | Batch data operations pack: bulk create/update/delete + CSV import, four-layer guarding (sliding-window limiter, isolated pool with `CallerRunsPolicy`, semaphore, `update_time` CAS), idempotency key + fingerprint, failure-detail isolation, generated batch templates and dashboard. 693 tests / 30-of-30 smoke green. |
+| **V9.32** | Cross-session generation memory: WORKING/FACT/EPISODE layers, local bigram TF vector recall (zero external dependency), idempotent auto-capture, dashboard with Chinese labels. 25-of-25 smoke green. |
+| **V9.31** | Configurable post-processing rules wired into the generation pipeline; rule dashboard with enable/disable toggle. |
+| **V9.30** | End-to-end release chain: gate/signature state machine, approval and rejection paths, visual-regression evidence binding. 23-of-23 smoke green. |
+| **V9.29** | Screenshot acceptance and visual regression: CDP page-by-page inspection, empty-table detection, pixel-diff baselines, acceptance signatures. |
+| **V9.28** | Enum and relation post-processing: candidate scanning, one-click apply, real three-place write-back (dict table / backend enum class / frontend dict JSON), hit-rate dashboard. |
 | **V9.27** | Menu regrouping and admin UI polish: system monitor / test center / verification hub under System Management, MCP under Projects & Data, three-level flyout navigation, theme switch restored, full menu audit (28 leaves / 5 groups). Includes V9.26.1–V9.27.3 fixes. |
 | **V9.26** | Menus regrouped by functional domain; industry paradigm pack 404 fixed with nested flyout routes. |
 | **V9.25** | Guardrail clarification wizard and 28 industry rules (SDD artifact chain M2.1). |
