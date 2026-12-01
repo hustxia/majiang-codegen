@@ -1,8 +1,10 @@
-# Majiang CodeGen — One-Sentence AI Full-Stack Code Generator · DDL to Spring Boot + Vue3 · with MCP Server
+# 码匠 CodeGen — Harness for AI-generated code: 8 stages + 3 human gates + a replayable evidence bundle
 
 **[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
 
-> **Describe a business domain in one sentence → get a compilable, runnable Spring Boot + Vue3 system.** DDL/live-DB driven, real `javac` self-check, marker-block merge, rollback ledger, 206-language i18n. An **AI coding agent** front end with an **MCP server** — built for the 2026 agent-native SDLC.
+> **Don't merge AI-generated code you can't trust.** Majiang CodeGen puts a harness around the whole path: SPEC → guardrail → generation → quality gate → screenshot inspection → Converge reconciliation → acceptance signature. **8 orchestrated stages + 3 human gates + deterministic checks + a replayable evidence bundle** — the generator underneath turns one sentence or a DDL into a compilable Spring Boot 3 + Vue3 system (real `javac` self-check, marker-block merge, rollback ledger, 206-language i18n), driven from an AI agent or an **MCP server**.
+
+> ⭐ **Saved you a day of CRUD? [Star this repo](https://github.com/hustxia/majiang-codegen) so fewer developers have to write it again.**
 
 [![version](https://img.shields.io/badge/V9.39-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 693](https://img.shields.io/badge/tests-756%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 

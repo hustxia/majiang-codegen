@@ -1,6 +1,8 @@
-# Majiang CodeGen — DDL to Running Spring Boot + Vue System
+# 码匠 CodeGen — Harness for AI-generated code: 8 stages + 3 human gates + evidence bundle
 
 **[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)**
+
+> **Don't merge AI-generated code you can't trust.** 8 orchestrated stages + 3 human gates + deterministic quality checks + a replayable evidence bundle (SPEC → guardrail → generation → gate → screenshot → converge → signature), on top of a DDL-to-Spring-Boot-3/Vue3 generator. [Star the repo](https://github.com/hustxia/majiang-codegen) if it saves you a day of CRUD.
 
 [![version](https://img.shields.io/badge/V9.39-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 574](https://img.shields.io/badge/tests-756%20passing-green.svg)](#11-documentation-map) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 

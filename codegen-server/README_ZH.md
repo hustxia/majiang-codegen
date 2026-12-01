@@ -1,6 +1,8 @@
-# 码匠 CodeGen — 从 DDL 到跑起来的 Spring Boot + Vue 系统
+# 码匠 CodeGen — 给 AI 写代码装 Harness：8 阶段 + 3 个人工卡点 + 证据链
 
 **[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)**
+
+> **AI 写的代码，你敢直接合吗？** 8 阶段编排 + 3 个人工卡点 + 确定性门禁 + 可回放证据链（SPEC → 护栏 → 生成 → 门禁 → 截图验收 → Converge → 签名），底层是 DDL 变 Spring Boot 3 + Vue3 的生成器。[点个 Star](https://github.com/hustxia/majiang-codegen)，让更多开发者少写一天 CRUD。
 
 [![version](https://img.shields.io/badge/V9.39-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 574](https://img.shields.io/badge/tests-756%20passing-green.svg)](#十一文档导航) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
