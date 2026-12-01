@@ -7,9 +7,10 @@
 
     <div class="login-card">
       <div class="brand">
-        <span class="brand-badge"><i class="el-icon-cpu"></i></span>
+        <BrandLogo :size="64" class="brand-logo" />
       </div>
-      <h3 class="title">CodeGen 代码生成平台</h3>
+      <h3 class="title">码匠 <span class="title-en">CodeGen</span></h3>
+      <p class="tagline">输入数据库表结构，一键生成可编译、可运行的<br>Spring Boot 3 + Vue3 全栈业务系统</p>
       <p class="subtitle">多项目代码生成 · 模板管理 · 生成台账</p>
 
       <el-form
@@ -53,13 +54,26 @@
       </el-form>
     </div>
 
-    <div class="footer-note">CodeGen Platform · Vue2 + Element UI</div>
+    <a
+      class="star-note"
+      href="https://github.com/hustxia/majiang-codegen"
+      target="_blank"
+      rel="noopener"
+    >
+      <span class="star-icon">★</span>
+      帮你省下了写 CRUD 的时间？点个 Star，让更多开发者少写一天 CRUD
+    </a>
+
+    <div class="footer-note">码匠 CodeGen Platform · Spring Boot 3 + Vue3</div>
   </div>
 </template>
 
 <script>
+import BrandLogo from '@/components/BrandLogo'
+
 export default {
   name: 'LoginPage',
+  components: { BrandLogo },
   data() {
     return {
       loading: false,
@@ -161,34 +175,40 @@ export default {
   margin-bottom: 14px;
 }
 
-.brand-badge {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--cg-radius-badge);
-  background: linear-gradient(135deg, var(--cg-primary-solid), var(--cg-primary-active));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.brand-logo {
+  border-radius: 14px;
   box-shadow: 0 10px 24px var(--cg-primary-glow);
-}
-
-.brand-badge i {
-  font-size: 32px;
-  color: #fff;
 }
 
 .title {
   margin: 0;
   text-align: center;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 800;
   color: var(--cg-text);
+  letter-spacing: 2px;
+}
+
+.title-en {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--cg-primary);
+  letter-spacing: 0;
+}
+
+.tagline {
+  margin: 10px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cg-text);
+  font-weight: 500;
 }
 
 .subtitle {
-  margin: 8px 0 26px;
+  margin: 4px 0 22px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--cg-text-secondary);
 }
 
@@ -235,9 +255,38 @@ export default {
 .footer-note {
   position: relative;
   z-index: 1;
-  margin-top: 26px;
+  margin-top: 10px;
   font-size: 12px;
   color: var(--cg-hero-footer);
   letter-spacing: 1px;
+}
+
+.star-note {
+  position: relative;
+  z-index: 1;
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffd35c;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 211, 92, 0.35);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.star-note:hover {
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffe08a;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.star-icon {
+  font-size: 15px;
 }
 </style>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- 码匠 CodeGen 品牌标识：代码括号 + 匠人锤 + 匠心火花 -->
+  <defs>
+    <linearGradient id="cgBadge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f8bff"/>
+      <stop offset="0.55" stop-color="#3b6aef"/>
+      <stop offset="1" stop-color="#2b53d8"/>
+    </linearGradient>
+    <linearGradient id="cgHammer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd76e"/>
+      <stop offset="1" stop-color="#ffb340"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 徽章底 -->
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#cgBadge)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- 匠心火花（四角星） -->
+  <path d="M75 13.5l2.9 6.6 6.6 2.9-6.6 2.9-2.9 6.6-2.9-6.6-6.6-2.9 6.6-2.9z" fill="#ffd35c"/>
+
+  <!-- 代码括号 < > -->
+  <path d="M33 36 L21 48 L33 60" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M63 36 L75 48 L63 60" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 匠人之锤：金锤头 + 白锤柄，微倾 15° -->
+  <g transform="rotate(15 48 50)">
+    <rect x="44.5" y="34" width="7" height="38" rx="3.5" fill="#ffffff"/>
+    <rect x="36" y="25" width="24" height="11" rx="5" fill="url(#cgHammer)"/>
+  </g>
+</svg>
