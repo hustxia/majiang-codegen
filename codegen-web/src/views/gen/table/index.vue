@@ -1,5 +1,22 @@
 <template>
   <div class="app-container">
+    <!-- 品牌横幅：码匠 CodeGen -->
+    <div class="brand-banner">
+      <BrandLogo :size="44" class="banner-logo" />
+      <div class="banner-text">
+        <div class="banner-title">码匠 <span class="banner-en">CodeGen</span></div>
+        <div class="banner-tagline">输入数据库表结构，一键生成可编译、可运行的 Spring Boot 3 + Vue3 全栈业务系统</div>
+      </div>
+      <a
+        class="banner-star"
+        href="https://github.com/hustxia/majiang-codegen"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="star-icon">★</span> 点个 Star，让更多开发者少写一天 CRUD
+      </a>
+    </div>
+
     <el-alert
       type="info"
       :closable="false"
@@ -859,6 +876,7 @@ import {
   aiRecommendTables, aiRecommendTablesApply
 } from '@/api/gen'
 import { listDictTypes } from '@/api/dict'
+import BrandLogo from '@/components/BrandLogo'
 import GenDiffDialog from './GenDiffDialog.vue'
 import GenCheckDialog from './GenCheckDialog.vue'
 import DictDetectDialog from './DictDetectDialog.vue'
@@ -902,7 +920,7 @@ const defaultTableConfig = () => ({
 
 export default {
   name: 'SystemGen',
-  components: { GenDiffDialog, GenCheckDialog, DictDetectDialog, RelationDialog, AiRecommendDialog },
+  components: { GenDiffDialog, GenCheckDialog, DictDetectDialog, RelationDialog, AiRecommendDialog, BrandLogo },
   data() {
     return {
       loading: false,
@@ -1925,6 +1943,75 @@ export default {
 
 .danger-btn {
   color: var(--cg-danger);
+}
+
+/* ===== 品牌横幅：码匠 CodeGen ===== */
+.brand-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  margin-bottom: 14px;
+  border-radius: var(--cg-radius-lg, 12px);
+  background: linear-gradient(120deg, rgba(59, 106, 239, 0.10), rgba(59, 106, 239, 0.03) 60%, transparent);
+  border: 1px solid rgba(59, 106, 239, 0.18);
+}
+
+.banner-logo {
+  border-radius: 11px;
+  box-shadow: 0 6px 16px rgba(59, 106, 239, 0.35);
+}
+
+.banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--cg-text);
+  letter-spacing: 1.5px;
+}
+
+.banner-en {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cg-primary);
+  letter-spacing: 0;
+}
+
+.banner-tagline {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--cg-text-secondary);
+}
+
+.banner-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #b8860b;
+  background: linear-gradient(135deg, #fff7e0, #ffe9b3);
+  border: 1px solid #ffd35c;
+  transition: all 0.2s ease;
+}
+
+.banner-star:hover {
+  color: #a67400;
+  box-shadow: 0 6px 16px rgba(255, 179, 64, 0.35);
+  transform: translateY(-1px);
+}
+
+.star-icon {
+  font-size: 15px;
+  color: #ffb340;
 }
 
 .tip-bar {

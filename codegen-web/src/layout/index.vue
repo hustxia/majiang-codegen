@@ -3,8 +3,8 @@
     <!-- 侧边栏 -->
     <el-aside :width="sidebar.opened ? '210px' : '64px'" class="layout-aside">
       <div class="logo" @click="$router.push('/')">
-        <span class="logo-badge"><i class="el-icon-shopping-bag-1"></i></span>
-        <span v-show="sidebar.opened" class="logo-text">CodeGen 平台</span>
+        <BrandLogo :size="34" class="logo-mark" />
+        <span v-show="sidebar.opened" class="logo-text">码匠 <span class="logo-en">CodeGen</span></span>
       </div>
 
       <!-- 自定义导航：一级点击后二级菜单从右侧滑出 -->
@@ -110,9 +110,11 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import BrandLogo from '@/components/BrandLogo'
 
 export default {
   name: 'Layout',
+  components: { BrandLogo },
   data() {
     return {
       openGroup: null // 当前滑出的一级菜单 key
@@ -227,28 +229,24 @@ export default {
   white-space: nowrap;
 }
 
-.logo-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--cg-radius-badge);
-  background: linear-gradient(135deg, var(--cg-primary-solid), var(--cg-primary-active));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.logo-mark {
+  border-radius: 9px;
   box-shadow: 0 4px 10px var(--cg-primary-glow);
-}
-
-.logo-badge i {
-  font-size: 20px;
-  color: #fff;
 }
 
 .logo-text {
   margin-left: 10px;
   color: var(--cg-aside-text-active);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
+}
+
+.logo-en {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cg-primary);
+  letter-spacing: 0;
 }
 
 /* logo 与菜单之间的品牌分隔线，让侧栏有上下层次 */
