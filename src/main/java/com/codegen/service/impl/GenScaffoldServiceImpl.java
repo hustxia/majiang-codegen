@@ -77,9 +77,15 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
         boolean multi = GenPathResolver.isMultiLike(dto.getProjectStructure());
         // V6.0 微服务设施：multi 基础上追加 gateway 模块 + Nacos/OpenFeign 设施（默认关，两栖运行）
         boolean micro = GenPathResolver.isMicro(dto.getProjectStructure());
+        // V9.31 Spring Cloud 全家桶 / 分布式事务：仅 micro 工程生效，开关缺省关 → 存量产物逐字节零 diff。
+        // 放在 VO/局部变量而非实例字段，单例 service 并发生成不串状态。
+        boolean cloudOn = micro && Boolean.TRUE.equals(dto.getCloudEnabled());
+        boolean txOn = cloudOn && Boolean.TRUE.equals(dto.getTxEnabled());
+        String txStrategy = org.springframework.util.StringUtils.hasText(dto.getTxStrategy())
+                ? dto.getTxStrategy().trim().toUpperCase(java.util.Locale.ROOT) : "";
         // V6.7 产物测试出厂：缺省开（只写 src/test，零运行时侵入）；
-        // multi/micro 产物启动类在 bootstrap、业务类在 service，跨模块 @SpringBootTest 落点待 P1，先关保证不产坏文件
-        boolean testEnabled = !Boolean.FALSE.equals(dto.getTestEnabled()) && !multi;
+        // V9.31：cloud 增强开启时解开 multi/micro 测试限制（G8），用跨模块 @SpringBootTest 模板
+        boolean testEnabled = !Boolean.FALSE.equals(dto.getTestEnabled()) && (!multi || cloudOn);
         String stem = GenNaming.multiModuleStem(pkg);
         // 基座类（common/system 包）落 common 模块；启动类/yml/db 脚本落 bootstrap 模块；单模块两者都是 backendRoot
         Path commonRoot = multi ? backendRoot.resolve(stem + "-common") : backendRoot;
@@ -117,7 +123,9 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
             // backendModule 默认取 projectName（用户常中文命名），中文直进 artifactId 产物 mvn 直接拒读。
             // 聚合坐标统一用 stem（rootPackage 最后一段，纯合法字符）；可读名放 <name>。
             String parentArtifactId = stem + "-parent";
-            write(backendRoot, "pom.xml", ScaffoldPomWriter.pomMultiParent(appName, project, pkg, stem, backendModule, micro, activiti, payEnabled), "backend", force, vo, counter);
+            write(backendRoot, "pom.xml", ScaffoldPomWriter.pomMultiParent(
+                            appName, project, pkg, stem, backendModule, micro, activiti, payEnabled, cloudOn, txOn),
+                    "backend", force, vo, counter);
             write(backendRoot, stem + "-common/pom.xml", ScaffoldPomWriter.pomMultiModule(pkg, parentArtifactId, stem, "common",
                     ScaffoldPomWriter.dep("org.springframework.boot", "spring-boot-starter-web", null)
                             + ScaffoldPomWriter.dep("org.springframework.boot", "spring-boot-starter-validation", null)
@@ -147,6 +155,13 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                             + ScaffoldPomWriter.dep("org.apache.poi", "poi-ooxml", "5.2.5")
                             // V6.0：Feign 骨架在 .remote 包，注解依赖必须在本模块（bootstrap 只放 lb 运行时）
                             + (micro ? ScaffoldPomWriter.dep("org.springframework.cloud", "spring-cloud-starter-openfeign", null) : "")
+                            // V9.31 可观测+弹性：Micrometer Tracing（Brave 桥）+ Resilience4j 熔断/舱壁
+                            + (cloudOn
+                                ? ScaffoldPomWriter.dep("io.micrometer", "micrometer-tracing-bridge-brave", null)
+                                    + ScaffoldPomWriter.dep("io.github.resilience4j", "resilience4j-spring-boot3", "${resilience4j.version}")
+                                    + ScaffoldPomWriter.dep("io.github.resilience4j", "resilience4j-circuitbreaker", "${resilience4j.version}")
+                                    + ScaffoldPomWriter.dep("io.github.resilience4j", "resilience4j-bulkhead", "${resilience4j.version}")
+                                : "")
                             + ScaffoldPomWriter.dep("org.projectlombok", "lombok", "${lombok.version}")
                             + ScaffoldPomWriter.extraDepsXml(dto),
                     false), "backend", force, vo, counter);
@@ -162,6 +177,10 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                             // V6.1：流程引擎在启动壳层装配（Runner/引擎服务都在 common，随依赖可达）
                             + (activiti
                                 ? ScaffoldPomWriter.dep("org.activiti", "activiti-spring-boot-starter", "${activiti.version}")
+                                : "")
+                            // V9.31 分布式事务：Seata AT 数据源代理 + 事务注解（txOn 才引，缺省零 diff）
+                            + (txOn
+                                ? ScaffoldPomWriter.dep("io.seata", "seata-spring-boot-starter", "${seata.version}")
                                 : "")
                             + "        <dependency>\n"
                             + "            <groupId>com.mysql</groupId>\n"
@@ -182,10 +201,84 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                                 + appClass + "GatewayApplication.java",
                         ScaffoldPomWriter.gatewayApplicationJava(pkg, appClass), "backend", force, vo, counter);
                 write(gatewayRoot, "src/main/resources/application.yml",
-                        ScaffoldPomWriter.gatewayApplicationYml(pkg, stem, serverPort), "backend", force, vo, counter);
+                        cloudOn
+                                ? ScaffoldCloudWriter.gatewayApplicationYml(pkg, stem, String.valueOf(serverPort),
+                                        java.util.Collections.singletonList(stem))
+                                : ScaffoldPomWriter.gatewayApplicationYml(pkg, stem, serverPort),
+                        "backend", force, vo, counter);
                 // Feign 骨架：只给约定与示例，跨服务接口按需手写（规划定案，不按表自动生成）
                 write(serviceRoot, "src/main/java/" + pkg.replace('.', '/') + "/remote/RemoteSampleClient.java",
                         ScaffoldPomWriter.remoteSampleClientJava(pkg, stem), "backend", force, vo, counter);
+
+                // ==================== V9.31 Spring Cloud 全家桶增强（cloudOn 才写，缺省零 diff）====================
+                if (cloudOn) {
+                    String svcPath = "src/main/java/" + pkg.replace('.', '/');
+                    String gwPath = "src/main/java/" + pkg.replace('.', '/') + "/gateway";
+                    // M2 Feign 契约：客户端 + 降级 + 超时配置 + Feign 鉴权透传拦截器（独立类名，不动 RemoteSampleClient）
+                    write(serviceRoot, svcPath + "/remote/SampleClient.java",
+                            ScaffoldFeignWriter.feignClientJava(pkg, stem, "sample", "Sample"),
+                            "backend", force, vo, counter);
+                    write(serviceRoot, svcPath + "/remote/SampleFallback.java",
+                            ScaffoldFeignWriter.feignFallbackJava(pkg, stem, "sample", "Sample"),
+                            "backend", force, vo, counter);
+                    write(serviceRoot, svcPath + "/config/FeignTimeoutConfig.java",
+                            ScaffoldFeignWriter.feignTimeoutConfigJava(pkg), "backend", force, vo, counter);
+                    write(serviceRoot, svcPath + "/config/FeignAuthInterceptor.java",
+                            ScaffoldFeignWriter.feignAuthInterceptorJava(pkg), "backend", force, vo, counter);
+                    // M2 鉴权传播：网关 GlobalFilter（下发 X-User-Id）+ 下游独立工具类（不覆盖原 UserContext）
+                    write(gatewayRoot, gwPath + "/AuthHeaderGlobalFilter.java",
+                            ScaffoldFeignWriter.gatewayAuthFilterJava(pkg), "backend", force, vo, counter);
+                    write(commonRoot, svcPath + "/common/context/GatewayUserContext.java",
+                            ScaffoldFeignWriter.userContextHeaderJava(pkg)
+                                    .replace("class UserContext", "class GatewayUserContext"),
+                            "backend", force, vo, counter);
+                    // M4 可观测：Tracing 配置 + TaskDecorator + Feign trace 拦截器 + MQ trace + 跨模块测试
+                    // 统一落 service 模块（依赖最全，根包 @SpringBootApplication 扫描全部子包）
+                    write(serviceRoot, svcPath + "/config/TracingConfig.java",
+                            ScaffoldObservabilityWriter.tracingConfigJava(pkg), "backend", force, vo, counter);
+                    write(serviceRoot, svcPath + "/config/TraceTaskDecorator.java",
+                            ScaffoldObservabilityWriter.taskDecoratorJava(pkg), "backend", force, vo, counter);
+                    write(serviceRoot, svcPath + "/config/FeignTraceInterceptor.java",
+                            ScaffoldObservabilityWriter.feignTraceInterceptorJava(pkg), "backend", force, vo, counter);
+                    write(serviceRoot, svcPath + "/config/MqTraceSupport.java",
+                            ScaffoldObservabilityWriter.mqTraceSupportJava(pkg), "backend", force, vo, counter);
+                    if (testEnabled) {
+                        write(bootRoot, "src/test/java/" + pkg.replace('.', '/') + "/"
+                                        + appClass + "CrossModuleTest.java",
+                                ScaffoldObservabilityWriter.crossModuleTestJava(pkg, stem, appClass, "sample"),
+                                "backend", force, vo, counter);
+                    }
+                    // M3 分布式事务：四策略选型 + 幂等三防 + 幂等表 DDL + Seata AT 配置
+                    if (txOn) {
+                        String strategy = org.springframework.util.StringUtils.hasText(txStrategy)
+                                ? txStrategy : ScaffoldTxWriter.selectStrategy(
+                                        StringUtils.hasText(dto.getProjectName()) ? dto.getProjectName() : "",
+                                        Boolean.TRUE.equals(dto.getPayEnabled()), activiti);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/TxIdContext.java",
+                                ScaffoldTxWriter.txIdContextJava(pkg), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/TxFeignInterceptor.java",
+                                ScaffoldTxWriter.txFeignInterceptorJava(pkg), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/IdempotentGuard.java",
+                                ScaffoldTxWriter.idempotentGuardJava(pkg), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/resources/db/tx-branch-status.sql",
+                                ScaffoldTxWriter.txDdlSql(), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/SeataAtConfig.java",
+                                ScaffoldTxWriter.seataAtConfigJava(pkg), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/TccService.java",
+                                ScaffoldTxWriter.tccServiceJava(pkg, "Sample"), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/LocalMessageStore.java",
+                                ScaffoldTxWriter.localMessageStoreJava(pkg), "backend", force, vo, counter);
+                        write(bootRoot, "src/main/java/" + pkg.replace('.', '/') + "/tx/SagaFlow.java",
+                                ScaffoldTxWriter.sagaFlowJava(pkg, "sample"), "backend", force, vo, counter);
+                        vo.getNextSteps().add("分布式事务（V9.31）：自动选型=" + strategy
+                                + "；首次启动前执行 db/tx-branch-status.sql 建幂等表（三防依赖唯一约束）；"
+                                + "可用 txStrategy 覆盖（TCC/LOCAL_MSG/SAGA/SEATA_AT）");
+                    }
+                    vo.getNextSteps().add("Spring Cloud 全家桶（V9.31）：先起 Nacos，再 docker compose up -d；"
+                            + "网关路由已按单条逗号分隔 Path 生成（规避多 Path AND 恒 404 坑）；"
+                            + "Feign 默认 3s/10s 超时 + Resilience4j 熔断，禁止裸调用；"
+                            + "TraceId 用 W3C traceparent 跨 Feign/线程池/MQ 贯穿");
+                }
             }
         } else {
             write(backendRoot, "pom.xml", ScaffoldPomWriter.pomXml(dto, appName, project, pkg, backendModule, serverPort, activiti, payEnabled, testEnabled), "backend", force, vo, counter);
@@ -311,7 +404,11 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
         if (Boolean.TRUE.equals(dto.getGenDeploy())) {
             write(bootRoot, "Dockerfile", ScaffoldOpsWriter.dockerfileText(), "backend", force, vo, counter);
             write(bootRoot, ".dockerignore", ScaffoldOpsWriter.dockerignoreText(), "backend", force, vo, counter);
-            write(bootRoot, "docker-compose.yml", ScaffoldOpsWriter.dockerComposeYml(project, serverPort, micro),
+            write(bootRoot, "docker-compose.yml",
+                    cloudOn
+                            ? ScaffoldCloudWriter.dockerComposeCloud(project, stem, String.valueOf(serverPort),
+                                    txOn, java.util.Collections.singletonList(stem))
+                            : ScaffoldOpsWriter.dockerComposeYml(project, serverPort, micro),
                     "backend", force, vo, counter);
             write(bootRoot, "deploy/ci-github-actions.yml.example", ScaffoldOpsWriter.ciGithubActionsText(),
                     "backend", force, vo, counter);
@@ -380,9 +477,12 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                 ScaffoldPomWriter.applicationYml(dto, pkg, project, serverPort, stem, micro, payEnabled, fileEnabled),
                 "backend", force, vo, counter);
         if (micro) {
-            // V6.0：Nacos 配置中心接入模板（注释态）。说明头里写清 Boot 3 默认不读 bootstrap.yml，
-            // 真正的运行开关在 application.yml 的 spring.cloud.nacos.*——放这是为了注释态一目了然
-            write(bootRoot, "src/main/resources/bootstrap.yml", ScaffoldPomWriter.bootstrapYml(stem),
+            // V6.0：Nacos 配置中心接入模板（注释态）。V9.31 cloudOn 时替换为 Nacos config 契约（namespace/group/dataId 约定）。
+            // 说明头里写清 Boot 3 默认不读 bootstrap.yml，真正的运行开关在 application.yml 的 spring.cloud.nacos.*
+            write(bootRoot, "src/main/resources/bootstrap.yml",
+                    cloudOn
+                            ? ScaffoldCloudWriter.nacosConfigYml(stem, "${NACOS_NAMESPACE:public}", "DEFAULT_GROUP")
+                            : ScaffoldPomWriter.bootstrapYml(stem),
                     "backend", force, vo, counter);
         }
         write(bootRoot, "src/main/resources/application-local.yml.example",

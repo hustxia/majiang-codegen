@@ -87,6 +87,15 @@ public class GenScaffoldDTO {
     @Schema(description = "V9.15 是否生成数据可视化图表能力包（ChartCard 组件 + echarts 依赖 + 看板页），默认 false；系统配置请把 sys_project.chart_enabled 设为同值")
     private Boolean chartEnabled;
 
+    @Schema(description = "V9.31 是否生成 Spring Cloud 全家桶增强（micro 工程生效：网关路由契约/Nacos 配置/Feign 契约+熔断降级/X-User-Id 鉴权传播/链路追踪四件套/跨模块测试），默认 false；关闭时 micro 产物逐字节零 diff。系统配置请把 sys_project.cloud_enabled 设为同值")
+    private Boolean cloudEnabled;
+
+    @Schema(description = "V9.31 是否生成分布式事务能力包（micro 工程生效：Seata AT/TCC/本地消息表/SAGA 四策略自动选型 + 幂等/空回滚/悬挂三防 + 幂等表 DDL），默认 false；需 cloudEnabled 同时开启。系统配置请把 sys_project.tx_enabled 设为同值")
+    private Boolean txEnabled;
+
+    @Schema(description = "V9.31 分布式事务策略覆盖：TCC/LOCAL_MSG/SAGA/SEATA_AT；空=按场景自动选型（支付→TCC、通知/审计→本地消息表、activiti→SAGA、其余→Seata AT）")
+    private String txStrategy;
+
     @Schema(description = "V6.7 是否生成测试骨架（src/test 集成测试 + H2 内存库，打开即 mvn test 全绿），默认 true；multi/micro 工程暂不支持（P1）")
     private Boolean testEnabled;
 
