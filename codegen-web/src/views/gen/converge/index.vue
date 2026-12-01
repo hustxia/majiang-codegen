@@ -15,13 +15,12 @@
       <el-button
         size="small"
         type="primary"
-        icon="el-icon-cpu"
         class="run-btn"
         :disabled="!projectId"
         :loading="running"
         @click="doRun"
       >
-        执行对账
+        <el-icon><Cpu /></el-icon>执行对账
       </el-button>
     </el-card>
 
@@ -46,11 +45,11 @@
     </div>
 
     <div v-if="latest && latest.status === 'UNCONVERGED'" class="callout warn">
-      <i class="el-icon-warning" />
+      <el-icon><Warning /></el-icon>
       存在缺口（缺失 {{ latest.missingCount }}、多余 {{ latest.extraCount }}），处理建议见明细；全部收敛后才可进入截图验收。
     </div>
     <div v-if="latest && latest.status === 'CONVERGED'" class="callout ok">
-      <i class="el-icon-success" />
+      <el-icon><CircleCheck /></el-icon>
       规格已收敛（CONVERGED），可进入截图验收环节。
     </div>
 
@@ -64,27 +63,27 @@
         @current-change="pickReport"
       >
         <el-table-column label="对账依据" width="110">
-          <template slot-scope="s">SPEC v{{ s.row.specVersion }}</template>
+          <template #default="s">SPEC v{{ s.row.specVersion }}</template>
         </el-table-column>
         <el-table-column label="状态" width="130">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag size="mini" :type="reportTag(s.row.status)">{{ reportText(s.row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="okCount" label="已实现" width="80" />
         <el-table-column label="缺失" width="80">
-          <template slot-scope="s">
+          <template #default="s">
             <span :class="{ 'num-danger': s.row.missingCount > 0 }">{{ s.row.missingCount }}</span>
           </template>
         </el-table-column>
         <el-table-column label="多余" width="80">
-          <template slot-scope="s">
+          <template #default="s">
             <span :class="{ 'num-warning': s.row.extraCount > 0 }">{{ s.row.extraCount }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="对账时间" min-width="160" />
         <el-table-column label="操作" width="100">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" @click="showDetail(s.row)">查看明细</el-button>
           </template>
         </el-table-column>
@@ -94,17 +93,17 @@
         <div class="block-title">报告明细（#{{ detail.reportId }} · 排序：MISSING → EXTRA → OK）</div>
         <el-table :data="detail.items" size="mini" v-loading="detailLoading" max-height="420">
           <el-table-column label="类型" width="90">
-            <template slot-scope="s">
+            <template #default="s">
               <el-tag size="mini" type="info">{{ typeText(s.row.itemType) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column prop="itemKey" label="项键" min-width="180" show-overflow-tooltip>
-            <template slot-scope="s">
+            <template #default="s">
               <span class="mono">{{ s.row.itemKey }}</span>
             </template>
           </el-table-column>
           <el-table-column label="结论" width="110">
-            <template slot-scope="s">
+            <template #default="s">
               <el-tag size="mini" :type="kindTag(s.row.kind)">{{ kindText(s.row.kind) }}</el-tag>
             </template>
           </el-table-column>
@@ -221,7 +220,7 @@ export default {
 </script>
 
 <style scoped>
-.toolbar-card >>> .el-card__body { padding: 12px 14px; display: flex; align-items: center; }
+.toolbar-card :deep(.el-card__body) { padding: 12px 14px; display: flex; align-items: center; }
 .toolbar-label { font-size: 13px; color: var(--cg-text-secondary); margin-right: 8px; }
 .proj-select { width: 240px; }
 .run-btn { margin-left: auto; }
@@ -233,7 +232,7 @@ export default {
 .stat.miss .num { color: var(--cg-danger); }
 .stat.extra .num { color: var(--cg-warning); }
 .stat.conv .num { color: var(--cg-primary); }
-.table-card >>> .el-card__body { padding: 14px; }
+.table-card :deep(.el-card__body) { padding: 14px; }
 .block-title { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
 .detail-wrap { margin-top: 16px; }
 .num-danger { color: var(--cg-danger); font-weight: 600; }

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">规格工件链</span>
@@ -13,15 +13,15 @@
         <el-option v-for="p in projects" :key="p.id" :label="p.projectName" :value="p.id" />
       </el-select>
       <div class="toolbar-right">
-        <el-button size="small" icon="el-icon-document" :disabled="!projectId" :loading="initing" @click="doInitConstitution">
+        <el-button size="small" :disabled="!projectId" :loading="initing" @click="doInitConstitution"><el-icon><Document /></el-icon>
           初始化基本法
         </el-button>
-        <el-button size="small" icon="el-icon-refresh" :disabled="!projectId" @click="loadTree">刷新</el-button>
+        <el-button size="small" :disabled="!projectId" @click="loadTree"><el-icon><Refresh /></el-icon>刷新</el-button>
       </div>
     </el-card>
 
     <div v-if="!projectId" class="empty-hint">
-      <i class="el-icon-folder-opened" />
+      <el-icon :size="40"><FolderOpened /></el-icon>
       <p>请先选择一个系统</p>
     </div>
 
@@ -134,17 +134,17 @@
           <el-tab-pane :label="`历史版本（${history.length}）`" name="history">
             <el-table :data="history" size="mini" v-loading="historyLoading">
               <el-table-column label="版本" width="70">
-                <template slot-scope="s">v{{ s.row.version }}</template>
+                <template #default="s">v{{ s.row.version }}</template>
               </el-table-column>
               <el-table-column prop="title" label="标题" show-overflow-tooltip />
               <el-table-column label="状态" width="90">
-                <template slot-scope="s">
+                <template #default="s">
                   <el-tag size="mini" :type="statusTag(s.row.status)">{{ statusText(s.row.status) }}</el-tag>
                 </template>
               </el-table-column>
               <el-table-column prop="updateTime" label="更新时间" width="160" />
               <el-table-column label="操作" width="80">
-                <template slot-scope="s">
+                <template #default="s">
                   <el-button type="text" size="mini" @click="viewVersion(s.row)">查看</el-button>
                 </template>
               </el-table-column>
@@ -326,7 +326,7 @@ export default {
 </script>
 
 <style scoped>
-.toolbar-card >>> .el-card__body { padding: 12px 14px; display: flex; align-items: center; }
+.toolbar-card :deep(.el-card__body) { padding: 12px 14px; display: flex; align-items: center; }
 .toolbar-label { font-size: 13px; color: var(--cg-text-secondary); margin-right: 8px; }
 .proj-select { width: 240px; }
 .toolbar-right { margin-left: auto; }
@@ -343,7 +343,7 @@ export default {
 .ver { font-size: 12px; color: var(--cg-primary); }
 .chain-tip { margin-top: 10px; font-size: 12px; color: var(--cg-text-secondary); border-left: 3px solid var(--cg-primary-light-5); padding-left: 8px; line-height: 1.7; }
 .current-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.mono >>> textarea { font-family: Consolas, Monaco, monospace; font-size: 12.5px; }
+.mono :deep(textarea) { font-family: Consolas, Monaco, monospace; font-size: 12.5px; }
 .edit-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
 .empty-hint { text-align: center; color: var(--cg-text-secondary); padding: 60px 0; font-size: 13px; }
 .empty-hint i { font-size: 40px; color: var(--cg-border); margin-bottom: 12px; }

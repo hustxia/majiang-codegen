@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     title="字典自动识别"
-    :visible.sync="visible"
+    v-model="visible"
     width="920px"
     append-to-body
     @open="load"
@@ -24,14 +24,14 @@
       <el-table-column prop="dictCode" label="字典编码" width="200" show-overflow-tooltip />
       <el-table-column prop="dictName" label="字典名称" width="130" show-overflow-tooltip />
       <el-table-column label="来源" width="80" align="center">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <el-tag size="mini" :type="row.source === 'enum' ? 'success' : 'info'">
             {{ row.source === 'enum' ? 'enum' : '注释' }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="选项" min-width="260">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <div class="dict-opts">
             <el-tag
               v-for="o in row.options"
@@ -46,7 +46,7 @@
         </template>
       </el-table-column>
       <el-table-column label="状态" width="110" align="center">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <el-tag v-if="row.bound" size="mini" type="success">已绑定</el-tag>
           <el-tag v-else-if="row.exists" size="mini" type="warning">已存在</el-tag>
           <el-tag v-else size="mini">待新建</el-tag>
@@ -57,7 +57,7 @@
 
     <el-empty v-if="!loading && !items.length" description="没识别到可转成字典的列" :image-size="70" />
 
-    <template slot="footer">
+    <template #footer>
       <span class="dict-detect-foot">
         已选 {{ selected.length }} 项；已存在的字典只补缺失项，不覆盖已改过的标签
       </span>

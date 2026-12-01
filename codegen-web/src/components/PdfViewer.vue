@@ -1,16 +1,24 @@
 <template>
   <div class="pdf-viewer">
     <div class="pv-bar">
-      <el-button size="mini" icon="el-icon-arrow-left" :disabled="pageNum <= 1" @click="go(-1)" />
+      <el-button size="mini" :disabled="pageNum <= 1" @click="go(-1)">
+        <el-icon><ArrowLeft /></el-icon>
+      </el-button>
       <span class="pv-no">{{ pageNum }}</span>
       <span class="pv-total">/ {{ pageCount || '—' }}</span>
-      <el-button size="mini" icon="el-icon-arrow-right" :disabled="pageNum >= pageCount" @click="go(1)" />
+      <el-button size="mini" :disabled="pageNum >= pageCount" @click="go(1)">
+        <el-icon><ArrowRight /></el-icon>
+      </el-button>
 
       <span class="pv-divider" />
 
-      <el-button size="mini" icon="el-icon-minus" @click="zoom(-1)" />
+      <el-button size="mini" @click="zoom(-1)">
+        <el-icon><Minus /></el-icon>
+      </el-button>
       <span class="pv-scale">{{ Math.round(scale * 100) }}%</span>
-      <el-button size="mini" icon="el-icon-plus" @click="zoom(1)" />
+      <el-button size="mini" @click="zoom(1)">
+        <el-icon><Plus /></el-icon>
+      </el-button>
       <el-button size="mini" :type="fitWidth ? 'primary' : 'default'" @click="toggleFit">适宽</el-button>
 
       <span class="pv-spacer" />
@@ -19,10 +27,10 @@
 
     <div ref="stage" class="pv-stage" @scroll="onScroll">
       <div v-if="loading" class="pv-hint">
-        <i class="el-icon-loading" /> 正在解析 PDF…
+        <el-icon class="is-loading"><Loading /></el-icon> 正在解析 PDF…
       </div>
       <div v-else-if="error" class="pv-hint pv-err">
-        <i class="el-icon-warning-outline" /> {{ error }}
+        <el-icon><Warning /></el-icon> {{ error }}
       </div>
       <canvas v-show="!loading && !error" ref="canvas" class="pv-canvas" />
     </div>
@@ -59,7 +67,7 @@ export default {
     this.load()
     window.addEventListener('keydown', this.onKey)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     window.removeEventListener('keydown', this.onKey)
     if (this.pdfDoc) {
       this.pdfDoc.destroy()
@@ -72,7 +80,7 @@ export default {
       this.error = ''
       try {
         // legacy build 是 UMD，动态 import 的命名空间可能把导出挂在 default 上
-        const mod = await import(/* webpackChunkName: "pdf-renderer" */ 'pdfjs-dist/legacy/build/pdf.min.js')
+        const mod = await import('pdfjs-dist/legacy/build/pdf.min.js')
         const pdfjsLib = mod.default || mod
         pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
         // getDocument 会转移 ArrayBuffer 所有权，只解析一次，后续缩放复用 pdfDoc

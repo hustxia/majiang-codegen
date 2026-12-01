@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">模板市场</span>
@@ -17,17 +17,17 @@
           size="small"
           clearable
           placeholder="搜索名称 / key / 说明"
-          prefix-icon="el-icon-search"
           class="kw-input"
-        />
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
         <div class="toolbar-right">
           <el-checkbox v-model="overwrite" class="overwrite">覆盖同名模板</el-checkbox>
           <el-button
             size="small"
-            icon="el-icon-download"
             :disabled="!selectedKeys.length"
             @click="exportSelected"
-          >
+          ><el-icon><Download /></el-icon>
             导出所选 ZIP（{{ selectedKeys.length }}）
           </el-button>
         </div>
@@ -42,13 +42,15 @@
         :http-request="doImport"
         class="drop-zone"
       >
-        <i class="el-icon-upload" />
+        <el-icon :size="40"><Upload /></el-icon>
         <div class="el-upload__text">
           拖拽 <em>.json / .zip</em> 到这里，或点击选择
         </div>
-        <div slot="tip" class="el-upload__tip">
-          单包 ≤ 5MB、表 ≤ 200 张；文件名只取基名，禁止 ../ 路径片段。校验失败会一次性列出全部问题。
-        </div>
+        <template #tip>
+          <div class="el-upload__tip">
+            单包 ≤ 5MB、表 ≤ 200 张；文件名只取基名，禁止 ../ 路径片段。校验失败会一次性列出全部问题。
+          </div>
+        </template>
       </el-upload>
     </el-card>
 
@@ -56,7 +58,7 @@
       <el-checkbox-group v-model="selectedKeys" class="card-grid">
         <el-card v-for="t in shown" :key="t.key" shadow="hover" class="tpl-card">
           <div class="card-top">
-            <el-checkbox :label="t.key" class="pick" @click.native.stop />
+            <el-checkbox :label="t.key" class="pick" @click.stop />
             <el-tag size="mini" :type="t.source === 'user' ? 'warning' : 'info'">
               {{ t.source === 'user' ? '用户包' : '预置' }}
             </el-tag>
@@ -67,15 +69,14 @@
           <div class="card-desc" :title="t.desc">{{ t.desc || '—' }}</div>
           <div class="card-meta">{{ t.moduleCount }} 个模块 · {{ t.tableCount }} 张表</div>
           <div class="card-actions">
-            <el-button type="text" size="mini" icon="el-icon-download" @click="exportOne(t)">导出</el-button>
+            <el-button type="text" size="mini" @click="exportOne(t)"><el-icon><Download /></el-icon>导出</el-button>
             <el-button
               v-if="t.source === 'user'"
               type="text"
               size="mini"
               class="danger"
-              icon="el-icon-delete"
               @click="removeOne(t)"
-            >
+            ><el-icon><Delete /></el-icon>
               删除
             </el-button>
           </div>
@@ -85,20 +86,22 @@
       <el-empty v-if="!loading && !shown.length" description="没有匹配的模板" />
     </div>
 
-    <el-dialog title="导入校验失败" :visible.sync="errorVisible" width="640px">
+    <el-dialog title="导入校验失败" v-model="errorVisible" width="640px">
       <div class="error-summary">以下问题导致本次导入未落盘，请逐条修正后重试：</div>
       <ul class="error-list">
         <li v-for="(e, i) in errors" :key="i">{{ e }}</li>
       </ul>
-      <span slot="footer">
-        <el-button type="primary" size="small" @click="errorVisible = false">关闭</el-button>
-      </span>
+      <template #footer>
+        <span>
+          <el-button type="primary" size="small" @click="errorVisible = false">关闭</el-button>
+        </span>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { Message } from 'element-ui'
+import { ElMessage } from 'element-plus'
 import {
   listTemplatePacks,
   exportTemplatePack,
@@ -134,7 +137,7 @@ async function saveBlob(res, fallbackName, mime) {
     } catch (e) {
       // 保留兜底文案
     }
-    Message.error(msg)
+    ElMessage.error(msg)
     throw new Error(msg)
   }
   const url = window.URL.createObjectURL(new Blob([blob], { type: mime }))
@@ -212,7 +215,7 @@ export default {
     },
     async exportSelected() {
       if (!this.selectedKeys.length) {
-        Message.warning('请先勾选要导出的模板')
+        ElMessage.warning('请先勾选要导出的模板')
         return
       }
       const res = await exportTemplatePackZip(this.selectedKeys)
@@ -225,7 +228,7 @@ export default {
         const result = res.data || {}
         if (result.success) {
           const extra = result.overwritten ? '（覆盖 ' + result.overwritten + ' 套）' : ''
-          Message.success('导入成功：' + result.imported + ' 套' + extra)
+          ElMessage.success('导入成功：' + result.imported + ' 套' + extra)
           this.overwrite = false
           await this.load()
         } else {
@@ -254,7 +257,7 @@ export default {
         return
       }
       await deleteTemplatePack(template.key)
-      Message.success('已删除用户模板包：' + template.key)
+      ElMessage.success('已删除用户模板包：' + template.key)
       this.selectedKeys = this.selectedKeys.filter(k => k !== template.key)
       await this.load()
     }
@@ -302,20 +305,20 @@ export default {
 .drop-zone {
   margin-top: 12px;
 }
-.drop-zone ::v-deep .el-upload,
-.drop-zone ::v-deep .el-upload-dragger {
+.drop-zone :deep(.el-upload),
+.drop-zone :deep(.el-upload-dragger) {
   width: 100%;
 }
-.drop-zone ::v-deep .el-upload-dragger {
+.drop-zone :deep(.el-upload-dragger) {
   padding: 14px 10px;
 }
-.drop-zone ::v-deep .el-icon-upload {
+.drop-zone :deep(.el-upload-dragger svg) {
   margin: 0 6px 0 0;
   font-size: 24px;
   line-height: 1;
   vertical-align: middle;
 }
-.drop-zone ::v-deep .el-upload__text {
+.drop-zone :deep(.el-upload__text) {
   display: inline-block;
   line-height: 24px;
 }
@@ -327,7 +330,7 @@ export default {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
 }
-.tpl-card ::v-deep .el-card__body {
+.tpl-card :deep(.el-card__body) {
   padding: 12px;
 }
 .card-top {

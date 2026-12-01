@@ -4,8 +4,8 @@
       <span class="page-title">验收巡检看板</span>
       <span class="page-desc">对生成工程逐页自动巡检：console 错误 + 空表格 + 视觉回归，结果留证可追溯</span>
       <div class="spacer" />
-      <el-button size="small" icon="el-icon-plus" @click="openCreate">新建任务</el-button>
-      <el-button size="small" type="primary" icon="el-icon-video-play" :loading="running" @click="run">开始巡检</el-button>
+      <el-button size="small" @click="openCreate"><el-icon><Plus /></el-icon>新建任务</el-button>
+      <el-button size="small" type="primary" :loading="running" @click="run"><el-icon><VideoPlay /></el-icon>开始巡检</el-button>
     </div>
 
     <!-- F-05 汇总卡：口径与后端 overview 一致 -->
@@ -40,20 +40,20 @@
         <el-option v-for="(label, key) in TASK_STATUS" :key="key" :label="label" :value="key" />
       </el-select>
       <span class="label">任务名</span>
-      <el-input v-model="query.keyword" size="small" placeholder="关键词" class="sel-sm" @keyup.enter.native="loadTasks" />
-      <el-button size="small" icon="el-icon-search" @click="loadTasks">查询</el-button>
+      <el-input v-model="query.keyword" size="small" placeholder="关键词" class="sel-sm" @keyup.enter="loadTasks" />
+      <el-button size="small" @click="loadTasks"><el-icon><Search /></el-icon>查询</el-button>
     </el-card>
 
     <el-card shadow="never">
       <el-table :data="tasks" size="small" v-loading="loading" border highlight-current-row
                 :row-key="r => r.id" @current-change="onTaskChange">
-        <el-table-column label="任务ID" width="90"><template slot-scope="s">#{{ s.row.id }}</template></el-table-column>
+        <el-table-column label="任务ID" width="90"><template #default="s">#{{ s.row.id }}</template></el-table-column>
         <el-table-column prop="taskName" label="任务名" min-width="160" show-overflow-tooltip />
         <el-table-column label="状态" width="90">
-          <template slot-scope="s"><el-tag size="mini" :type="taskTag(s.row.status)">{{ TASK_STATUS[s.row.status] || s.row.status }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="taskTag(s.row.status)">{{ TASK_STATUS[s.row.status] || s.row.status }}</el-tag></template>
         </el-table-column>
         <el-table-column label="通过率" width="120">
-          <template slot-scope="s">
+          <template #default="s">
             <div class="rate">
               <span :class="rateClass(s.row.passRate)">{{ fmtRate(s.row.passRate) }}</span>
               <span class="rate-sub">{{ s.row.pagePass || 0 }}/{{ (s.row.pagePass || 0) + (s.row.pageFail || 0) }}</span>
@@ -61,17 +61,17 @@
           </template>
         </el-table-column>
         <el-table-column label="console/空表/视觉" width="150">
-          <template slot-scope="s">{{ s.row.consoleErr || 0 }} / {{ s.row.emptyTable || 0 }} / {{ s.row.visualBreak || 0 }}</template>
+          <template #default="s">{{ s.row.consoleErr || 0 }} / {{ s.row.emptyTable || 0 }} / {{ s.row.visualBreak || 0 }}</template>
         </el-table-column>
         <el-table-column label="结论" width="90">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag v-if="s.row.conclusion" size="mini" :type="s.row.conclusion === 'PASS' ? 'success' : 'danger'">{{ s.row.conclusion }}</el-tag>
             <span v-else class="muted">未签名</span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="150" />
         <el-table-column label="操作" width="180" fixed="right">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" @click.stop="viewPages(s.row)">页面明细</el-button>
             <el-button type="text" size="mini" :disabled="!!s.row.conclusion" @click.stop="runOne(s.row)">巡检</el-button>
             <el-button type="text" size="mini" :disabled="!!s.row.conclusion" @click.stop="openSign(s.row)">签名</el-button>
@@ -86,35 +86,37 @@
     </el-card>
 
     <el-card shadow="never" class="detail-card" v-if="currentTask">
-      <div slot="header" class="detail-head">
-        <span>页面明细 · #{{ currentTask.id }} {{ currentTask.taskName }}</span>
-        <el-button style="float:right" size="mini" icon="el-icon-refresh" @click="loadPages">刷新</el-button>
-      </div>
+      <template #header>
+        <div class="detail-head">
+          <span>页面明细 · #{{ currentTask.id }} {{ currentTask.taskName }}</span>
+          <el-button style="float:right" size="mini" @click="loadPages"><el-icon><Refresh /></el-icon>刷新</el-button>
+        </div>
+      </template>
       <el-table :data="pages" size="small" v-loading="pageLoading" border>
         <el-table-column prop="pageName" label="页面" width="110" />
         <el-table-column prop="pagePath" label="路径" min-width="140" show-overflow-tooltip />
         <el-table-column label="状态" width="110">
-          <template slot-scope="s"><el-tag size="mini" :type="pageTag(s.row.status)">{{ PAGE_STATUS[s.row.status] || s.row.status }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="pageTag(s.row.status)">{{ PAGE_STATUS[s.row.status] || s.row.status }}</el-tag></template>
         </el-table-column>
         <el-table-column label="console/page/http" width="130">
-          <template slot-scope="s">{{ s.row.consoleErr || 0 }} / {{ s.row.pageErr || 0 }} / {{ s.row.httpErr || 0 }}</template>
+          <template #default="s">{{ s.row.consoleErr || 0 }} / {{ s.row.pageErr || 0 }} / {{ s.row.httpErr || 0 }}</template>
         </el-table-column>
         <el-table-column label="空表格" width="80">
-          <template slot-scope="s"><span :class="s.row.emptyTable ? 'bad' : 'muted'">{{ s.row.emptyTable ? '异常' : '—' }}</span></template>
+          <template #default="s"><span :class="s.row.emptyTable ? 'bad' : 'muted'">{{ s.row.emptyTable ? '异常' : '—' }}</span></template>
         </el-table-column>
         <el-table-column label="差异率" width="120">
-          <template slot-scope="s">
+          <template #default="s">
             <span :class="s.row.visualBreak ? 'bad' : ''">{{ fmtRate(s.row.visualDiff) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="截图" width="90">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button v-if="s.row.screenshot" type="text" size="mini" @click="viewShot(s.row)">查看</el-button>
             <span v-else class="muted">—</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="100" fixed="right">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" @click="baseline(s.row)">设为基线</el-button>
           </template>
         </el-table-column>
@@ -131,7 +133,7 @@
     </el-card>
 
     <!-- 新建任务 -->
-    <el-dialog title="新建巡检任务" :visible.sync="createVisible" width="640px">
+    <el-dialog title="新建巡检任务" v-model="createVisible" width="640px">
       <el-form :model="createForm" label-width="90px" size="small">
         <el-form-item label="项目" required>
           <el-select v-model="createForm.projectId" filterable placeholder="选择项目" style="width:100%">
@@ -149,21 +151,25 @@
             <div class="page-row" v-for="(pg, i) in createForm.pages" :key="i">
               <el-input v-model="pg.pagePath" placeholder="/demo/order" class="pp" />
               <el-input v-model="pg.pageName" placeholder="页面名称" class="pn" />
-              <el-button size="mini" icon="el-icon-delete" @click="createForm.pages.splice(i, 1)" />
+              <el-button size="mini" @click="createForm.pages.splice(i, 1)">
+                <el-icon><Delete /></el-icon>
+              </el-button>
             </div>
-            <el-button size="mini" icon="el-icon-plus" @click="createForm.pages.push({ pagePath:'', pageName:'' })">添加页面</el-button>
+            <el-button size="mini" @click="createForm.pages.push({ pagePath:'', pageName:'' })">
+              <el-icon><Plus /></el-icon>添加页面
+            </el-button>
             <span class="hint">最多 200 页，可先建少量页试跑</span>
           </div>
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="createVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="creating" @click="submitCreate">创建</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 验收签名 -->
-    <el-dialog title="验收签名" :visible.sync="signVisible" width="460px">
+    <el-dialog title="验收签名" v-model="signVisible" width="460px">
       <el-form :model="signForm" label-width="80px" size="small">
         <el-form-item label="结论">
           <el-radio-group v-model="signForm.conclusion">
@@ -174,14 +180,14 @@
         <el-form-item label="签名人"><el-input v-model="signForm.signBy" placeholder="admin" /></el-form-item>
         <el-form-item label="备注"><el-input v-model="signForm.opinion" type="textarea" :rows="3" placeholder="验收说明（可选）" /></el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="signVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="signing" @click="submitSign">确定签名</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 截图预览 -->
-    <el-dialog title="巡检截图" :visible.sync="shotVisible" width="900px">
+    <el-dialog title="巡检截图" v-model="shotVisible" width="900px">
       <div class="shot-path">{{ shotUrl }}</div>
       <div class="shot-hint">截图为后端落盘产物，本地开发可通过后端静态资源或文件路径查看；下方为路径与元数据。</div>
     </el-dialog>

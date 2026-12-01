@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">系统管理</span>
@@ -9,8 +9,8 @@
     </div>
 
     <div class="toolbar">
-      <el-button type="primary" icon="el-icon-plus" @click="openDialog()">新增系统</el-button>
-      <el-button icon="el-icon-refresh" :loading="loading" @click="load">刷新</el-button>
+      <el-button type="primary" @click="openDialog()"><el-icon><Plus /></el-icon>新增系统</el-button>
+      <el-button :loading="loading" @click="load"><el-icon><Refresh /></el-icon>刷新</el-button>
       <span class="toolbar-tip">
         系统编码一旦有表挂载就不允许修改 —— 它是生成物路径与字典/权限前缀的锚点。
       </span>
@@ -18,7 +18,7 @@
 
     <el-table v-loading="loading" :data="list" border size="small">
       <el-table-column label="系统" min-width="170">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <div class="proj-name">
             <span>{{ row.projectName }}</span>
             <el-tag v-if="row.isDefault === 1" size="mini" type="success">默认</el-tag>
@@ -29,35 +29,35 @@
       </el-table-column>
 
       <el-table-column label="后端工程" min-width="240" show-overflow-tooltip>
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <div class="path-main">{{ row.backendRoot || '—' }}</div>
           <div class="path-sub">{{ row.backendPath || '—' }}</div>
         </template>
       </el-table-column>
 
       <el-table-column label="前端工程" min-width="200" show-overflow-tooltip>
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <div class="path-main">{{ row.frontendRoot || '—' }}</div>
           <div class="path-sub">{{ row.frontendPath || '（根目录）' }}</div>
         </template>
       </el-table-column>
 
       <el-table-column label="根包 / 网关" width="190">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <div class="path-main">{{ row.rootPackage || '—' }}</div>
           <div class="path-sub">/api/{{ row.gatewayPrefix || '—' }}</div>
         </template>
       </el-table-column>
 
       <el-table-column label="依赖 classpath" min-width="170" show-overflow-tooltip>
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <span v-if="row.selfcheckClasspath" class="mono">{{ row.selfcheckClasspath }}</span>
           <span v-else class="muted">沿用全局 gen.selfcheck</span>
         </template>
       </el-table-column>
 
       <el-table-column label="操作" width="200" align="center" fixed="right">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <el-button type="text" @click="openDialog(row)">编辑</el-button>
           <el-button
             v-if="row.isDefault !== 1"
@@ -77,7 +77,7 @@
 
     <el-dialog
       :title="form.id ? '编辑系统' : '新增系统'"
-      :visible.sync="dialogVisible"
+      v-model="dialogVisible"
       width="640px"
       :close-on-click-modal="false"
     >
@@ -286,10 +286,10 @@
         </el-form-item>
       </el-form>
 
-      <div slot="footer">
+      <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submit">保存</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

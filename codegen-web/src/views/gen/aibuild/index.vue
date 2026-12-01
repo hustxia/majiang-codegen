@@ -16,7 +16,7 @@
 
       <!-- ============ 第①步：录入需求 ============ -->
       <div v-show="step === 0">
-        <el-form label-width="120px" style="max-width: 760px; margin-top: 8px" @submit.native.prevent>
+        <el-form label-width="120px" style="max-width: 760px; margin-top: 8px" @submit.prevent>
           <el-form-item label="系统名称" required>
             <el-input v-model="form.systemName" placeholder="如：设备资产管理系统" maxlength="64" />
           </el-form-item>
@@ -128,11 +128,13 @@
           <el-form-item>
             <el-button
               type="primary"
-              :icon="form.source === 'template' ? 'el-icon-document-copy' : 'el-icon-magic-stick'"
               :loading="planLoading"
               :disabled="form.source === 'ai' && !aiEnabled"
               @click="doPlan"
-            >{{ form.source === 'template' ? '📋 克隆模板（仅推荐，不会建表）' : '🤖 AI 推荐（仅推荐，不会建表）' }}</el-button>
+            >
+              <el-icon><component :is="form.source === 'template' ? 'CopyDocument' : 'MagicStick'" /></el-icon>
+              {{ form.source === 'template' ? '📋 克隆模板（仅推荐，不会建表）' : '🤖 AI 推荐（仅推荐，不会建表）' }}
+            </el-button>
             <span v-if="form.source === 'ai'" class="muted" style="margin-left: 10px">大型/超大型走后台分批（每模块一批、多批并发），进度见下方，可离开页面。</span>
             <span v-else class="muted" style="margin-left: 10px">模板克隆不走 AI，秒级返回；表结构进第②步编辑器后与 AI 结果完全同链路。</span>
           </el-form-item>
@@ -214,12 +216,12 @@
               <el-table-column prop="tableName" label="表名" width="200" />
               <el-table-column prop="tableComment" label="注释" />
               <el-table-column label="角色" width="90">
-                <template slot-scope="{ row }">
+                <template #default="{ row }">
                   <el-tag size="mini" :type="roleType(roleOf(row.tableName))">{{ roleLabel(roleOf(row.tableName)) }}</el-tag>
                 </template>
               </el-table-column>
               <el-table-column label="列数" width="64">
-                <template slot-scope="{ row }">{{ row.columns.length }}</template>
+                <template #default="{ row }">{{ row.columns.length }}</template>
               </el-table-column>
             </el-table>
 
@@ -244,7 +246,7 @@
                       :key="c.name"
                       :label="isFk(c) ? friendlyName(c) + '（名称）' : friendlyName(c)"
                     >
-                      <template slot-scope="{ row }">
+                      <template #default="{ row }">
                         <span v-if="isFk(c)">{{ fkSample(c) }}<el-tag size="mini" type="info" style="margin-left:4px">FK</el-tag></span>
                         <span v-else>{{ row[c.name] }}</span>
                       </template>
@@ -267,7 +269,7 @@
                             :key="c.name"
                             :label="isFk(c) ? friendlyName(c) + '（名称）' : friendlyName(c)"
                           >
-                            <template slot-scope="{ row }">
+                            <template #default="{ row }">
                               <span v-if="isFk(c)">{{ fkSample(c) }}<el-tag size="mini" type="info" style="margin-left:4px">FK</el-tag></span>
                               <span v-else>{{ row[c.name] }}</span>
                             </template>
@@ -304,7 +306,7 @@
 
       <!-- ============ 第③步：落库 / 建库 ============ -->
       <div v-show="step === 2">
-        <el-form label-width="120px" style="max-width: 760px" @submit.native.prevent>
+        <el-form label-width="120px" style="max-width: 760px" @submit.prevent>
           <el-alert type="success" :closable="false" class="mb12" :title="summaryText" />
           <el-form-item label="执行模式">
             <el-radio-group v-model="confirmMode">
@@ -505,7 +507,7 @@ export default {
       return map
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.clearJobTimer()
   },
   watch: {
@@ -544,7 +546,7 @@ export default {
       aiBuildTemplateDetail(key)
         .then(r => {
           const d = r.data
-          this.$set(this.templateDetailCache, key, d)
+          this.templateDetailCache[key] = d
           if (this.form.templateKey === key) this.templateDetail = d
         })
         .catch(() => { if (this.form.templateKey === key) this.templateDetail = null })

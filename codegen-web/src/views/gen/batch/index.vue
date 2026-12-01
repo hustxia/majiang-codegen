@@ -1,12 +1,12 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">数据批量操作能力包</span>
       <span class="page-desc">批量增改删 · CSV 三段式导入 · 多线程分片 · 幂等与并发设防</span>
       <div class="spacer" />
-      <el-button size="small" icon="el-icon-download" @click="downloadTemplate">下载 CSV 模板</el-button>
-      <el-button size="small" icon="el-icon-upload2" @click="openImport">导入预览</el-button>
-      <el-button size="small" icon="el-icon-plus" type="primary" @click="openCreate">新建批次</el-button>
+      <el-button size="small" @click="downloadTemplate"><el-icon><Download /></el-icon>下载 CSV 模板</el-button>
+      <el-button size="small" @click="openImport"><el-icon><UploadFilled /></el-icon>导入预览</el-button>
+      <el-button size="small" type="primary" @click="openCreate"><el-icon><Plus /></el-icon>新建批次</el-button>
     </div>
 
     <el-alert type="warning" :closable="false" show-icon class="tip">
@@ -25,7 +25,7 @@
 
     <el-card shadow="never" class="filter-card">
       <span class="label">批号</span>
-      <el-input v-model="query.batchNo" size="small" placeholder="模糊匹配" class="kw" clearable @keyup.enter.native="loadPage" />
+      <el-input v-model="query.batchNo" size="small" placeholder="模糊匹配" class="kw" clearable @keyup.enter="loadPage" />
       <span class="label">操作</span>
       <el-select v-model="query.operation" size="small" clearable placeholder="全部操作" class="sel-sm">
         <el-option v-for="(label, key) in OPERATIONS" :key="key" :label="label" :value="key" />
@@ -34,33 +34,33 @@
       <el-select v-model="query.status" size="small" clearable placeholder="全部状态" class="sel-sm" @change="loadPage">
         <el-option v-for="(label, key) in STATUSES" :key="key" :label="label" :value="key" />
       </el-select>
-      <el-button size="small" icon="el-icon-search" @click="loadPage">查询</el-button>
-      <el-button size="small" icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+      <el-button size="small" @click="loadPage"><el-icon><Search /></el-icon>查询</el-button>
+      <el-button size="small" @click="resetQuery"><el-icon><Refresh /></el-icon>重置</el-button>
     </el-card>
 
     <el-card shadow="never">
       <el-table :data="rows" size="small" v-loading="loading" border highlight-current-row>
         <el-table-column label="批号" min-width="220" show-overflow-tooltip>
-          <template slot-scope="s"><span class="link" @click="openItems(s.row)">{{ s.row.batchNo }}</span></template>
+          <template #default="s"><span class="link" @click="openItems(s.row)">{{ s.row.batchNo }}</span></template>
         </el-table-column>
         <el-table-column label="业务" width="100" prop="bizType" />
         <el-table-column label="操作" width="100">
-          <template slot-scope="s"><el-tag size="mini" :type="opTag(s.row.operation)">{{ OPERATIONS[s.row.operation] || s.row.operation }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="opTag(s.row.operation)">{{ OPERATIONS[s.row.operation] || s.row.operation }}</el-tag></template>
         </el-table-column>
         <el-table-column label="模式" width="130" prop="mode" />
         <el-table-column label="状态" width="100">
-          <template slot-scope="s"><el-tag size="mini" :type="statusTag(s.row.status)">{{ STATUSES[s.row.status] || s.row.status }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="statusTag(s.row.status)">{{ STATUSES[s.row.status] || s.row.status }}</el-tag></template>
         </el-table-column>
         <el-table-column label="行数（成功/失败）" width="150">
-          <template slot-scope="s">{{ s.row.totalRows }} / {{ s.row.okRows }} · {{ s.row.failRows }}</template>
+          <template #default="s">{{ s.row.totalRows }} / {{ s.row.okRows }} · {{ s.row.failRows }}</template>
         </el-table-column>
         <el-table-column label="分片" width="90">
-          <template slot-scope="s">{{ s.row.doneShards }}/{{ s.row.totalShards }}</template>
+          <template #default="s">{{ s.row.doneShards }}/{{ s.row.totalShards }}</template>
         </el-table-column>
         <el-table-column label="发起人" width="90" prop="requestBy" />
         <el-table-column label="结束时间" width="160" prop="endTime" />
         <el-table-column label="操作" width="140" fixed="right">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button size="mini" type="text" @click="refreshProgress(s.row)">进度</el-button>
             <el-button size="mini" type="text" @click="openItems(s.row)">明细</el-button>
           </template>
@@ -75,7 +75,7 @@
     </el-card>
 
     <!-- 新建批次 -->
-    <el-dialog title="新建批量批次" :visible.sync="createVisible" width="720px" append-to-body>
+    <el-dialog title="新建批量批次" v-model="createVisible" width="720px" append-to-body>
       <el-form :model="form" label-width="110px" size="small">
         <el-form-item label="业务类型"><el-input v-model="form.bizType" disabled /></el-form-item>
         <el-form-item label="操作">
@@ -96,14 +96,14 @@
           <el-input type="textarea" v-model="form.rowsJson" :rows="9" placeholder='[{"rowNo":1,"fields":{"tableName":"school_student","tableComment":"学生档案"}}]' />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="createVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="submitting" @click="submitCreate">提交批次</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- CSV 导入预览 -->
-    <el-dialog title="CSV 导入预览" :visible.sync="importVisible" width="860px" append-to-body>
+    <el-dialog title="CSV 导入预览" v-model="importVisible" width="860px" append-to-body>
       <el-alert type="info" :closable="false" show-icon class="tip">
         三段式：下载模板 → 上传预览（错误行标红）→ 按批号提交。预览不入库。
       </el-alert>
@@ -114,17 +114,17 @@
       <el-table v-if="preview" :data="preview.rows" size="mini" border max-height="280" style="margin-top:8px"
         :row-class-name="previewRowClass">
         <el-table-column v-for="h in preview.headers" :key="h" :label="h" min-width="140">
-          <template slot-scope="s">{{ s.row[h] }}</template>
+          <template #default="s">{{ s.row[h] }}</template>
         </el-table-column>
       </el-table>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="importVisible = false">取消</el-button>
         <el-button size="small" type="primary" :disabled="!preview || preview.rows.length === 0" @click="submitImport">按批号提交</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 明细分页 -->
-    <el-drawer title="批次明细" :visible.sync="itemsVisible" size="60%" append-to-body>
+    <el-drawer title="批次明细" v-model="itemsVisible" size="60%" append-to-body>
       <div class="drawer-head">
         <span class="link" @click="refreshProgress(current)">{{ current.batchNo }}</span>
         <el-tag size="mini" :type="statusTag(current.status)">{{ STATUSES[current.status] || current.status }}</el-tag>
@@ -135,7 +135,7 @@
         <el-table-column label="业务ID" width="150" show-overflow-tooltip prop="bizId" />
         <el-table-column label="操作" width="90" prop="operation" />
         <el-table-column label="状态" width="90">
-          <template slot-scope="s"><el-tag size="mini" :type="s.row.status === 'SUCCESS' ? 'success' : 'danger'">{{ s.row.status }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="s.row.status === 'SUCCESS' ? 'success' : 'danger'">{{ s.row.status }}</el-tag></template>
         </el-table-column>
         <el-table-column label="失败原因" min-width="220" show-overflow-tooltip prop="failReason" />
         <el-table-column label="原始值" min-width="220" show-overflow-tooltip prop="rawJson" />

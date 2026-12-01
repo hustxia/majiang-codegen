@@ -4,9 +4,15 @@
       <span class="page-title">项目记忆</span>
       <span class="page-desc">跨会话复用项目事实与历史决策，召回结果可注入 Agent</span>
       <div class="spacer" />
-      <el-button size="small" icon="el-icon-document-add" @click="openRecallLog">召回日志</el-button>
-      <el-button size="small" icon="el-icon-plus" type="primary" @click="openCreate">新增记忆</el-button>
-      <el-button size="small" icon="el-icon-refresh" type="primary" @click="capture">捕获项目知识</el-button>
+      <el-button size="small" @click="openRecallLog">
+        <el-icon><DocumentAdd /></el-icon>召回日志
+      </el-button>
+      <el-button size="small" type="primary" @click="openCreate">
+        <el-icon><Plus /></el-icon>新增记忆
+      </el-button>
+      <el-button size="small" type="primary" @click="capture">
+        <el-icon><Refresh /></el-icon>捕获项目知识
+      </el-button>
     </div>
 
     <el-alert type="warning" :closable="false" show-icon class="tip">
@@ -35,31 +41,31 @@
       <el-select v-model="query.status" size="small" clearable placeholder="全部状态" class="sel-sm" @change="loadItems">
         <el-option v-for="(label, key) in STATUSES" :key="key" :label="label" :value="key" />
       </el-select>
-      <el-input v-model="query.keyword" size="small" placeholder="搜索标题 / 正文 / 标签" class="kw" clearable @keyup.enter.native="loadItems" />
-      <el-button size="small" icon="el-icon-search" @click="loadItems">查询</el-button>
-      <el-button size="small" icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+      <el-input v-model="query.keyword" size="small" placeholder="搜索标题 / 正文 / 标签" class="kw" clearable @keyup.enter="loadItems" />
+      <el-button size="small" @click="loadItems"><el-icon><Search /></el-icon>查询</el-button>
+      <el-button size="small" @click="resetQuery"><el-icon><Refresh /></el-icon>重置</el-button>
     </el-card>
 
     <el-card shadow="never">
       <el-table :data="items" size="small" v-loading="loading" border highlight-current-row :row-key="r => String(r.id)">
-        <el-table-column label="ID" width="180" show-overflow-tooltip><template slot-scope="s">#{{ s.row.id }}</template></el-table-column>
+        <el-table-column label="ID" width="180" show-overflow-tooltip><template #default="s">#{{ s.row.id }}</template></el-table-column>
         <el-table-column label="层" width="92">
-          <template slot-scope="s"><el-tag size="mini" :type="layerTag(s.row.layer)">{{ LAYERS[s.row.layer] || s.row.layer }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="layerTag(s.row.layer)">{{ LAYERS[s.row.layer] || s.row.layer }}</el-tag></template>
         </el-table-column>
-        <el-table-column label="类型" width="118"><template slot-scope="s">{{ KINDS[s.row.kind] || s.row.kind }}</template></el-table-column>
+        <el-table-column label="类型" width="118"><template #default="s">{{ KINDS[s.row.kind] || s.row.kind }}</template></el-table-column>
         <el-table-column prop="title" label="标题" min-width="190" show-overflow-tooltip />
         <el-table-column prop="tags" label="标签" min-width="130" show-overflow-tooltip />
-        <el-table-column label="权重" width="70"><template slot-scope="s">{{ s.row.weight }}</template></el-table-column>
-        <el-table-column label="命中" width="62"><template slot-scope="s">{{ s.row.hitCount || 0 }}</template></el-table-column>
+        <el-table-column label="权重" width="70"><template #default="s">{{ s.row.weight }}</template></el-table-column>
+        <el-table-column label="命中" width="62"><template #default="s">{{ s.row.hitCount || 0 }}</template></el-table-column>
         <el-table-column label="状态" width="86">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag v-if="s.row.status === 'ENABLED'" size="mini" type="success">启用</el-tag>
             <el-tag v-else-if="s.row.expired" size="mini" type="warning">已降权</el-tag>
             <el-tag v-else size="mini" type="info">停用</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="170" fixed="right">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" @click="openEdit(s.row)">编辑</el-button>
             <el-button type="text" size="mini" @click="toggle(s.row)">{{ s.row.status === 'ENABLED' ? '停用' : '启用' }}</el-button>
             <el-button type="text" size="mini" class="danger" @click="remove(s.row)">删除</el-button>
@@ -74,27 +80,27 @@
     <el-row :gutter="12" class="split">
       <el-col :span="12">
         <el-card shadow="never">
-          <div slot="header"><span>召回试验台</span></div>
-          <el-input v-model="recallQuery" size="small" placeholder="输入自然语言查询，如：金额字段怎么存" class="rq" @keyup.enter.native="doRecall" />
-          <el-button size="small" type="primary" icon="el-icon-search" @click="doRecall">召回</el-button>
-          <el-button size="small" icon="el-icon-document-copy" @click="copyInject">复制注入文本</el-button>
+          <template #header><div><span>召回试验台</span></div></template>
+          <el-input v-model="recallQuery" size="small" placeholder="输入自然语言查询，如：金额字段怎么存" class="rq" @keyup.enter="doRecall" />
+          <el-button size="small" type="primary" @click="doRecall"><el-icon><Search /></el-icon>召回</el-button>
+          <el-button size="small" @click="copyInject"><el-icon><CopyDocument /></el-icon>复制注入文本</el-button>
           <el-table :data="recallResult.items || []" size="mini" border class="rt">
             <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
-            <el-table-column label="层" width="82"><template slot-scope="s"><el-tag size="mini" :type="layerTag(s.row.layer)">{{ LAYERS[s.row.layer] || s.row.layer }}</el-tag></template></el-table-column>
-            <el-table-column label="相关度" width="82"><template slot-scope="s">{{ s.row.score }}</template></el-table-column>
+            <el-table-column label="层" width="82"><template #default="s"><el-tag size="mini" :type="layerTag(s.row.layer)">{{ LAYERS[s.row.layer] || s.row.layer }}</el-tag></template></el-table-column>
+            <el-table-column label="相关度" width="82"><template #default="s">{{ s.row.score }}</template></el-table-column>
           </el-table>
           <div class="recall-meta">命中 {{ (recallResult.items || []).length }} 条 · 耗时 {{ recallResult.costMs || 0 }}ms · 已记入召回日志</div>
         </el-card>
       </el-col>
       <el-col :span="12">
         <el-card shadow="never">
-          <div slot="header"><span>注入文本预览（可直接贴给 Agent）</span></div>
+          <template #header><div><span>注入文本预览（可直接贴给 Agent）</span></div></template>
           <pre class="inject">{{ recallResult.injectText || '点击「召回」生成注入文本' }}</pre>
         </el-card>
       </el-col>
     </el-row>
 
-    <el-dialog :title="form.id ? '编辑记忆' : '新增记忆'" :visible.sync="formVisible" width="620px" append-to-body>
+    <el-dialog :title="form.id ? '编辑记忆' : '新增记忆'" v-model="formVisible" width="620px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="90px" size="small">
         <el-form-item label="项目" prop="projectId"><el-input-number v-model="form.projectId" :min="1" style="width:200px" /></el-form-item>
         <el-form-item label="层" prop="layer"><el-select v-model="form.layer" style="width:200px"><el-option v-for="(label, key) in LAYERS" :key="key" :label="label" :value="key" /></el-select></el-form-item>
@@ -103,10 +109,10 @@
         <el-form-item label="标签"><el-input v-model="form.tags" placeholder="逗号分隔" /></el-form-item>
         <el-form-item label="权重"><el-input-number v-model="form.weight" :min="0" :max="10" :step="0.1" /></el-form-item>
       </el-form>
-      <div slot="footer"><el-button size="small" @click="formVisible = false">取消</el-button><el-button size="small" type="primary" @click="save">确定</el-button></div>
+      <template #footer><div><el-button size="small" @click="formVisible = false">取消</el-button><el-button size="small" type="primary" @click="save">确定</el-button></div></template>
     </el-dialog>
 
-    <el-dialog title="召回日志" :visible.sync="logVisible" width="900px" append-to-body>
+    <el-dialog title="召回日志" v-model="logVisible" width="900px" append-to-body>
       <el-table :data="logs" size="small" border>
         <el-table-column prop="queryText" label="查询" min-width="180" show-overflow-tooltip />
         <el-table-column prop="hitCount" label="命中" width="60" />

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!--
     模板影响面预览（只读）。
 
@@ -14,17 +14,20 @@
 
     <div class="impact-body">
       <el-card class="tpl-panel" shadow="never">
-        <div slot="header" class="panel-head">
-          <span>模板列表</span>
-          <span class="muted">{{ templates.length }} 个</span>
-        </div>
+        <template #header>
+          <div class="panel-head">
+            <span>模板列表</span>
+            <span class="muted">{{ templates.length }} 个</span>
+          </div>
+        </template>
         <el-input
           v-model="keyword"
           size="small"
           clearable
           placeholder="搜索模板路径"
-          prefix-icon="el-icon-search"
-        />
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
         <div class="tpl-item all" :class="{ active: !selected }" @click="selectTemplate('')">
           <div class="tpl-name">全部模板（聚合视图）</div>
           <div class="tpl-meta">一次算出所有模板的影响面</div>
@@ -48,16 +51,18 @@
       </el-card>
 
       <el-card class="impact-panel" shadow="never">
-        <div slot="header" class="panel-head">
-          <span class="mono">{{ selected || '全部模板' }}</span>
-          <span class="summary">
-            影响 {{ impact.affectedTables.length }} 张表 · 产物 {{ impact.outputCount }} 个
-          </span>
-        </div>
+        <template #header>
+          <div class="panel-head">
+            <span class="mono">{{ selected || '全部模板' }}</span>
+            <span class="summary">
+              影响 {{ impact.affectedTables.length }} 张表 · 产物 {{ impact.outputCount }} 个
+            </span>
+          </div>
+        </template>
 
         <el-table v-loading="loading" :data="impact.affectedTables" size="mini" border>
           <el-table-column type="expand">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <div class="outputs">
                 <div v-for="p in row.outputs" :key="p" class="output-line mono">{{ p }}</div>
                 <div v-if="row.error" class="error">渲染失败：{{ row.error }}</div>
@@ -65,18 +70,18 @@
             </template>
           </el-table-column>
           <el-table-column label="表名" min-width="160">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <span class="mono">{{ row.tableName }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="tableComment" label="注释" min-width="150" show-overflow-tooltip />
           <el-table-column label="形态" width="230">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag v-for="h in row.modeHints" :key="h" size="mini" class="hint">{{ h }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="产物数" width="90" align="center">
-            <template slot-scope="{ row }">{{ row.outputs.length }}</template>
+            <template #default="{ row }">{{ row.outputs.length }}</template>
           </el-table-column>
         </el-table>
 

@@ -4,10 +4,12 @@
       <!-- ================= 左侧：三组选择器 ================= -->
       <el-col :span="16">
         <el-card shadow="never" class="sec-card">
-          <div slot="header" class="sec-head">
-            <span>主色相</span>
-            <span class="sec-sub">决定按钮、菜单高亮、链接的品牌色（24 种）</span>
-          </div>
+          <template #header>
+            <div class="sec-head">
+              <span>主色相</span>
+              <span class="sec-sub">决定按钮、菜单高亮、链接的品牌色（24 种）</span>
+            </div>
+          </template>
           <div class="hue-grid">
             <div
               v-for="h in hues"
@@ -24,10 +26,12 @@
         </el-card>
 
         <el-card shadow="never" class="sec-card">
-          <div slot="header" class="sec-head">
-            <span>明暗模式</span>
-            <span class="sec-sub">浅色适合白天办公，深色适合长时间盯屏</span>
-          </div>
+          <template #header>
+            <div class="sec-head">
+              <span>明暗模式</span>
+              <span class="sec-sub">浅色适合白天办公，深色适合长时间盯屏</span>
+            </div>
+          </template>
           <div class="mode-row">
             <div
               v-for="m in modes"
@@ -46,10 +50,12 @@
         </el-card>
 
         <el-card shadow="never" class="sec-card">
-          <div slot="header" class="sec-head">
-            <span>界面形态</span>
-            <span class="sec-sub">控制圆角、控件高度与阴影强度</span>
-          </div>
+          <template #header>
+            <div class="sec-head">
+              <span>界面形态</span>
+              <span class="sec-sub">控制圆角、控件高度与阴影强度</span>
+            </div>
+          </template>
           <div class="shape-row">
             <div
               v-for="s in shapeList"
@@ -72,10 +78,12 @@
       <!-- ================= 右侧：预览 + 保存 ================= -->
       <el-col :span="8">
         <el-card shadow="never" class="preview-card">
-          <div slot="header" class="sec-head">
-            <span>实时预览</span>
-            <span class="sec-sub">仅影响本卡片，保存前不影响线上</span>
-          </div>
+          <template #header>
+            <div class="sec-head">
+              <span>实时预览</span>
+              <span class="sec-sub">仅影响本卡片，保存前不影响线上</span>
+            </div>
+          </template>
 
           <!-- 变量挂在这一层，子元素全部用 var(--cg-*) 取色，
                因此只是「局部换了套皮肤」，不会污染全局 -->
@@ -149,7 +157,7 @@
 </template>
 
 <script>
-import { Message, MessageBox } from 'element-ui'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { saveUserTheme } from '@/api/theme'
 import {
   HUES,
@@ -227,7 +235,7 @@ export default {
       }
     },
     promptRelogin() {
-      MessageBox.confirm(
+      ElMessageBox.confirm(
         `主题已保存为「${this.labelOf(this.savedPrefId)}」。<br/>为看到完整效果，需要退出后重新登录 —— 登录页与后台全站都会应用这套皮肤。`,
         '保存成功',
         {
@@ -243,7 +251,7 @@ export default {
           })
         })
         .catch(() => {
-          Message.info('已保存，下次登录时自动生效')
+          ElMessage.info('已保存，下次登录时自动生效')
         })
     }
   }

@@ -1,6 +1,7 @@
 package com.codegen.service.impl;
 
 import com.codegen.common.exception.BusinessException;
+import com.codegen.dto.WorkbenchDTO;
 import com.codegen.entity.GenMcpCallLog;
 import com.codegen.entity.GenSpecArtifact;
 import com.codegen.mapper.GenMcpCallLogMapper;
@@ -8,7 +9,9 @@ import com.codegen.service.GenConvergeService;
 import com.codegen.service.GenMcpService;
 import com.codegen.service.GenPipelineService;
 import com.codegen.service.GenSpecService;
+import com.codegen.service.WorkbenchService;
 import com.codegen.vo.GenMcpToolDefinition;
+import com.codegen.vo.WorkbenchVO.RunDetailVO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
@@ -82,20 +85,46 @@ public class GenMcpServiceImpl implements GenMcpService {
                       "required":["pipelineId"],
                       "additionalProperties":false
                     }
+                    """, false),
+            // V9.37: 工作台 8 阶段编排 MCP 工具
+            new GenMcpToolDefinition("codegen_workbench_run", "启动并自动推进工作台 8 阶段编排（遇卡点可自动批准）", """
+                    {
+                      "type":"object",
+                      "properties":{
+                        "runId":{"type":"integer","description":"工作台运行ID"},
+                        "confirmGuardrail":{"type":"boolean","description":"GUARDRAIL 卡点是否自动批准（默认 true，使用 AI 建议作为 remark）"},
+                        "confirmGate":{"type":"boolean","description":"GATE 卡点是否自动批准（默认 true，APPROVE 所有 BLOCKER）"},
+                        "confirmed":{"type":"boolean","const":true,"description":"必须显式确认为true"}
+                      },
+                      "required":["runId","confirmed"],
+                      "additionalProperties":false
+                    }
+                    """, true),
+            new GenMcpToolDefinition("codegen_workbench_status", "查询工作台 8 阶段运行详情（含卡点 AI 建议）", """
+                    {
+                      "type":"object",
+                      "properties":{
+                        "runId":{"type":"integer","description":"工作台运行ID"}
+                      },
+                      "required":["runId"],
+                      "additionalProperties":false
+                    }
                     """, false));
 
     private final GenSpecService specService;
     private final GenConvergeService convergeService;
     private final GenPipelineService pipelineService;
+    private final WorkbenchService workbenchService;
     private final GenMcpCallLogMapper logMapper;
     private final ObjectMapper objectMapper;
 
     public GenMcpServiceImpl(GenSpecService specService, GenConvergeService convergeService,
-                             GenPipelineService pipelineService, GenMcpCallLogMapper logMapper,
-                             ObjectMapper objectMapper) {
+                             GenPipelineService pipelineService, WorkbenchService workbenchService,
+                             GenMcpCallLogMapper logMapper, ObjectMapper objectMapper) {
         this.specService = specService;
         this.convergeService = convergeService;
         this.pipelineService = pipelineService;
+        this.workbenchService = workbenchService;
         this.logMapper = logMapper;
         this.objectMapper = objectMapper;
     }
@@ -134,8 +163,73 @@ public class GenMcpServiceImpl implements GenMcpService {
                 yield pipelineService.run(longArg(arguments, "pipelineId"));
             }
             case "codegen_pipeline_status" -> pipelineService.detail(longArg(arguments, "pipelineId"));
+            // V9.37: 工作台 8 阶段编排
+            case "codegen_workbench_run" -> {
+                requireConfirmation(arguments);
+                yield runWorkbench(arguments);
+            }
+            case "codegen_workbench_status" -> workbenchService.runDetail(longArg(arguments, "runId"));
             default -> throw new UnsupportedOperationException("MCP 工具尚未实现: " + toolName);
         };
+    }
+
+    /** V9.37: 工作台编排 —— 启动并自动推进，遇 GUARDRAIL/GATE 卡点时根据参数自动批准 */
+    private RunDetailVO runWorkbench(Map<String, Object> arguments) {
+        Long runId = longArg(arguments, "runId");
+        boolean autoGuardrail = !Boolean.FALSE.equals(arguments.get("confirmGuardrail")); // 默认 true
+        boolean autoGate = !Boolean.FALSE.equals(arguments.get("confirmGate")); // 默认 true
+
+        RunDetailVO detail = workbenchService.runDetail(runId);
+        String status = detail.getStatus();
+
+        // INIT 态先 start
+        if ("INIT".equals(status)) {
+            detail = workbenchService.start(runId);
+        }
+
+        // 循环处理卡点：GUARDRAIL → GATE → SIGN
+        int safetyIterations = 0;
+        while (safetyIterations++ < 10) {
+            detail = workbenchService.runDetail(runId);
+            String curStatus = detail.getStatus();
+            if ("SUCCESS".equals(curStatus) || "FAILED".equals(curStatus) || "STOPPED".equals(curStatus)) {
+                break;
+            }
+            if ("WAIT_GUARD".equals(curStatus)) {
+                if (autoGuardrail) {
+                    // 尝试从 stage 获取 AI 建议作为 remark
+                    String remark = extractStageSuggestion(detail, "GUARDRAIL");
+                    detail = workbenchService.confirmGuardrail(runId, remark);
+                    continue;
+                }
+                break; // 等待人工
+            }
+            if ("WAIT_GATE".equals(curStatus)) {
+                if (autoGate) {
+                    WorkbenchDTO.GateApproveDTO gateDto = new WorkbenchDTO.GateApproveDTO();
+                    gateDto.setAction("APPROVE");
+                    gateDto.setRemark("MCP 自动放行（AI 建议供人工复核）");
+                    detail = workbenchService.approveGate(runId, gateDto);
+                    continue;
+                }
+                break; // 等待人工
+            }
+            if ("WAIT_SIGN".equals(curStatus)) {
+                break; // SIGN 卡点保留人工确认
+            }
+            if ("RUNNING".equals(curStatus) || curStatus == null) {
+                break; // 异步执行中，MCP 调用方稍后再查
+            }
+        }
+        return workbenchService.runDetail(runId);
+    }
+
+    private String extractStageSuggestion(RunDetailVO detail, String stageKey) {
+        if (detail.getStages() == null) return "AI 辅助建议自动采纳";
+        return detail.getStages().stream()
+                .filter(s -> stageKey.equals(s.getStageKey()))
+                .map(s -> s.getSuggestion() != null ? s.getSuggestion() : "")
+                .findFirst().orElse("AI 辅助建议自动采纳");
     }
 
     private GenSpecArtifact saveSpec(Map<String, Object> arguments) {

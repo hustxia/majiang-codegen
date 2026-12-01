@@ -9,11 +9,11 @@
 
     <el-form :inline="true" size="small" class="filter">
       <el-form-item label="关键字">
-        <el-input v-model="keyword" placeholder="表名 / 注释 / 类名" clearable style="width: 240px" @keyup.enter.native="load" />
+        <el-input v-model="keyword" placeholder="表名 / 注释 / 类名" clearable style="width: 240px" @keyup.enter="load" />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="load">查询</el-button>
-        <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
+        <el-button type="primary" @click="load"><el-icon><Search /></el-icon>查询</el-button>
+        <el-button @click="reset"><el-icon><Refresh /></el-icon>重置</el-button>
       </el-form-item>
       <el-form-item>
         <el-checkbox v-model="onlyGenerated">只看已生成</el-checkbox>
@@ -23,30 +23,32 @@
     <el-empty v-if="!loading && !shown.length" description="没有匹配的表配置" />
 
     <el-card v-for="t in shown" :key="t.tableId" shadow="never" class="api-card">
-      <div slot="header" class="api-head">
-        <span class="api-title">{{ t.tableComment }}</span>
-        <span class="api-tbl">{{ t.tableName }}</span>
-        <el-tag v-if="t.generated" size="mini" type="success">已生成</el-tag>
-        <el-tag v-else size="mini" type="info">未生成</el-tag>
-        <span class="api-base">{{ t.basePath }}</span>
-      </div>
+      <template #header>
+        <div class="api-head">
+          <span class="api-title">{{ t.tableComment }}</span>
+          <span class="api-tbl">{{ t.tableName }}</span>
+          <el-tag v-if="t.generated" size="mini" type="success">已生成</el-tag>
+          <el-tag v-else size="mini" type="info">未生成</el-tag>
+          <span class="api-base">{{ t.basePath }}</span>
+        </div>
+      </template>
 
       <el-table :data="t.apis" size="mini" border>
         <el-table-column label="方法" width="80" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag size="mini" :type="methodType(row.method)">{{ row.method }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="path" label="路径" min-width="280" show-overflow-tooltip />
         <el-table-column prop="summary" label="说明" min-width="180" />
         <el-table-column prop="perms" label="权限编码" width="180">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span v-if="row.perms" class="mono">{{ row.perms }}</span>
             <span v-else class="muted">-</span>
           </template>
         </el-table-column>
         <el-table-column prop="frontendFn" label="前端方法" width="200">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span v-if="row.frontendFn" class="mono">{{ row.frontendFn }}</span>
             <span v-else class="muted">-</span>
           </template>

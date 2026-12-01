@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Message, MessageBox } from 'element-ui'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import store from '@/store'
 import { getToken } from '@/utils/auth'
 
@@ -26,7 +26,7 @@ let relogging = false
 function toLogin() {
   if (relogging) return
   relogging = true
-  MessageBox.confirm('登录状态已失效，请重新登录', '提示', {
+  ElMessageBox.confirm('登录状态已失效，请重新登录', '提示', {
     confirmButtonText: '重新登录',
     cancelButtonText: '取消',
     type: 'warning'
@@ -81,7 +81,7 @@ service.interceptors.response.use(
         toLogin()
         return Promise.reject(new Error(res.msg || '登录状态已失效'))
       }
-      Message({ message: res.msg || res.message || '请求失败', type: 'error', duration: 5 * 1000 })
+      ElMessage({ message: res.msg || res.message || '请求失败', type: 'error', duration: 5 * 1000 })
       return Promise.reject(new Error(res.msg || res.message || '请求失败'))
     }
     return res
@@ -93,7 +93,7 @@ service.interceptors.response.use(
       toLogin()
       return Promise.reject(new Error(messageOf(resp, '登录状态已失效')))
     }
-    Message({
+    ElMessage({
       message: messageOf(resp, error.message),
       type: 'error',
       duration: 5 * 1000

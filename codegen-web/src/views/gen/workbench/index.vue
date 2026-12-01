@@ -4,7 +4,7 @@
       <span class="page-title">AI 生成工作台</span>
       <span class="page-desc">全流程编排 · 3 人工卡点 · 团队协作 · 交付看板</span>
       <div class="spacer" />
-      <el-button size="small" icon="el-icon-plus" type="primary" @click="openCreate">新建运行</el-button>
+      <el-button size="small" type="primary" @click="openCreate"><el-icon><Plus /></el-icon>新建运行</el-button>
     </div>
 
     <el-alert type="info" :closable="false" show-icon class="tip">
@@ -25,16 +25,16 @@
       <el-tab-pane label="编排运行" name="runs">
         <el-table :data="runs" size="small" border :row-key="r => String(r.id)" @row-click="openDetail">
           <el-table-column label="运行号 / 名称" min-width="230">
-            <template slot-scope="s"><b>{{ s.row.runNo }}</b><div class="sub">{{ s.row.runName }}</div></template>
+            <template #default="s"><b>{{ s.row.runNo }}</b><div class="sub">{{ s.row.runName }}</div></template>
           </el-table-column>
           <el-table-column label="状态" width="110">
-            <template slot-scope="s"><el-tag size="mini" :type="statusTag(s.row.status)">{{ statusText(s.row.status) }}</el-tag></template>
+            <template #default="s"><el-tag size="mini" :type="statusTag(s.row.status)">{{ statusText(s.row.status) }}</el-tag></template>
           </el-table-column>
           <el-table-column prop="currentStage" label="当前阶段" width="100" />
           <el-table-column prop="manDayUsed" label="人日" width="70" />
           <el-table-column prop="lastMsg" label="最近回显" min-width="240" show-overflow-tooltip />
           <el-table-column label="操作" width="130" fixed="right">
-            <template slot-scope="s">
+            <template #default="s">
               <el-button type="text" size="mini" @click.stop="openDetail(s.row)">详情</el-button>
               <el-button v-if="canStop(s.row.status)" type="text" size="mini" class="danger-text" @click.stop="doStop(s.row)">停止</el-button>
             </template>
@@ -48,7 +48,7 @@
           <el-select v-model="reviewRunId" size="small" class="sel" placeholder="选择运行">
             <el-option v-for="r in runs" :key="r.id" :label="r.runNo + ' ' + r.runName" :value="r.id" />
           </el-select>
-          <el-button size="small" icon="el-icon-plus" type="primary" @click="commentBox = '' ; openComment()">发表评论</el-button>
+          <el-button size="small" type="primary" @click="commentBox = '' ; openComment()"><el-icon><Plus /></el-icon>发表评论</el-button>
         </div>
         <el-timeline class="comments">
           <el-timeline-item v-for="c in comments" :key="c.id" :timestamp="c.authorName + ' · ' + c.moduleName" :type="c.status === 'RESOLVED' ? 'success' : (c.status === 'SENT' ? 'primary' : 'warning')">
@@ -73,11 +73,11 @@
         <el-row :gutter="12">
           <el-col :span="14">
             <el-card shadow="never">
-              <div slot="header"><span>团队成员</span></div>
+              <template #header><div><span>团队成员</span></div></template>
               <el-table :data="team" size="small" border>
                 <el-table-column prop="memberName" label="成员" width="110" />
                 <el-table-column label="角色" width="110">
-                  <template slot-scope="s"><el-tag size="mini" :type="s.row.roleCode === 'OWNER' ? 'danger' : (s.row.roleCode === 'REVIEWER' ? 'warning' : 'info')">{{ s.row.roleCode }}</el-tag></template>
+                  <template #default="s"><el-tag size="mini" :type="s.row.roleCode === 'OWNER' ? 'danger' : (s.row.roleCode === 'REVIEWER' ? 'warning' : 'info')">{{ s.row.roleCode }}</el-tag></template>
                 </el-table-column>
                 <el-table-column prop="permSummary" label="权限" min-width="150" />
                 <el-table-column prop="activityDesc" label="本月活动" min-width="150" />
@@ -86,7 +86,7 @@
           </el-col>
           <el-col :span="10">
             <el-card shadow="never">
-              <div slot="header"><span>企业授权 License</span></div>
+              <template #header><div><span>企业授权 License</span></div></template>
               <div class="lic-row"><span>授权主体</span><b>{{ lic.holder }}</b></div>
               <div class="lic-row"><span>授权密钥</span><code>{{ lic.licenseKey }}</code></div>
               <div class="lic-row"><span>席位</span><b>{{ lic.seatsUsed }} / {{ lic.seatsTotal }}</b></div>
@@ -100,39 +100,67 @@
     </el-tabs>
 
     <!-- 运行详情抽屉：8 阶段时间线 + 卡点动作 -->
-    <el-drawer :visible.sync="detailVisible" size="620px" :title="detail ? detail.runNo + ' · ' + detail.runName : ''">
+    <el-drawer v-model="detailVisible" size="620px" :title="detail ? detail.runNo + ' · ' + detail.runName : ''">
       <div v-if="detail" class="detail-box">
         <div class="d-status">
           <el-tag :type="statusTag(detail.status)" size="small">{{ statusText(detail.status) }}</el-tag>
           <span class="d-msg">{{ detail.lastMsg }}</span>
         </div>
         <el-steps direction="vertical" :active="activeStep" class="d-steps">
-          <el-step v-for="s in detail.stages" :key="s.id" :title="s.stageName" :status="stepStatus(s)" :description="s.message" />
+          <el-step v-for="s in detail.stages" :key="s.id" :title="s.stageName" :status="stepStatus(s)">
+            <template #description>
+              <div :class="['step-msg', isMemoryRecall(s.message) ? 'memory-recall' : '']">{{ s.message }}</div>
+              <!-- AI 建议预览：WAIT_HUMAN 卡点后端 agent 生成的 suggestion -->
+              <div v-if="s.suggestion" class="ai-suggestion">
+                <div class="ai-sug-label">🤖 AI 建议</div>
+                <div class="ai-sug-body">{{ s.suggestion }}</div>
+              </div>
+            </template>
+          </el-step>
         </el-steps>
         <div class="d-actions">
           <template v-if="detail.status === 'WAIT_GUARD'">
-            <el-input v-model="guardRemark" size="small" placeholder="护栏确认备注（可空）" class="act-input" />
+            <!-- 护栏卡点：AI 建议两段式 -->
+            <div v-if="guardrailSuggestion" class="act-suggestion-box">
+              <div class="act-sug-title">🤖 AI 建议：</div>
+              <div class="act-sug-text">{{ guardrailSuggestion }}</div>
+            </div>
+            <el-input v-if="!guardrailSuggestion" v-model="guardRemark" size="small" placeholder="护栏确认备注（可空）" class="act-input" />
+            <el-input v-else v-model="guardRemark" size="small" placeholder="改写建议后确认（可直接套用上面的建议）" class="act-input-sug" />
+            <el-button v-if="guardrailSuggestion && !guardRemark" size="small" type="success" @click="doApplyGuardSuggestion">确认建议</el-button>
             <el-button size="small" type="primary" @click="doConfirmGuard">确认护栏卡点</el-button>
           </template>
           <template v-else-if="detail.status === 'WAIT_GATE'">
+            <!-- 门禁卡点：AI 建议 + BLOCKER/WARN 逐条 -->
+            <div v-if="gateSuggestion" class="act-suggestion-box">
+              <div class="act-sug-title">🤖 AI 修复建议：</div>
+              <div class="act-sug-text">{{ gateSuggestion }}</div>
+            </div>
             <el-input v-model="gateRemark" size="small" placeholder="复核备注" class="act-input" />
+            <el-button v-if="gateSuggestion && !gateRemark" size="small" type="success" @click="doApplyGateSuggestion">一键套用建议</el-button>
             <el-button size="small" type="primary" @click="doGate('APPROVE')">放行</el-button>
             <el-button size="small" type="danger" @click="doGate('REJECT')">驳回</el-button>
           </template>
           <template v-else-if="detail.status === 'WAIT_SIGN'">
+            <!-- 签名卡点：AI 建议 + 验收报告导出 -->
+            <div v-if="signSuggestion" class="act-suggestion-box">
+              <div class="act-sug-title">🤖 AI 验收建议：</div>
+              <div class="act-sug-text">{{ signSuggestion }}</div>
+            </div>
             <el-input v-model="signBy" size="small" placeholder="签名人" class="act-input" style="width:120px" />
             <el-input v-model="manDay" size="small" placeholder="人日" class="act-input" style="width:90px" />
-            <el-button size="small" type="primary" icon="el-icon-edit" @click="doSign">验收签名</el-button>
+            <el-button size="small" @click="doExportReport"><el-icon><Download /></el-icon>验收报告导出</el-button>
+            <el-button size="small" type="primary" @click="doSign"><el-icon><Edit /></el-icon>验收签名</el-button>
           </template>
           <template v-else-if="detail.status === 'INIT'">
-            <el-button size="small" type="primary" icon="el-icon-video-play" @click="doStart">启动编排</el-button>
+            <el-button size="small" type="primary" @click="doStart"><el-icon><VideoPlay /></el-icon>启动编排</el-button>
           </template>
         </div>
       </div>
     </el-drawer>
 
     <!-- 新建运行 -->
-    <el-dialog title="新建编排运行" :visible.sync="createVisible" width="560px">
+    <el-dialog title="新建编排运行" v-model="createVisible" width="560px">
       <el-form size="small" label-width="110px">
         <el-form-item label="运行名称"><el-input v-model="form.runName" placeholder="如：网格化事件处置 · 出厂编排" /></el-form-item>
         <el-form-item label="项目 ID"><el-input v-model.number="form.projectId" /></el-form-item>
@@ -140,14 +168,14 @@
         <el-form-item label="门禁表 ID"><el-input v-model="form.tableIds" placeholder="逗号分隔，如 1,2,3（可选）" /></el-form-item>
         <el-form-item label="交付人日"><el-input v-model.number="form.manDayUsed" placeholder="可选，用于复用率统计" /></el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="createVisible = false">取消</el-button>
         <el-button size="small" type="primary" @click="doCreate">创建</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 发表评论 -->
-    <el-dialog title="发表评审评论" :visible.sync="commentVisible" width="560px">
+    <el-dialog title="发表评审评论" v-model="commentVisible" width="560px">
       <el-form size="small" label-width="90px">
         <el-form-item label="模块"><el-input v-model="cForm.moduleName" /></el-form-item>
         <el-form-item label="评论人"><el-input v-model="cForm.authorName" /></el-form-item>
@@ -156,10 +184,10 @@
         <el-form-item label="内容"><el-input v-model="cForm.content" type="textarea" :rows="3" /></el-form-item>
         <el-form-item label="@人"><el-input v-model="cForm.mentions" placeholder="逗号分隔" /></el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="commentVisible = false">取消</el-button>
         <el-button size="small" type="primary" @click="doAddComment">提交</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -167,7 +195,7 @@
 <script>
 import {
   runPage, runDetail, startRun, confirmGuardrail, approveGate, signRun, stopRun, createRun,
-  commentPage, addComment, sendBack, resolveComment, members, dashboard, license
+  commentPage, addComment, sendBack, resolveComment, members, dashboard, license, exportReport
 } from '@/api/workbench'
 
 const STATUS_TEXT = {
@@ -202,6 +230,16 @@ export default {
     activeStep() {
       if (!this.detail || !this.detail.stages) return 0
       return this.detail.stages.filter(s => s.status === 'PASS' || s.status === 'SKIPPED').length
+    },
+    // 三个卡点 stage 的 AI suggestion（后端 agent 生成，V9.37）
+    guardrailSuggestion() {
+      return this._stageSuggestion('GUARDRAIL')
+    },
+    gateSuggestion() {
+      return this._stageSuggestion('GATE')
+    },
+    signSuggestion() {
+      return this._stageSuggestion('SIGN')
     }
   },
   created() {
@@ -236,6 +274,42 @@ export default {
     statusText(s) { return STATUS_TEXT[s] || s },
     stepStatus(s) {
       return { PASS: 'success', FAIL: 'error', SKIPPED: 'wait', WAIT_HUMAN: 'process', RUNNING: 'process', PENDING: 'wait' }[s.status] || 'wait'
+    },
+    // ============ V9.37 AI 建议辅助方法 ============
+    _stageSuggestion(key) {
+      if (!this.detail || !this.detail.stages) return null
+      const st = this.detail.stages.find(s => s.stageKey === key)
+      return (st && st.suggestion) ? st.suggestion : null
+    },
+    isMemoryRecall(msg) {
+      return msg && msg.indexOf('[记忆召回]') === 0
+    },
+    doApplyGuardSuggestion() {
+      if (!this.guardrailSuggestion) return
+      this.guardRemark = this.guardrailSuggestion
+      this.doConfirmGuard()
+    },
+    doApplyGateSuggestion() {
+      if (!this.gateSuggestion) return
+      this.gateRemark = this.gateSuggestion
+      this.doGate('APPROVE')
+    },
+    doExportReport() {
+      if (!this.detail) return
+      exportReport(this.detail.id).then(res => {
+        // blob 类型响应走 request 拦截器时返回的是完整 AxiosResponse，需取 data
+        const url = URL.createObjectURL(res.data)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = (this.detail.runNo || 'workbench') + '_验收报告.zip'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
+        this.$message.success('验收报告已开始下载')
+      }).catch(() => {
+        this.$message.error('验收报告导出失败')
+      })
     },
     canStop(s) { return ['INIT', 'RUNNING', 'WAIT_GUARD', 'WAIT_GATE', 'WAIT_SIGN'].includes(s) },
     openDetail(row) {
@@ -337,8 +411,38 @@ export default {
 .d-status { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .d-msg { color: #606266; font-size: 13px; }
 .d-steps { margin: 10px 0 18px; }
-.d-actions { display: flex; gap: 8px; align-items: center; border-top: 1px solid #ebeef5; padding-top: 14px; }
+.d-steps .step-msg { line-height: 1.6; }
+.d-steps .step-msg.memory-recall {
+  background: #f4f4f5;
+  border-left: 3px solid #909399;
+  padding: 6px 10px;
+  border-radius: 3px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #606266;
+}
+.ai-suggestion {
+  background: #ecf5ff;
+  border: 1px dashed #409eff;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+.ai-sug-label { font-size: 12px; color: #409eff; font-weight: 600; margin-bottom: 4px; }
+.ai-sug-body { font-size: 13px; color: #303133; white-space: pre-wrap; line-height: 1.6; }
+.d-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #ebeef5; padding-top: 14px; }
 .act-input { width: 200px; }
+.act-input-sug { width: 360px; }
+.act-suggestion-box {
+  flex-basis: 100%;
+  background: #f0f9eb;
+  border: 1px solid #c2e7b0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 4px;
+}
+.act-sug-title { font-size: 12px; color: #67c23a; font-weight: 600; margin-bottom: 4px; }
+.act-sug-text { font-size: 13px; color: #303133; white-space: pre-wrap; line-height: 1.6; }
 .lic-row { display: flex; margin-bottom: 10px; font-size: 13px; }
 .lic-row > span:first-child { width: 80px; color: #909399; flex-shrink: 0; }
 .features { color: #606266; }

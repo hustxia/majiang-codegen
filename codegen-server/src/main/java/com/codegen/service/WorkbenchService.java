@@ -8,15 +8,18 @@ import com.codegen.entity.GenTeamMember;
 import com.codegen.vo.WorkbenchVO.RunDetailVO;
 import com.codegen.vo.WorkbenchVO.DashboardVO;
 import com.codegen.vo.WorkbenchVO.SendBackVO;
+import org.springframework.core.io.Resource;
 
 import java.util.List;
 
 /**
- * AI 生成工作台服务（V7.30 M3.3 / V9.35）。
+ * AI 生成工作台服务（V7.30 M3.3 / V9.35 / V9.37 AI 辅助）。
  *
  * <p>编排只做状态机与转发：生成调 {@link GenPipelineService}，门禁调
  * {@link QualityGateService}，巡检/签名复用 {@link InspectService}，
  * 对账调 {@link GenConvergeService}，不重写任何业务。
+ *
+ * <p>V9.37 新增：卡点 AI suggestion、SPEC 记忆召回、MCP 编排工具、验收报告导出。
  */
 public interface WorkbenchService {
 
@@ -67,4 +70,7 @@ public interface WorkbenchService {
 
     /** F-16 更新授权（席位/状态/功能） */
     void updateLicense(Long id, WorkbenchDTO.LicenseDTO dto);
+
+    /** V9.37 验收报告导出（ZIP） */
+    Resource exportReport(Long runId);
 }

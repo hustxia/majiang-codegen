@@ -36,6 +36,8 @@ public class GenWorkbenchStage extends BaseEntity {
     private Integer isHumanGate;
     private String status;
     private String message;
+    /** AI 辅助建议（V9.37）：卡点处自动生成，仅展示不落盘自动处理 */
+    private String suggestion;
     private Long refId;
     private String refDesc;
     private Long durationMs;

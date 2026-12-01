@@ -21,19 +21,22 @@
     <div class="dict-layout">
       <!-- 左：字典类型 -->
       <el-card shadow="never" class="dict-left">
-        <div slot="header" class="card-header">
-          <span>字典类型</span>
-          <el-button type="primary" size="mini" icon="el-icon-plus" @click="openTypeDialog()">新增</el-button>
-        </div>
+        <template #header>
+          <div class="card-header">
+            <span>字典类型</span>
+            <el-button type="primary" size="mini" @click="openTypeDialog()"><el-icon><Plus /></el-icon>新增</el-button>
+          </div>
+        </template>
         <el-input
           v-model="keyword"
           size="small"
           placeholder="搜索编码或名称"
           clearable
-          prefix-icon="el-icon-search"
           class="mb10"
           @input="loadTypes"
-        />
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
         <el-table
           v-loading="typeLoading"
           :data="types"
@@ -47,7 +50,7 @@
           <el-table-column prop="dictName" label="名称" min-width="110" show-overflow-tooltip />
           <el-table-column prop="dataCount" label="选项" width="60" align="center" />
           <el-table-column label="操作" width="86" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-button type="text" @click.stop="openTypeDialog(row)">编辑</el-button>
               <el-button type="text" class="danger-btn" @click.stop="handleDeleteType(row)">删</el-button>
             </template>
@@ -57,28 +60,29 @@
 
       <!-- 右：字典项 -->
       <el-card shadow="never" class="dict-right">
-        <div slot="header" class="card-header">
-          <span>
-            字典项
-            <template v-if="currentCode">· {{ currentCode }}</template>
-            <template v-else>· 请先在左侧选择类型</template>
-          </span>
-          <el-button
-            type="primary"
-            size="mini"
-            icon="el-icon-plus"
-            :disabled="!currentCode"
-            @click="openDataDialog()"
-          >
-            新增选项
-          </el-button>
-        </div>
+        <template #header>
+          <div class="card-header">
+            <span>
+              字典项
+              <template v-if="currentCode">· {{ currentCode }}</template>
+              <template v-else>· 请先在左侧选择类型</template>
+            </span>
+            <el-button
+              type="primary"
+              size="mini"
+              :disabled="!currentCode"
+              @click="openDataDialog()"
+            >
+              <el-icon><Plus /></el-icon>新增选项
+            </el-button>
+          </div>
+        </template>
         <el-table v-loading="dataLoading" :data="dataList" size="mini" border max-height="560">
           <el-table-column prop="dictLabel" label="标签" min-width="120" />
           <el-table-column prop="dictValue" label="值" min-width="90" />
           <el-table-column prop="sortNo" label="排序" width="70" align="center" />
           <el-table-column label="状态" width="80" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag :type="row.status === 1 ? 'success' : 'info'" size="mini">
                 {{ row.status === 1 ? '启用' : '停用' }}
               </el-tag>
@@ -86,7 +90,7 @@
           </el-table-column>
           <el-table-column prop="remark" label="备注" min-width="140" show-overflow-tooltip />
           <el-table-column label="操作" width="110" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-button type="text" @click="openDataDialog(row)">编辑</el-button>
               <el-button type="text" class="danger-btn" @click="handleDeleteData(row)">删除</el-button>
             </template>
@@ -97,7 +101,7 @@
     </div>
 
     <!-- 弹窗：字典类型 -->
-    <el-dialog :title="typeForm.id ? '编辑字典类型' : '新增字典类型'" :visible.sync="typeVisible" width="520px">
+    <el-dialog :title="typeForm.id ? '编辑字典类型' : '新增字典类型'" v-model="typeVisible" width="520px">
       <el-form :model="typeForm" label-width="90px" size="small">
         <el-form-item label="字典编码" required>
           <el-input v-model="typeForm.dictCode" :disabled="!!typeForm.id" placeholder="字母/数字/下划线，如 demo_goods_type" />
@@ -110,14 +114,14 @@
           <el-switch v-model="typeForm.status" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="typeVisible = false">取 消</el-button>
         <el-button type="primary" :loading="saving" @click="handleSaveType">保 存</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：字典项 -->
-    <el-dialog :title="dataForm.id ? '编辑字典项' : '新增字典项'" :visible.sync="dataVisible" width="520px">
+    <el-dialog :title="dataForm.id ? '编辑字典项' : '新增字典项'" v-model="dataVisible" width="520px">
       <el-form :model="dataForm" label-width="90px" size="small">
         <el-form-item label="字典编码">
           <el-input v-model="dataForm.dictCode" disabled />
@@ -138,10 +142,10 @@
           <el-input v-model="dataForm.remark" type="textarea" :rows="2" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="dataVisible = false">取 消</el-button>
         <el-button type="primary" :loading="saving" @click="handleSaveData">保 存</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

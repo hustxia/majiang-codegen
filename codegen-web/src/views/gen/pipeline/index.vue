@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <el-alert
       type="info"
@@ -17,7 +17,7 @@
 
       <!-- ============ 第①步：录入需求 ============ -->
       <div v-show="step === 0">
-        <el-form label-width="120px" style="max-width: 720px; margin-top: 8px" @submit.native.prevent>
+        <el-form label-width="120px" style="max-width: 720px; margin-top: 8px" @submit.prevent>
           <el-form-item label="系统名称" required>
             <el-input v-model="form.systemName" placeholder="如：仓库管理系统" maxlength="64" />
           </el-form-item>
@@ -66,23 +66,25 @@
         <div class="confirm-bar">
           <span>基于「<strong>{{ form.systemName }}</strong>」规划出 {{ featureModules.length }} 个模块，已选 {{ checkedModuleCount }} 个；可编辑清单并勾选本次建模范围。</span>
           <div>
-            <el-button size="small" icon="el-icon-refresh" :loading="featureLoading" @click="onRegenerate">重新生成</el-button>
-            <el-button size="small" icon="el-icon-plus" @click="addModule">新增模块</el-button>
+            <el-button size="small" :loading="featureLoading" @click="onRegenerate"><el-icon><Refresh /></el-icon>重新生成</el-button>
+            <el-button size="small" @click="addModule"><el-icon><Plus /></el-icon>新增模块</el-button>
             <el-button size="small" @click="selectAllModules">全选</el-button>
           </div>
         </div>
         <el-alert v-if="relevanceWarning" type="warning" :closable="false" class="tip-bar">
-          <template slot="title">
+          <template #title>
             <div>{{ relevanceTip }}</div>
             <div style="margin-top: 4px">可点「上一步」补充业务描述后重新生成，或直接在下方编辑模块清单。</div>
           </template>
         </el-alert>
         <div class="module-grid">
           <el-card v-for="(m, mi) in featureModules" :key="mi" shadow="never" class="module-card">
-            <div slot="header" class="module-head">
-              <el-checkbox v-model="m.checked">参与本次建模</el-checkbox>
-              <el-button type="text" class="danger-text" @click="featureModules.splice(mi, 1)">删除模块</el-button>
-            </div>
+            <template #header>
+              <div class="module-head">
+                <el-checkbox v-model="m.checked">参与本次建模</el-checkbox>
+                <el-button type="text" class="danger-text" @click="featureModules.splice(mi, 1)">删除模块</el-button>
+              </div>
+            </template>
             <el-input v-model="m.name" size="small" placeholder="模块名称" class="module-name" />
             <el-input v-model="m.desc" size="small" placeholder="模块说明" class="module-desc" />
             <div class="function-title">功能点</div>
@@ -90,18 +92,18 @@
               <el-input v-model="m.functions[fi]" size="mini" placeholder="功能点名称" />
               <el-button type="text" class="danger-text" @click="m.functions.splice(fi, 1)">删除</el-button>
             </div>
-            <el-button type="text" icon="el-icon-plus" @click="m.functions.push('')">新增功能点</el-button>
+            <el-button type="text" @click="m.functions.push('')"><el-icon><Plus /></el-icon>新增功能点</el-button>
           </el-card>
         </div>
         <el-alert v-if="moduleErrors.length" type="warning" :closable="false" class="tip-bar">
-          <template slot="title">
+          <template #title>
             <div>以下模块未生成成功，可在上一步调整或重试：</div>
             <div v-for="e in moduleErrors" :key="e.name">{{ e.name }}：{{ e.message }}</div>
           </template>
         </el-alert>
         <div v-if="moduleLoading" class="module-progress">{{ moduleProgressText }}</div>
         <div class="confirm-bar">
-          <el-button size="small" icon="el-icon-back" @click="step = 0">上一步</el-button>
+          <el-button size="small" @click="step = 0"><el-icon><Back /></el-icon>上一步</el-button>
           <span>确认后仅逐模块生成表结构和 SQL，仍不会建表</span>
           <el-button type="primary" :loading="moduleLoading" @click="onBuildTables">确认清单，生成表结构和 SQL</el-button>
         </div>
@@ -111,7 +113,7 @@
       <div v-show="step === 2">
         <template v-if="form.mode === 'ai'">
           <el-alert v-if="moduleErrors.length" type="warning" :closable="false" class="tip-bar">
-            <template slot="title">
+            <template #title>
               未生成模块：{{ moduleErrors.map(e => e.name).join('、') }}。当前只预览成功模块的表，不会隐藏失败范围。
             </template>
           </el-alert>
@@ -119,35 +121,35 @@
             <el-tab-pane :label="`表结构（${tables.length} 张）`" name="schema">
               <div class="confirm-bar">
                 <span>表与列可增删改；任何修改都会使已生成的 SQL 预览过期。</span>
-                <el-button size="small" icon="el-icon-plus" @click="addTable">新增表</el-button>
+                <el-button size="small" @click="addTable"><el-icon><Plus /></el-icon>新增表</el-button>
               </div>
               <div v-for="(t, ti) in tables" :key="ti" class="table-block">
                 <div class="table-head">
                   <el-input v-model="t.tableName" size="small" style="width: 240px" placeholder="表名 snake_case">
-                    <template slot="prepend">表名</template>
+                    <template #prepend>表名</template>
                   </el-input>
                   <el-input v-model="t.tableComment" size="small" style="width: 220px" placeholder="表注释">
-                    <template slot="prepend">注释</template>
+                    <template #prepend>注释</template>
                   </el-input>
-                  <el-button size="small" icon="el-icon-plus" @click="addColumn(t)">加列</el-button>
-                  <el-button size="small" type="danger" plain icon="el-icon-delete" @click="removeTable(ti)">删表</el-button>
+                  <el-button size="small" @click="addColumn(t)"><el-icon><Plus /></el-icon>加列</el-button>
+                  <el-button size="small" type="danger" plain @click="removeTable(ti)"><el-icon><Delete /></el-icon>删表</el-button>
                 </div>
                 <el-table :data="t.columns" size="mini" border>
                   <el-table-column label="列名" width="220">
-                    <template slot-scope="{ row }"><el-input v-model="row.name" size="mini" placeholder="列名" /></template>
+                    <template #default="{ row }"><el-input v-model="row.name" size="mini" placeholder="列名" /></template>
                   </el-table-column>
                   <el-table-column label="类型" width="180">
-                    <template slot-scope="{ row }">
+                    <template #default="{ row }">
                       <el-select v-model="row.type" size="mini" filterable allow-create>
                         <el-option v-for="opt in TYPE_OPTIONS" :key="opt" :label="opt" :value="opt" />
                       </el-select>
                     </template>
                   </el-table-column>
                   <el-table-column label="注释" min-width="200">
-                    <template slot-scope="{ row }"><el-input v-model="row.comment" size="mini" /></template>
+                    <template #default="{ row }"><el-input v-model="row.comment" size="mini" /></template>
                   </el-table-column>
                   <el-table-column label="操作" width="70">
-                    <template slot-scope="{$index}">
+                    <template #default="{$index}">
                       <el-button type="text" class="danger-text" @click="t.columns.splice($index, 1)">删除</el-button>
                     </template>
                   </el-table-column>
@@ -159,8 +161,8 @@
               <div class="confirm-bar">
                 <span>以下完整 SQL 由服务端组装，仅供确认，尚未执行。</span>
                 <div>
-                  <el-button size="small" icon="el-icon-document-copy" :disabled="!sqlPreview || sqlStale" @click="copySql">复制 SQL</el-button>
-                  <el-button size="small" type="primary" icon="el-icon-refresh" :loading="previewLoading" @click="refreshSqlPreview">刷新预览</el-button>
+                  <el-button size="small" :disabled="!sqlPreview || sqlStale" @click="copySql"><el-icon><CopyDocument /></el-icon>复制 SQL</el-button>
+                  <el-button size="small" type="primary" :loading="previewLoading" @click="refreshSqlPreview"><el-icon><Refresh /></el-icon>刷新预览</el-button>
                 </div>
               </div>
               <el-alert v-if="sqlStale" type="warning" :closable="false" class="tip-bar" title="表结构或数据库名已变化，旧 SQL 已过期；必须刷新预览后才能建表。" />
@@ -192,7 +194,7 @@
         </div>
 
         <div class="confirm-bar">
-          <el-button size="small" icon="el-icon-back" @click="step = form.mode === 'ai' ? 1 : 0">上一步</el-button>
+          <el-button size="small" @click="step = form.mode === 'ai' ? 1 : 0"><el-icon><Back /></el-icon>上一步</el-button>
           <span>确认后才会创建流水线、系统台账并执行建库建表</span>
           <el-button type="primary" :loading="dbLoading" :disabled="prepareDisabled" @click="onPrepareDb">
             {{ form.mode === 'ai' ? '确认 SQL 并建库建表' : '确认 DDL 并建库建表' }}
@@ -234,41 +236,37 @@
               v-if="detail.status === 'await_confirm' || detail.status === 'failed'"
               type="primary"
               size="small"
-              icon="el-icon-video-play"
               :loading="runLoading"
               @click="onRun"
-            >开始构建并启动</el-button>
+            ><el-icon><VideoPlay /></el-icon>开始构建并启动</el-button>
             <el-button
               v-if="detail.status === 'success'"
               type="success"
               size="small"
-              icon="el-icon-link"
               @click="openSystem"
-            >打开系统</el-button>
+            ><el-icon><Link /></el-icon>打开系统</el-button>
             <el-button
               v-if="detail.status === 'success'"
               type="warning"
               size="small"
               plain
-              icon="el-icon-magic-stick"
               :loading="recLoading"
               @click="openRecommend"
-            >AI 推荐配置</el-button>
+            ><el-icon><MagicStick /></el-icon>AI 推荐配置</el-button>
             <el-button
               v-if="detail.status === 'running' || detail.status === 'success'"
               size="small"
               type="danger"
               plain
-              icon="el-icon-switch-button"
               @click="onStop"
-            >停止</el-button>
-            <el-button size="small" icon="el-icon-refresh" @click="refreshDetail">刷新</el-button>
+            ><el-icon><SwitchButton /></el-icon>停止</el-button>
+            <el-button size="small" @click="refreshDetail"><el-icon><Refresh /></el-icon>刷新</el-button>
           </div>
         </div>
 
         <!-- V5.1：手动 DDL 补齐明细徽标（如实展示补了什么） -->
         <el-alert v-if="patchedReport.length" type="success" :closable="true" class="tip-bar">
-          <template slot="title">
+          <template #title>
             建库时已自动补齐审计列（只增不改）：
             <el-tag
               v-for="p in patchedReport"
@@ -285,21 +283,20 @@
           <div class="lint-head">
             <span class="lint-title">审计列检查（目标库 {{ detail.dbName }}）</span>
             <div>
-              <el-button size="mini" icon="el-icon-search" :loading="lintLoading" @click="onLint">检查</el-button>
+              <el-button size="mini" :loading="lintLoading" @click="onLint"><el-icon><Search /></el-icon>检查</el-button>
               <el-button
                 size="mini"
                 type="primary"
-                icon="el-icon-magic-stick"
                 :disabled="fixDisabled"
                 :loading="fixLoading"
                 @click="onLintFix"
-              >一键补齐</el-button>
+              ><el-icon><MagicStick /></el-icon>一键补齐</el-button>
             </div>
           </div>
           <el-table v-if="lintItems.length" :data="lintItems" size="mini" border>
             <el-table-column prop="table" label="表名" width="200" />
             <el-table-column label="缺失列" min-width="240">
-              <template slot-scope="{ row }">
+              <template #default="{ row }">
                 <template v-if="row.missingCols && row.missingCols.length">
                   <el-tag v-for="c in row.missingCols" :key="c" size="mini" style="margin-right: 4px">{{ c }}</el-tag>
                 </template>
@@ -307,7 +304,7 @@
               </template>
             </el-table-column>
             <el-table-column label="补齐结果" min-width="200">
-              <template slot-scope="{ row }">
+              <template #default="{ row }">
                 <el-tag v-if="row.action === 'PATCHED'" size="mini" type="success">已补 {{ (row.patchedCols || []).length }} 列</el-tag>
                 <el-tag v-else-if="row.action === 'SKIPPED'" size="mini" type="info">{{ row.error || '合规，跳过' }}</el-tag>
                 <el-tag v-else-if="row.action === 'FAILED'" size="mini" type="danger" :title="row.error">失败：{{ row.error }}</el-tag>
@@ -325,7 +322,7 @@
             <div class="track-title">主流程</div>
             <div class="track-steps">
               <div v-for="s in stepsOf('pipeline')" :key="s.id" class="step-chip" :class="['st-' + s.status, { 'st-report': !!reportIdOf(s) }]" @click="openQualityReport(s)">
-                <i :class="STEP_ICON[s.status] || 'el-icon-more'" />
+                <component :is="STEP_ICON[s.status] || 'More'" />
                 <span class="step-name">{{ s.stepName }}</span>
                 <span v-if="s.message" class="step-msg">{{ s.message }}</span>
                 <span v-if="reportIdOf(s)" class="step-report">❌→✅ 查看报告</span>
@@ -336,7 +333,7 @@
             <div class="track-title">后端轨</div>
             <div class="track-steps">
               <div v-for="s in stepsOf('backend')" :key="s.id" class="step-chip" :class="['st-' + s.status, { 'st-report': !!reportIdOf(s) }]" @click="openQualityReport(s)">
-                <i :class="STEP_ICON[s.status] || 'el-icon-more'" />
+                <component :is="STEP_ICON[s.status] || 'More'" />
                 <span class="step-name">{{ s.stepName }}</span>
                 <span v-if="s.message" class="step-msg">{{ s.message }}</span>
                 <span v-if="reportIdOf(s)" class="step-report">❌→✅ 查看报告</span>
@@ -347,7 +344,7 @@
             <div class="track-title">前端轨</div>
             <div class="track-steps">
               <div v-for="s in stepsOf('frontend')" :key="s.id" class="step-chip" :class="['st-' + s.status, { 'st-report': !!reportIdOf(s) }]" @click="openQualityReport(s)">
-                <i :class="STEP_ICON[s.status] || 'el-icon-more'" />
+                <component :is="STEP_ICON[s.status] || 'More'" />
                 <span class="step-name">{{ s.stepName }}</span>
                 <span v-if="s.message" class="step-msg">{{ s.message }}</span>
                 <span v-if="reportIdOf(s)" class="step-report">❌→✅ 查看报告</span>
@@ -357,7 +354,7 @@
 
           <!-- 完成卡片 -->
           <el-result v-if="detail.status === 'success'" icon="success" title="部署完成" class="done-card">
-            <template slot="extra">
+            <template #extra>
               <div class="done-url">
                 前端访问地址：
                 <el-link type="primary" :underline="false" @click="openSystem">{{ detail.frontendUrl }}</el-link>
@@ -378,25 +375,27 @@
 
     <!-- 历史任务 -->
     <el-card shadow="never" class="history-card">
-      <div slot="header">
-        <span>建系统任务</span>
-        <el-button size="mini" type="text" icon="el-icon-refresh" style="float: right" @click="fetchPage">刷新</el-button>
-      </div>
+      <template #header>
+        <div>
+          <span>建系统任务</span>
+          <el-button size="mini" type="text" style="float: right" @click="fetchPage"><el-icon><Refresh /></el-icon>刷新</el-button>
+        </div>
+      </template>
       <el-table :data="pageData" size="mini" border stripe>
         <el-table-column prop="pipelineNo" label="流水线号" width="200" />
         <el-table-column prop="systemName" label="系统名称" min-width="140" />
         <el-table-column prop="dbName" label="目标库" width="140" />
         <el-table-column prop="mode" label="方式" width="70">
-          <template slot-scope="{ row }">{{ row.mode === 'ai' ? 'AI' : '手动' }}</template>
+          <template #default="{ row }">{{ row.mode === 'ai' ? 'AI' : '手动' }}</template>
         </el-table-column>
         <el-table-column label="状态" width="100">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag size="mini" :type="STATUS_TYPE[row.status]">{{ STATUS_TEXT[row.status] || row.status }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="160" />
         <el-table-column label="操作" width="180">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button type="text" size="mini" @click="openDetail(row)">查看</el-button>
             <el-button
               v-if="row.status === 'success'"
@@ -415,7 +414,7 @@
         </el-table-column>
       </el-table>
       <el-pagination
-        :current-page.sync="page.page"
+        v-model:current-page="page.page"
         :page-size="page.size"
         :total="page.total"
         layout="total, prev, pager, next"
@@ -426,7 +425,7 @@
 
     <!-- V7.0 AI 推荐预览：diff + 勾选应用（应用前零写库）。V7.3 抽成公共组件，表配置页复用 -->
     <ai-recommend-dialog
-      :visible.sync="recVisible"
+      v-model:visible="recVisible"
       :loading="recLoading"
       :apply-loading="recApplyLoading"
       :exists="recExists"
@@ -437,7 +436,7 @@
     />
 
     <!-- M2.2 生成代码质量门禁报告：行级 ❌→✅ -->
-    <el-dialog title="生成代码质量门禁报告" :visible.sync="qualityVisible" width="1080px" top="6vh" append-to-body>
+    <el-dialog title="生成代码质量门禁报告" v-model="qualityVisible" width="1080px" top="6vh" append-to-body>
       <div v-loading="qualityLoading" class="qg-body">
         <template v-if="qualityReport">
           <div class="qg-summary">
@@ -460,31 +459,33 @@
           />
           <el-table v-if="qualityReport.issues && qualityReport.issues.length" :data="qualityReport.issues" size="mini" border max-height="520">
             <el-table-column label="级别" width="82">
-              <template slot-scope="{ row }">
+              <template #default="{ row }">
                 <el-tag size="mini" :type="row.severity === 'BLOCKER' ? 'danger' : 'warning'">{{ row.severity }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="ruleId" label="规则" width="72" />
             <el-table-column label="文件:行" min-width="220">
-              <template slot-scope="{ row }">
+              <template #default="{ row }">
                 <span class="qg-file">{{ row.file }}<b v-if="row.lineNo">:{{ row.lineNo }}</b></span>
               </template>
             </el-table-column>
             <el-table-column prop="message" label="问题" min-width="180" />
             <el-table-column label="❌ 命中" min-width="200">
-              <template slot-scope="{ row }"><code class="qg-bad">{{ row.badSnippet }}</code></template>
+              <template #default="{ row }"><code class="qg-bad">{{ row.badSnippet }}</code></template>
             </el-table-column>
             <el-table-column label="✅ 修正" min-width="200">
-              <template slot-scope="{ row }"><code class="qg-good">{{ row.fixSnippet }}</code></template>
+              <template #default="{ row }"><code class="qg-good">{{ row.fixSnippet }}</code></template>
             </el-table-column>
             <el-table-column prop="sourceRef" label="坑库来源" width="130" />
           </el-table>
           <div v-else class="qg-empty">未发现问题，52 条规则全部通过</div>
         </template>
       </div>
-      <span slot="footer">
-        <el-button size="mini" @click="qualityVisible = false">关闭</el-button>
-      </span>
+      <template #footer>
+        <span>
+          <el-button size="mini" @click="qualityVisible = false">关闭</el-button>
+        </span>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -511,11 +512,11 @@ const STATUS_TYPE = {
   stopped: 'info'
 }
 const STEP_ICON = {
-  pending: 'el-icon-time',
-  running: 'el-icon-loading',
-  success: 'el-icon-success',
-  failed: 'el-icon-error',
-  skipped: 'el-icon-remove-outline'
+  pending: 'Clock',
+  running: 'Loading',
+  success: 'CircleCheck',
+  failed: 'CircleClose',
+  skipped: 'Remove'
 }
 
 /* V7.0 建议字段中文名 */
@@ -620,7 +621,7 @@ export default {
       }
     }).catch(() => {})
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.closeSse()
   },
   methods: {

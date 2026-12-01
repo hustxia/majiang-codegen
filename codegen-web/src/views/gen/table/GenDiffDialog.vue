@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <el-dialog
     title="差异预览"
-    :visible="visible"
+    :model-value="visible"
     width="1150px"
     top="3vh"
-    @update:visible="$emit('update:visible', $event)"
+    @update:model-value="$emit('update:visible', $event)"
     @open="load"
   >
     <div class="diff-bar">
@@ -12,7 +12,7 @@
       <el-switch v-model="onlyChanged" @change="load" />
       <span class="inline-tip">共 {{ list.length }} 个文件，其中 {{ changedCount }} 个会发生变化</span>
       <span style="flex: 1"></span>
-      <el-button size="mini" icon="el-icon-refresh" :loading="loading" @click="load">重新对比</el-button>
+      <el-button size="mini" :loading="loading" @click="load"><el-icon><Refresh /></el-icon>重新对比</el-button>
     </div>
     <div v-loading="loading" class="preview">
       <div class="preview-tree diff-tree">
@@ -46,9 +46,11 @@
         </div>
       </div>
     </div>
-    <div slot="footer">
-      <el-button @click="$emit('update:visible', false)">关 闭</el-button>
-    </div>
+    <template #footer>
+      <div>
+        <el-button @click="$emit('update:visible', false)">关 闭</el-button>
+      </div>
+    </template>
   </el-dialog>
 </template>
 

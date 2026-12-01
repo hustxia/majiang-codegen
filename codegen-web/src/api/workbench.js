@@ -69,3 +69,11 @@ export function license() {
 export function updateLicense(id, data) {
   return request({ url: '/gen/workbench/license/' + id, method: 'put', data })
 }
+
+/**
+ * V9.37 验收报告导出（签名卡点辅助）
+ * 后端打包 ZIP（各阶段 JSON/Markdown + 汇总），返回二进制流。
+ */
+export function exportReport(id) {
+  return request({ url: '/gen/workbench/export/' + id, method: 'get', responseType: 'blob' })
+}

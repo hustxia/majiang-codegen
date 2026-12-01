@@ -54,3 +54,8 @@ target/cp.txt
 # 走查产物（台账与扫描报告，本地留档不入库）
 audit/
 .claude/
+
+# 本地截图巡检与临时诊断脚本（调试产物，不入库）
+inspect-shots/
+scripts/_diag-*.mjs
+scripts/_mini-probe.mjs

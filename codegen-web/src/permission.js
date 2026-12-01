@@ -1,6 +1,6 @@
 import router from './router'
 import store from './store'
-import { Message } from 'element-ui'
+import { ElMessage } from 'element-plus'
 import { getToken } from '@/utils/auth'
 
 // 免登录白名单
@@ -39,7 +39,7 @@ router.beforeEach(async (to, from, next) => {
     }
   } catch (err) {
     await store.dispatch('user/resetToken')
-    Message.error(err.message || '登录状态失效，请重新登录')
+    ElMessage.error(err.message || '登录状态失效，请重新登录')
     next(`/login?redirect=${to.path}`)
     return
   }
@@ -52,8 +52,8 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  // 未匹配任何动态路由 -> 404（catch-all 的 path 是 '*'）
-  if (to.matched.length && to.matched.every(m => m.path === '*')) {
+  // 未匹配任何动态路由 -> 404（catch-all 的 path 是 '/:pathMatch(.*)*'）
+  if (to.matched.length && to.matched.every(m => /pathMatch\(\.\*\)\*/.test(m.path))) {
     next('/404')
     return
   }

@@ -15,6 +15,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -125,5 +129,16 @@ public class WorkbenchController {
     public Result<Void> updateLicense(@PathVariable Long id, @RequestBody WorkbenchDTO.LicenseDTO dto) {
         workbenchService.updateLicense(id, dto);
         return Result.ok();
+    }
+
+    @Operation(summary = "V9.37 验收报告导出（ZIP）")
+    @GetMapping("/export/{runId}")
+    public ResponseEntity<Resource> exportReport(@PathVariable Long runId) {
+        Resource resource = workbenchService.exportReport(runId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + resource.getFilename() + "\"")
+                .body(resource);
     }
 }

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <!-- 品牌横幅：码匠 CodeGen -->
     <div class="brand-banner">
@@ -26,12 +26,12 @@
 
     <!-- 筛选区 -->
     <el-card shadow="never" class="filter-card">
-      <el-form :inline="true" :model="query" @submit.native.prevent>
+      <el-form :inline="true" :model="query" @submit.prevent>
         <el-form-item label="表名">
-          <el-input v-model="query.tableName" placeholder="请输入表名" clearable @keyup.enter.native="handleSearch" />
+          <el-input v-model="query.tableName" placeholder="请输入表名" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="功能名">
-          <el-input v-model="query.tableComment" placeholder="请输入功能名" clearable @keyup.enter.native="handleSearch" />
+          <el-input v-model="query.tableComment" placeholder="请输入功能名" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="生成状态">
           <el-select v-model="query.genStatus" clearable placeholder="全部" style="width: 140px" @change="handleSearch">
@@ -54,15 +54,16 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="handleSearch"><el-icon><Search /></el-icon>查询</el-button>
+          <el-button @click="handleReset"><el-icon><Refresh /></el-icon>重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <!-- 列表 -->
     <el-card shadow="never">
-      <div slot="header" class="card-header">
+      <template #header>
+      <div class="card-header">
         <span class="card-title">表配置列表</span>
         <!--
           按钮分三组，按「用户在什么时候会用到」排，而不是按功能清单排：
@@ -73,8 +74,8 @@
         -->
         <div class="header-actions">
           <div class="action-group">
-            <el-button icon="el-icon-upload2" @click="openDbDialog">从数据库导入</el-button>
-            <el-button icon="el-icon-document-add" @click="openImportDialog">粘贴 DDL</el-button>
+            <el-button @click="openDbDialog"><el-icon><UploadFilled /></el-icon>从数据库导入</el-button>
+            <el-button @click="openImportDialog"><el-icon><DocumentAdd /></el-icon>粘贴 DDL</el-button>
           </div>
 
           <div class="group-divider"></div>
@@ -82,42 +83,48 @@
           <div class="action-group">
             <el-button
               type="primary"
-              icon="el-icon-magic-stick"
               :loading="applying"
               @click="openApplyDialog()"
-            >一键生成</el-button>
+            ><el-icon><MagicStick /></el-icon>一键生成</el-button>
             <el-button
               type="warning"
-              icon="el-icon-circle-check"
               :loading="checking"
               @click="handleSelfCheck"
-            >生成自检</el-button>
+            ><el-icon><CircleCheck /></el-icon>生成自检</el-button>
           </div>
 
           <div class="group-divider"></div>
 
           <el-dropdown trigger="click" @command="onMoreCommand">
-            <el-button icon="el-icon-more" class="more-btn">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item command="preview" icon="el-icon-view">生成预览</el-dropdown-item>
-              <el-dropdown-item command="diff" icon="el-icon-document-copy">差异预览</el-dropdown-item>
-              <el-dropdown-item command="menu" icon="el-icon-menu">注册菜单</el-dropdown-item>
-              <el-dropdown-item command="relation" icon="el-icon-connection">多对多识别</el-dropdown-item>
-              <el-dropdown-item command="generate" icon="el-icon-download" divided>下载 ZIP</el-dropdown-item>
-            </el-dropdown-menu>
+            <el-button class="more-btn">更多<el-icon class="el-icon--right"><ArrowDown /></el-icon></el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="preview">
+                <template #icon><el-icon><View /></el-icon></template>生成预览</el-dropdown-item>
+                <el-dropdown-item command="diff">
+                <template #icon><el-icon><CopyDocument /></el-icon></template>差异预览</el-dropdown-item>
+                <el-dropdown-item command="menu">
+                <template #icon><el-icon><Menu /></el-icon></template>注册菜单</el-dropdown-item>
+                <el-dropdown-item command="relation">
+                <template #icon><el-icon><Connection /></el-icon></template>多对多识别</el-dropdown-item>
+                <el-dropdown-item command="generate" divided>
+                <template #icon><el-icon><Download /></el-icon></template>下载 ZIP</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
           </el-dropdown>
         </div>
       </div>
+      </template>
 
       <!-- 批量操作条：勾选后才出现，避免占常态空间 -->
       <div v-if="selected.length" class="batch-bar">
         <span class="batch-count">已选 {{ selected.length }} 张表</span>
-        <el-button size="mini" icon="el-icon-setting" @click="openBatchDialog">批量设置</el-button>
-        <el-button size="mini" icon="el-icon-cpu" :loading="aiRecLoading" @click="openAiRecommend">AI 推荐配置</el-button>
-        <el-button size="mini" type="success" icon="el-icon-magic-stick" :loading="applying" @click="openApplyDialog()">批量一键生成</el-button>
-        <el-button size="mini" type="warning" icon="el-icon-circle-check" :loading="checking" @click="handleSelfCheck">批量自检</el-button>
-        <el-button size="mini" icon="el-icon-document-copy" @click="openDiffDialog">差异预览</el-button>
-        <el-button size="mini" type="danger" icon="el-icon-delete" @click="handleBatchDelete">批量删除</el-button>
+        <el-button size="mini" @click="openBatchDialog"><el-icon><Setting /></el-icon>批量设置</el-button>
+        <el-button size="mini" :loading="aiRecLoading" @click="openAiRecommend"><el-icon><Cpu /></el-icon>AI 推荐配置</el-button>
+        <el-button size="mini" type="success" :loading="applying" @click="openApplyDialog()"><el-icon><MagicStick /></el-icon>批量一键生成</el-button>
+        <el-button size="mini" type="warning" :loading="checking" @click="handleSelfCheck"><el-icon><CircleCheck /></el-icon>批量自检</el-button>
+        <el-button size="mini" @click="openDiffDialog"><el-icon><CopyDocument /></el-icon>差异预览</el-button>
+        <el-button size="mini" type="danger" @click="handleBatchDelete"><el-icon><Delete /></el-icon>批量删除</el-button>
         <span style="flex: 1"></span>
         <el-button size="mini" type="text" @click="clearSelection">清空选择</el-button>
       </div>
@@ -136,29 +143,31 @@
         <el-table-column prop="className" label="类名" width="105" />
         <el-table-column prop="moduleName" label="前端模块" width="85" />
         <el-table-column label="目标模块" width="95" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag v-if="row.targetModule" size="mini" type="success" plain>{{ row.targetModule }}</el-tag>
             <span v-else class="muted">默认</span>
           </template>
         </el-table-column>
         <el-table-column label="生成状态" width="150" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag v-if="row.lastGenTime" type="success" size="mini">已生成</el-tag>
             <span v-else class="muted">未生成</span>
             <div v-if="row.lastGenTime" class="cell-sub">{{ row.lastGenTime }}</div>
           </template>
         </el-table-column>
         <el-table-column label="结构" width="105" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tooltip v-if="row.driftCount" placement="top">
-              <div slot="content">
-                <div v-if="row.driftNewColumns && row.driftNewColumns.length">
-                  库中新增：{{ row.driftNewColumns.join(', ') }}
+              <template #content>
+                <div>
+                  <div v-if="row.driftNewColumns && row.driftNewColumns.length">
+                    库中新增：{{ row.driftNewColumns.join(', ') }}
+                  </div>
+                  <div v-if="row.driftMissingColumns && row.driftMissingColumns.length">
+                    配置里多余：{{ row.driftMissingColumns.join(', ') }}
+                  </div>
                 </div>
-                <div v-if="row.driftMissingColumns && row.driftMissingColumns.length">
-                  配置里多余：{{ row.driftMissingColumns.join(', ') }}
-                </div>
-              </div>
+              </template>
               <el-tag type="warning" size="mini">漂移 {{ row.driftCount }}</el-tag>
             </el-tooltip>
             <el-tag v-else type="info" size="mini" plain>一致</el-tag>
@@ -168,13 +177,13 @@
           </template>
         </el-table-column>
         <el-table-column prop="menuId" label="菜单" width="85" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag v-if="row.menuId" type="success" size="mini">已注册</el-tag>
             <span v-else class="muted">未注册</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="380" fixed="right">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button type="text" @click="openColumnDialog(row)">字段配置</el-button>
             <el-button type="text" style="color: var(--cg-primary)" @click="openDictDetect(row)">字典识别</el-button>
             <el-button type="text" style="color: var(--cg-success)" @click="openApplyDialog(row)">一键生成</el-button>
@@ -192,14 +201,14 @@
         :total="total"
         :page-sizes="[10, 20, 50]"
         :page-size="query.size"
-        :current-page.sync="query.page"
+        v-model:current-page="query.page"
         @size-change="handleSizeChange"
         @current-change="fetchList"
       />
     </el-card>
 
     <!-- 弹窗：从数据库导入（多库 + 多选） -->
-    <el-dialog title="从数据库导入" :visible.sync="dbVisible" width="820px" top="4vh">
+    <el-dialog title="从数据库导入" v-model="dbVisible" width="820px" top="4vh">
       <div class="query-row">
         <span>数据库</span>
         <el-select v-model="dbSchema" size="small" style="width: 200px" placeholder="请选择数据库">
@@ -234,7 +243,7 @@
         <el-table-column prop="name" label="表名" min-width="150" />
         <el-table-column prop="comment" label="注释" min-width="160" />
         <el-table-column label="状态" width="150">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span :class="dbStatusClass(row.name)">{{ dbStatusText(row.name) }}</span>
           </template>
         </el-table-column>
@@ -247,16 +256,18 @@
         </div>
       </div>
       <div class="form-tip">列信息直接读取 information_schema.columns 自动推断（跳过 id/deleted/审计字段）；已存在的表自动跳过。包名 / 网关前缀 / 输出路径留空，由所选系统提供，不在这里逐表填写。</div>
-      <div slot="footer">
-        <el-button @click="dbVisible = false">关 闭</el-button>
-        <el-button type="primary" :loading="importing" :disabled="!dbSelection.length" @click="handleImportDb">
-          导入所选（{{ dbSelection.length }}）
-        </el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="dbVisible = false">关 闭</el-button>
+          <el-button type="primary" :loading="importing" :disabled="!dbSelection.length" @click="handleImportDb">
+            导入所选（{{ dbSelection.length }}）
+          </el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：生成预览（左树右码 + 写盘） -->
-    <el-dialog title="生成预览" :visible.sync="previewVisible" width="1100px" top="3vh">
+    <el-dialog title="生成预览" v-model="previewVisible" width="1100px" top="3vh">
       <div class="preview">
         <div class="preview-tree">
           <el-tree
@@ -275,13 +286,13 @@
       <div class="write-bar">
         <span class="write-tip">写入同名文件时覆盖</span>
         <el-switch v-model="writeOverwrite" />
-        <el-button type="success" size="small" icon="el-icon-upload" :loading="writing" @click="handleWrite">
+        <el-button type="success" size="small" :loading="writing" @click="handleWrite"><el-icon><Upload /></el-icon>
           写入磁盘
         </el-button>
-        <el-button size="small" icon="el-icon-circle-check" :loading="checking" @click="doSelfCheck(previewIds)">
+        <el-button size="small" :loading="checking" @click="doSelfCheck(previewIds)"><el-icon><CircleCheck /></el-icon>
           生成自检
         </el-button>
-        <el-button size="small" icon="el-icon-download" @click="handleGenerateFromPreview">下载 ZIP</el-button>
+        <el-button size="small" @click="handleGenerateFromPreview"><el-icon><Download /></el-icon>下载 ZIP</el-button>
       </div>
       <div v-if="writeResults.length" class="import-results">
         <div v-for="r in writeResults" :key="r.path" class="res-row">
@@ -290,14 +301,16 @@
           <span class="res-msg">{{ r.message }}</span>
         </div>
       </div>
-      <div slot="footer">
-        <el-button @click="previewVisible = false">关 闭</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="previewVisible = false">关 闭</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：AI 推荐配置（V7.3 P0-3 表级入口，与流水线共用同一套 diff 预览组件） -->
     <ai-recommend-dialog
-      :visible.sync="aiRecVisible"
+      v-model:visible="aiRecVisible"
       :loading="aiRecLoading"
       :apply-loading="aiRecApplyLoading"
       :exists="aiRecExists"
@@ -311,10 +324,10 @@
     />
 
     <!-- 弹窗：差异预览（V2.0 拆到 GenDiffDialog，自己拉数据） -->
-    <gen-diff-dialog :visible.sync="diffVisible" :table-ids="diffTableIds" />
+    <gen-diff-dialog v-model:visible="diffVisible" :table-ids="diffTableIds" />
 
     <!-- 弹窗：粘贴 DDL 导入 -->
-    <el-dialog title="粘贴 DDL 导入" :visible.sync="importVisible" width="960px" top="4vh">
+    <el-dialog title="粘贴 DDL 导入" v-model="importVisible" width="960px" top="4vh">
       <el-form label-width="120px">
         <el-form-item label="建表语句" required>
           <el-input
@@ -360,23 +373,23 @@
         <el-table :data="parsed.columns" border size="mini" max-height="300">
           <el-table-column prop="columnName" label="列名" min-width="110" />
           <el-table-column label="注释" min-width="140">
-            <template slot-scope="{ row }"><el-input v-model="row.columnComment" size="mini" /></template>
+            <template #default="{ row }"><el-input v-model="row.columnComment" size="mini" /></template>
           </el-table-column>
           <el-table-column label="Java属性" min-width="110">
-            <template slot-scope="{ row }"><el-input v-model="row.javaField" size="mini" /></template>
+            <template #default="{ row }"><el-input v-model="row.javaField" size="mini" /></template>
           </el-table-column>
           <el-table-column label="Java类型" width="140">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-select v-model="row.javaType" size="mini">
                 <el-option v-for="t in javaTypes" :key="t" :label="t" :value="t" />
               </el-select>
             </template>
           </el-table-column>
           <el-table-column label="查询" width="60" align="center">
-            <template slot-scope="{ row }"><el-switch v-model="row.isQuery" :active-value="1" :inactive-value="0" /></template>
+            <template #default="{ row }"><el-switch v-model="row.isQuery" :active-value="1" :inactive-value="0" /></template>
           </el-table-column>
           <el-table-column label="方式" width="95">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-select v-model="row.queryType" size="mini">
                 <el-option label="EQ" value="EQ" /><el-option label="LIKE" value="LIKE" />
                 <el-option label="GE" value="GE" /><el-option label="LE" value="LE" />
@@ -384,28 +397,30 @@
             </template>
           </el-table-column>
           <el-table-column label="列表" width="60" align="center">
-            <template slot-scope="{ row }"><el-switch v-model="row.isList" :active-value="1" :inactive-value="0" /></template>
+            <template #default="{ row }"><el-switch v-model="row.isList" :active-value="1" :inactive-value="0" /></template>
           </el-table-column>
           <el-table-column label="表单" width="60" align="center">
-            <template slot-scope="{ row }"><el-switch v-model="row.isForm" :active-value="1" :inactive-value="0" /></template>
+            <template #default="{ row }"><el-switch v-model="row.isForm" :active-value="1" :inactive-value="0" /></template>
           </el-table-column>
           <el-table-column label="排序" width="85">
-            <template slot-scope="{ row }"><el-input-number v-model="row.sort" size="mini" :min="1" style="width: 100%" controls-position="right" /></template>
+            <template #default="{ row }"><el-input-number v-model="row.sort" size="mini" :min="1" style="width: 100%" controls-position="right" /></template>
           </el-table-column>
         </el-table>
       </template>
 
-      <div slot="footer">
-        <el-button @click="importVisible = false">取 消</el-button>
-        <el-button :loading="parsing" @click="handleParse">重 新 解 析</el-button>
-        <el-button type="primary" :loading="saving" :disabled="!parsed" @click="handleSaveImport">保 存</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="importVisible = false">取 消</el-button>
+          <el-button :loading="parsing" @click="handleParse">重 新 解 析</el-button>
+          <el-button type="primary" :loading="saving" :disabled="!parsed" @click="handleSaveImport">保 存</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：字段配置 -->
     <el-dialog
       :title="`字段配置 - ${currentTable.tableName}（${currentTable.tableComment || ''}）`"
-      :visible.sync="columnVisible"
+      v-model="columnVisible"
       width="1480px"
       top="3vh"
     >
@@ -586,20 +601,20 @@
         <el-table-column prop="columnName" label="列名" min-width="110" />
         <el-table-column prop="columnComment" label="注释" min-width="140" />
         <el-table-column label="Java属性" min-width="110">
-          <template slot-scope="{ row }"><el-input v-model="row.javaField" size="mini" /></template>
+          <template #default="{ row }"><el-input v-model="row.javaField" size="mini" /></template>
         </el-table-column>
         <el-table-column label="Java类型" width="140">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-select v-model="row.javaType" size="mini">
               <el-option v-for="t in javaTypes" :key="t" :label="t" :value="t" />
             </el-select>
           </template>
         </el-table-column>
         <el-table-column label="查询" width="60" align="center">
-          <template slot-scope="{ row }"><el-switch v-model="row.isQuery" :active-value="1" :inactive-value="0" /></template>
+          <template #default="{ row }"><el-switch v-model="row.isQuery" :active-value="1" :inactive-value="0" /></template>
         </el-table-column>
         <el-table-column label="方式" width="95">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-select v-model="row.queryType" size="mini">
               <el-option label="EQ" value="EQ" /><el-option label="LIKE" value="LIKE" />
               <el-option label="GE" value="GE" /><el-option label="LE" value="LE" />
@@ -607,20 +622,20 @@
           </template>
         </el-table-column>
         <el-table-column label="列表" width="60" align="center">
-          <template slot-scope="{ row }"><el-switch v-model="row.isList" :active-value="1" :inactive-value="0" /></template>
+          <template #default="{ row }"><el-switch v-model="row.isList" :active-value="1" :inactive-value="0" /></template>
         </el-table-column>
         <el-table-column label="表单" width="60" align="center">
-          <template slot-scope="{ row }"><el-switch v-model="row.isForm" :active-value="1" :inactive-value="0" /></template>
+          <template #default="{ row }"><el-switch v-model="row.isForm" :active-value="1" :inactive-value="0" /></template>
         </el-table-column>
         <el-table-column label="控件" width="120">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-select v-model="row.htmlType" size="mini" @change="onHtmlTypeChange(row)">
               <el-option v-for="h in htmlTypes" :key="h.value" :label="h.label" :value="h.value" />
             </el-select>
           </template>
         </el-table-column>
         <el-table-column label="字典编码" width="180">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-select
               v-model="row.dictType"
               size="mini"
@@ -639,12 +654,12 @@
           </template>
         </el-table-column>
         <el-table-column label="校验规则" width="190">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-input v-model="row.validateRule" size="mini" placeholder="required,maxlen=50" />
           </template>
         </el-table-column>
         <el-table-column label="关联表" width="160">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-select
               v-model="row.refTable"
               size="mini"
@@ -660,22 +675,22 @@
           </template>
         </el-table-column>
         <el-table-column label="展示字段" width="130">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-input v-model="row.refLabel" size="mini" placeholder="name" :disabled="!row.refTable" />
           </template>
         </el-table-column>
         <el-table-column label="Excel导出" width="80" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-switch v-model="row.excelExport" :active-value="1" :inactive-value="0" />
           </template>
         </el-table-column>
         <el-table-column label="Excel导入" width="80" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-switch v-model="row.excelImport" :active-value="1" :inactive-value="0" />
           </template>
         </el-table-column>
         <el-table-column label="排序" width="85">
-          <template slot-scope="{ row }"><el-input-number v-model="row.sort" size="mini" :min="1" style="width: 100%" controls-position="right" /></template>
+          <template #default="{ row }"><el-input-number v-model="row.sort" size="mini" :min="1" style="width: 100%" controls-position="right" /></template>
         </el-table-column>
       </el-table>
       <div class="form-tip">
@@ -684,14 +699,16 @@
         关联表填了会生成远端搜索下拉（el-select remote），值存 id、展示取「展示字段」；Excel导出/导入控制该列是否进导入模板与导出文件。
       </div>
 
-      <div slot="footer">
-        <el-button @click="columnVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSaveColumns">保 存</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="columnVisible = false">取 消</el-button>
+          <el-button type="primary" :loading="saving" @click="handleSaveColumns">保 存</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：生成自检（V2.0 拆到 GenCheckDialog，纯展示） -->
-    <gen-check-dialog :visible.sync="checkVisible" :result="checkResult" />
+    <gen-check-dialog v-model:visible="checkVisible" :result="checkResult" />
 
     <!-- 弹窗：P2-3 字典自动识别 -->
     <dict-detect-dialog ref="dictDetect" @applied="onDictApplied" />
@@ -700,7 +717,7 @@
     <relation-dialog ref="relation" @applied="fetchList" />
 
     <!-- 弹窗：注册菜单 -->
-    <el-dialog title="注册菜单与按钮权限" :visible.sync="menuVisible" width="820px" top="6vh">
+    <el-dialog title="注册菜单与按钮权限" v-model="menuVisible" width="820px" top="6vh">
       <el-form label-width="120px" size="small">
         <el-form-item label="目标表">
           <span>{{ menuTargetNames }}</span>
@@ -729,15 +746,17 @@
         <div v-if="menuResult.message" class="form-tip">{{ menuResult.message }}</div>
         <div v-if="menuResult.routeFile" class="form-tip">路由文件：{{ menuResult.routeFile }}</div>
       </div>
-      <div slot="footer">
-        <el-button @click="menuVisible = false">取 消</el-button>
-        <el-button :loading="registering" @click="handleRegisterMenu(true)">预 览</el-button>
-        <el-button type="primary" :loading="registering" @click="handleRegisterMenu(false)">注 册</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="menuVisible = false">取 消</el-button>
+          <el-button :loading="registering" @click="handleRegisterMenu(true)">预 览</el-button>
+          <el-button type="primary" :loading="registering" @click="handleRegisterMenu(false)">注 册</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：一键生成 -->
-    <el-dialog title="一键生成" :visible.sync="applyVisible" width="920px" top="5vh">
+    <el-dialog title="一键生成" v-model="applyVisible" width="920px" top="5vh">
       <el-form label-width="130px" size="small">
         <el-form-item label="目标表">
           <span>{{ applyTargetNames }}</span>
@@ -773,13 +792,13 @@
         <el-table :data="applyResult.stages" size="mini" border class="mt12">
           <el-table-column prop="stage" label="阶段" width="90" />
           <el-table-column label="结果" width="90">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <span class="pill" :class="stageClass(row.status)">{{ row.status }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="message" label="说明" min-width="300" show-overflow-tooltip />
           <el-table-column prop="elapsedMs" label="耗时" width="90" align="right">
-            <template slot-scope="{ row }">{{ row.elapsedMs }}ms</template>
+            <template #default="{ row }">{{ row.elapsedMs }}ms</template>
           </el-table-column>
         </el-table>
         <div v-if="applyDetails.length" class="apply-details">
@@ -791,23 +810,24 @@
           size="mini"
           type="danger"
           plain
-          icon="el-icon-refresh-left"
           :loading="rollingBack"
           class="mt12"
           @click="handleRollback(applyResult.batchNo)"
-        >
+        ><el-icon><RefreshLeft /></el-icon>
           回滚这一批
         </el-button>
       </div>
 
-      <div slot="footer">
-        <el-button @click="applyVisible = false">关 闭</el-button>
-        <el-button type="primary" :loading="applying" @click="handleApply">执 行</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="applyVisible = false">关 闭</el-button>
+          <el-button type="primary" :loading="applying" @click="handleApply">执 行</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：批量设置 -->
-    <el-dialog title="批量设置" :visible.sync="batchVisible" width="720px">
+    <el-dialog title="批量设置" v-model="batchVisible" width="720px">
       <el-form label-width="130px" size="small">
         <el-form-item label="目标表">
           <span>{{ applyTargetNames }}</span>
@@ -846,21 +866,25 @@
         </el-form-item>
       </el-form>
       <div class="form-tip">留空的项不会被修改。批量设置只改配置，不触发生成；改所属系统会影响包名/输出路径的继承来源。</div>
-      <div slot="footer">
-        <el-button @click="batchVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="batching" @click="handleBatchUpdate">保 存</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button @click="batchVisible = false">取 消</el-button>
+          <el-button type="primary" :loading="batching" @click="handleBatchUpdate">保 存</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：ZIP 文件清单 -->
-    <el-dialog title="生成成功 - gen_code.zip（文件清单）" :visible.sync="filesVisible" width="680px">
+    <el-dialog title="生成成功 - gen_code.zip（文件清单）" v-model="filesVisible" width="680px">
       <ul class="file-list">
         <li v-for="f in genFiles" :key="f">{{ f }}</li>
       </ul>
       <div class="form-tip">ZIP 已开始下载；解压后将文件按相对路径合并到对应仓库，路由片段（router-snippet.txt）需手动追加。</div>
-      <div slot="footer">
-        <el-button type="primary" @click="filesVisible = false">知 道 了</el-button>
-      </div>
+      <template #footer>
+        <div>
+          <el-button type="primary" @click="filesVisible = false">知 道 了</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -2040,7 +2064,7 @@ export default {
   font-size: 12px;
 }
 
-.mono >>> textarea {
+.mono :deep(textarea) {
   font-family: Consolas, Monaco, monospace;
   font-size: 12px;
   line-height: 1.6;

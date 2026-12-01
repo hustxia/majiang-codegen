@@ -5,7 +5,7 @@
       <span class="page-desc">
         一次只问一个关键问题；确定性规则先拦，命中时解释「为什么拦 + 怎么做才对」；确认后写入 SPEC 非目标章节。
       </span>
-      <el-button size="small" type="primary" icon="el-icon-plus" class="head-btn" @click="openCreate">新建澄清</el-button>
+      <el-button size="small" type="primary" class="head-btn" @click="openCreate"><el-icon><Plus /></el-icon>新建澄清</el-button>
     </div>
 
     <div class="layout">
@@ -59,7 +59,7 @@
               size="small"
               placeholder="填写答复；也可直接点上方选项"
               :disabled="done"
-              @keyup.enter.native="submitAnswer"
+              @keyup.enter="submitAnswer"
             />
             <el-button size="small" type="primary" :disabled="done" :loading="answering" @click="submitAnswer">发送</el-button>
             <el-button size="small" :disabled="done" @click="submitAnswer(true)">跳过</el-button>
@@ -114,7 +114,7 @@
     </div>
 
     <!-- 新建澄清 -->
-    <el-dialog title="新建澄清" :visible.sync="createVisible" width="560px">
+    <el-dialog title="新建澄清" v-model="createVisible" width="560px">
       <el-form label-width="96px" size="small">
         <el-form-item label="所属系统" required>
           <el-select v-model="form.projectId" filterable placeholder="选择系统" style="width:100%">
@@ -136,10 +136,10 @@
           <el-input v-model="form.modules" placeholder="逗号分隔，如：地块与种植季,农事作业,水肥一体化" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="createVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="starting" @click="doStart">开始澄清</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

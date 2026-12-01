@@ -2,9 +2,9 @@
   <div class="app-container">
     <!-- 筛选区 -->
     <el-card shadow="never" class="filter-card">
-      <el-form :inline="true" :model="query" @submit.native.prevent>
+      <el-form :inline="true" :model="query" @submit.prevent>
         <el-form-item label="角色名称">
-          <el-input v-model="query.name" placeholder="角色名称" clearable @keyup.enter.native="handleSearch" />
+          <el-input v-model="query.name" placeholder="角色名称" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="query.status" clearable placeholder="全部" style="width: 110px">
@@ -13,18 +13,20 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="handleSearch"><el-icon><Search /></el-icon>查询</el-button>
+          <el-button @click="handleReset"><el-icon><Refresh /></el-icon>重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <!-- 列表 -->
     <el-card shadow="never">
-      <div slot="header" class="card-header">
-        <span>角色列表</span>
-        <el-button type="primary" icon="el-icon-plus" @click="openDialog()">新增角色</el-button>
-      </div>
+      <template #header>
+        <div class="card-header">
+          <span>角色列表</span>
+          <el-button type="primary" @click="openDialog()"><el-icon><Plus /></el-icon>新增角色</el-button>
+        </div>
+      </template>
 
       <el-table v-loading="loading" :data="list" border stripe>
         <el-table-column prop="id" label="ID" width="70" />
@@ -32,13 +34,13 @@
         <el-table-column prop="code" label="角色编码" width="130" />
         <el-table-column prop="description" label="描述" min-width="180" show-overflow-tooltip />
         <el-table-column label="状态" width="90" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" />
         <el-table-column label="操作" width="270" fixed="right">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button type="text" @click="openDialog(row)">编辑</el-button>
             <el-tooltip :disabled="!isSuperRole(row)" content="超管固定拥有全部权限，不允许在界面上删减" placement="top">
               <span>
@@ -59,14 +61,14 @@
         :total="total"
         :page-sizes="[10, 20, 50]"
         :page-size="query.size"
-        :current-page.sync="query.page"
+        v-model:current-page="query.page"
         @size-change="handleSizeChange"
         @current-change="fetchList"
       />
     </el-card>
 
     <!-- 新增/编辑弹窗 -->
-    <el-dialog :title="form.id ? '编辑角色' : '新增角色'" :visible.sync="dialogVisible" width="560px">
+    <el-dialog :title="form.id ? '编辑角色' : '新增角色'" v-model="dialogVisible" width="560px">
       <el-form :model="form" label-width="110px">
         <el-form-item label="角色名称" required>
           <el-input v-model="form.name" placeholder="请输入角色名称" />
@@ -81,16 +83,16 @@
           <el-switch v-model="form.status" :active-value="1" :inactive-value="0" active-text="启用" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submitForm">确定</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 分配权限抽屉：菜单 + 按钮 一棵树 -->
     <el-drawer
       :title="`分配权限 · ${permRole.name || ''}（${permRole.code || ''}）`"
-      :visible.sync="permVisible"
+      v-model="permVisible"
       size="520px"
       :wrapper-closable="false"
     >
@@ -110,11 +112,13 @@
           :expand-on-click-node="false"
           class="perm-tree"
         >
-          <span slot-scope="{ data }" class="perm-node">
-            <span>{{ data.name }}</span>
-            <el-tag v-if="data.type === 3" size="mini" type="success" class="perm-node-tag">按钮</el-tag>
-            <span v-if="data.perms" class="perm-node-perms">{{ data.perms }}</span>
-          </span>
+          <template #default="{ data }">
+            <span class="perm-node">
+              <span>{{ data.name }}</span>
+              <el-tag v-if="data.type === 3" size="mini" type="success" class="perm-node-tag">按钮</el-tag>
+              <span v-if="data.perms" class="perm-node-perms">{{ data.perms }}</span>
+            </span>
+          </template>
         </el-tree>
       </div>
       <div class="perm-footer">

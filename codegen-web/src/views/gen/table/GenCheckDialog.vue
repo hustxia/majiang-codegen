@@ -1,10 +1,10 @@
 <template>
   <el-dialog
     title="生成自检"
-    :visible="visible"
+    :model-value="visible"
     width="920px"
     top="6vh"
-    @update:visible="$emit('update:visible', $event)"
+    @update:model-value="$emit('update:visible', $event)"
   >
     <div v-if="result">
       <el-alert
@@ -18,7 +18,7 @@
       </div>
       <el-table v-if="result.issues && result.issues.length" :data="result.issues" size="mini" border max-height="420" class="mt12">
         <el-table-column prop="severity" label="级别" width="90">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span class="pill" :class="row.severity === 'ERROR' ? 'err' : 'skip'">{{ row.severity }}</span>
           </template>
         </el-table-column>
@@ -28,9 +28,11 @@
       </el-table>
       <div v-else class="tip">没有问题项。</div>
     </div>
-    <div slot="footer">
-      <el-button @click="$emit('update:visible', false)">关 闭</el-button>
-    </div>
+    <template #footer>
+      <div>
+        <el-button @click="$emit('update:visible', false)">关 闭</el-button>
+      </div>
+    </template>
   </el-dialog>
 </template>
 

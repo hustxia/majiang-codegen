@@ -10,8 +10,8 @@
         <el-select v-model="projectId" size="small" filterable placeholder="选择项目" style="width: 260px">
           <el-option v-for="p in projects" :key="p.id" :label="p.projectName" :value="p.id" />
         </el-select>
-        <el-button size="small" type="primary" icon="el-icon-refresh" @click="load">刷新</el-button>
-        <el-button size="small" icon="el-icon-shopping-bag-1" @click="$router.push('/gen/industry-pack')">去市场</el-button>
+        <el-button size="small" type="primary" @click="load"><el-icon><Refresh /></el-icon>刷新</el-button>
+        <el-button size="small" @click="$router.push('/gen/industry-pack')"><el-icon><ShoppingBag /></el-icon>去市场</el-button>
       </div>
     </el-card>
 
@@ -19,22 +19,22 @@
       <el-table :data="records" v-loading="loading" size="small" border>
         <el-table-column prop="packKey" label="范式包" min-width="150" />
         <el-table-column prop="packVersion" label="版本" width="80" align="center">
-          <template slot-scope="s">v{{ s.row.packVersion }}</template>
+          <template #default="s">v{{ s.row.packVersion }}</template>
         </el-table-column>
         <el-table-column prop="scope" label="范围" width="100" align="center">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag size="mini" :type="s.row.scope === 'supplement' ? 'warning' : 'info'">
               {{ s.row.scope === 'supplement' ? '补表' : '新建' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="模块" min-width="200">
-          <template slot-scope="s">{{ parseNames(s.row.moduleNames).join('、') }}</template>
+          <template #default="s">{{ parseNames(s.row.moduleNames).join('、') }}</template>
         </el-table-column>
         <el-table-column prop="tableCount" label="表数" width="70" align="center" />
         <el-table-column prop="installTime" label="安装时间" width="160" />
         <el-table-column label="操作" width="90" align="center">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" class="danger" @click="removeOne(s.row)">移除</el-button>
           </template>
         </el-table-column>
@@ -47,7 +47,7 @@
 <script>
 import { listInstalled, removeInstall } from '@/api/industryPack'
 import { listProjectOptions, getDefaultProject } from '@/api/gen'
-import { Message, MessageBox } from 'element-ui'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 export default {
   name: 'IndustryPackInstalled',
@@ -82,8 +82,8 @@ export default {
       try { return JSON.parse(json || '[]') } catch (e) { return [] }
     },
     removeOne(row) {
-      MessageBox.confirm(`确认移除「${row.packKey} v${row.packVersion}」的安装记录？已生成的表不会被删除。`, '提示', { type: 'warning' })
-        .then(() => removeInstall(row.id).then(() => { Message.success('已移除'); this.load() }))
+      ElMessageBox.confirm(`确认移除「${row.packKey} v${row.packVersion}」的安装记录？已生成的表不会被删除。`, '提示', { type: 'warning' })
+        .then(() => removeInstall(row.id).then(() => { ElMessage.success('已移除'); this.load() }))
         .catch(() => {})
     }
   },

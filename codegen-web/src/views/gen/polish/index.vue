@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">枚举与关联后处理</span>
@@ -52,13 +52,13 @@
       <el-select v-model="query.status" size="small" clearable placeholder="全部" class="sel-sm" @change="loadCandidates">
         <el-option v-for="(label, key) in STATUS" :key="key" :label="label" :value="key" />
       </el-select>
-      <el-button size="small" icon="el-icon-search" @click="loadCandidates">查询</el-button>
+      <el-button size="small" @click="loadCandidates"><el-icon><Search /></el-icon>查询</el-button>
       <div class="spacer" />
       <el-tooltip content="默认开启，只预览不写盘" placement="top">
         <el-switch v-model="dryRun" active-text="dryRun 预览" />
       </el-tooltip>
-      <el-button size="small" icon="el-icon-refresh" :loading="scanning" @click="scan">扫描候选</el-button>
-      <el-button size="small" type="primary" icon="el-icon-upload2" :loading="applying" @click="apply">一键应用</el-button>
+      <el-button size="small" :loading="scanning" @click="scan"><el-icon><Refresh /></el-icon>扫描候选</el-button>
+      <el-button size="small" type="primary" :loading="applying" @click="apply"><el-icon><UploadFilled /></el-icon>一键应用</el-button>
     </el-card>
 
     <el-card shadow="never">
@@ -70,7 +70,7 @@
             <el-table-column prop="tableName" label="表名" width="130" />
             <el-table-column prop="columnName" label="列名" width="140" />
             <el-table-column label="类型" width="80">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="s.row.targetKind === 'ENUM' ? 'primary' : 'success'">
                   {{ KIND[s.row.targetKind] || s.row.targetKind }}
                 </el-tag>
@@ -78,25 +78,25 @@
             </el-table-column>
             <el-table-column prop="candidate" label="候选值" min-width="150" show-overflow-tooltip />
             <el-table-column label="置信度" width="120">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="confType(s.row.confidence)">{{ confText(s.row.confidence) }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="来源" width="80">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="s.row.source === 'MANUAL' ? 'warning' : 'info'">
                   {{ SOURCE[s.row.source] || s.row.source }}
                 </el-tag>
               </template>
             </el-table-column>
             <el-table-column label="状态" width="90">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="statusTag(s.row.status)">{{ STATUS[s.row.status] || s.row.status }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="reason" label="推断依据" min-width="200" show-overflow-tooltip />
             <el-table-column label="操作" width="190" fixed="right">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-button type="text" size="mini" @click="openCorrect(s.row)">纠正</el-button>
                 <el-button type="text" size="mini" :disabled="s.row.source === 'MANUAL'" @click="manualRow(s.row)">转人工</el-button>
                 <el-button type="text" size="mini" :disabled="s.row.status === 'APPLIED'" @click="falsePositiveRow(s.row)">误判</el-button>
@@ -114,18 +114,18 @@
           <el-table :data="logs" size="small" v-loading="logLoading" border>
             <el-table-column prop="target" label="目标" min-width="150" />
             <el-table-column label="类型" width="80">
-              <template slot-scope="s">{{ KIND[s.row.targetKind] || s.row.targetKind }}</template>
+              <template #default="s">{{ KIND[s.row.targetKind] || s.row.targetKind }}</template>
             </el-table-column>
             <el-table-column label="dryRun" width="80">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="s.row.dryRun ? 'info' : 'success'">{{ s.row.dryRun ? '预览' : '写盘' }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="后端" width="70"><template slot-scope="s">{{ yes(s.row.backendOk) }}</template></el-table-column>
-            <el-table-column label="前端" width="70"><template slot-scope="s">{{ yes(s.row.frontendOk) }}</template></el-table-column>
-            <el-table-column label="字典" width="70"><template slot-scope="s">{{ yes(s.row.dictOk) }}</template></el-table-column>
+            <el-table-column label="后端" width="70"><template #default="s">{{ yes(s.row.backendOk) }}</template></el-table-column>
+            <el-table-column label="前端" width="70"><template #default="s">{{ yes(s.row.frontendOk) }}</template></el-table-column>
+            <el-table-column label="字典" width="70"><template #default="s">{{ yes(s.row.dictOk) }}</template></el-table-column>
             <el-table-column label="结果" width="90">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="resultTag(s.row.result)">{{ RESULT[s.row.result] || s.row.result }}</el-tag>
               </template>
             </el-table-column>
@@ -141,29 +141,29 @@
 
         <el-tab-pane label="规则配置" name="rules">
           <div class="rule-bar">
-            <el-button size="small" type="primary" icon="el-icon-plus" @click="openRule(null)">新增规则</el-button>
+            <el-button size="small" type="primary" @click="openRule(null)"><el-icon><Plus /></el-icon>新增规则</el-button>
             <span class="rule-tip">规则优先于内置识别；停用后下一次扫描立即生效</span>
           </div>
           <el-table :data="rules" size="small" v-loading="ruleLoading" border>
             <el-table-column prop="ruleName" label="规则名" min-width="140" />
             <el-table-column label="类型" width="90">
-              <template slot-scope="s">{{ RULE_TYPE[s.row.ruleType] || s.row.ruleType }}</template>
+              <template #default="s">{{ RULE_TYPE[s.row.ruleType] || s.row.ruleType }}</template>
             </el-table-column>
             <el-table-column label="匹配字段" width="110">
-              <template slot-scope="s">{{ MATCH_FIELD[s.row.matchField] || s.row.matchField }}</template>
+              <template #default="s">{{ MATCH_FIELD[s.row.matchField] || s.row.matchField }}</template>
             </el-table-column>
             <el-table-column prop="matchPattern" label="正则" min-width="150" show-overflow-tooltip />
             <el-table-column prop="targetConfig" label="目标配置" min-width="180" show-overflow-tooltip />
             <el-table-column prop="priority" label="优先级" width="80" />
             <el-table-column label="状态" width="80">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-tag size="mini" :type="s.row.enabled === 1 ? 'success' : 'info'">
                   {{ s.row.enabled === 1 ? '启用' : '停用' }}
                 </el-tag>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="150" fixed="right">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-button type="text" size="mini" @click="openRule(s.row)">编辑</el-button>
                 <el-button type="text" size="mini" @click="toggleRow(s.row)">{{ s.row.enabled === 1 ? '停用' : '启用' }}</el-button>
               </template>
@@ -173,7 +173,7 @@
       </el-tabs>
     </el-card>
 
-    <el-dialog title="手动纠正候选" :visible.sync="correctVisible" width="480px">
+    <el-dialog title="手动纠正候选" v-model="correctVisible" width="480px">
       <el-form :model="correctForm" label-width="90px" size="small">
         <el-form-item label="当前候选">{{ correcting ? correcting.candidate : '' }}</el-form-item>
         <el-form-item label="目标值" required>
@@ -183,13 +183,13 @@
           <el-input v-model="correctForm.reason" type="textarea" :rows="2" placeholder="为什么改（可选）" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="correctVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="correcting2" @click="submitCorrect">确定</el-button>
-      </div>
+      </template>
     </el-dialog>
 
-    <el-dialog :title="ruleForm.id ? '编辑规则' : '新增规则'" :visible.sync="ruleVisible" width="560px">
+    <el-dialog :title="ruleForm.id ? '编辑规则' : '新增规则'" v-model="ruleVisible" width="560px">
       <el-form :model="ruleForm" label-width="90px" size="small">
         <el-form-item label="规则名" required>
           <el-input v-model="ruleForm.ruleName" placeholder="如：状态列统一字典" />
@@ -221,10 +221,10 @@
           <el-switch v-model="ruleForm.enabled" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="ruleVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="ruleSaving" @click="submitRule">保存</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

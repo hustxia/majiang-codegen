@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <el-alert
       type="info"
@@ -9,9 +9,9 @@
 
     <!-- 筛选区 -->
     <el-card shadow="never" class="filter-card">
-      <el-form :inline="true" :model="query" @submit.native.prevent>
+      <el-form :inline="true" :model="query" @submit.prevent>
         <el-form-item label="模板编码">
-          <el-input v-model="query.tplCode" placeholder="请输入模板编码" clearable @keyup.enter.native="handleSearch" />
+          <el-input v-model="query.tplCode" placeholder="请输入模板编码" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="产物分组">
           <el-select v-model="query.fileGroup" placeholder="全部" clearable style="width: 140px">
@@ -27,51 +27,53 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="handleSearch"><el-icon><Search /></el-icon>查询</el-button>
+          <el-button @click="handleReset"><el-icon><Refresh /></el-icon>重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <!-- 列表 -->
     <el-card shadow="never">
-      <div slot="header" class="card-header">
-        <span>模板列表</span>
-        <el-button type="primary" icon="el-icon-plus" @click="openEditDialog(null)">新增模板</el-button>
-      </div>
+      <template #header>
+        <div class="card-header">
+          <span>模板列表</span>
+          <el-button type="primary" @click="openEditDialog(null)"><el-icon><Plus /></el-icon>新增模板</el-button>
+        </div>
+      </template>
 
       <el-table v-loading="loading" :data="list" border stripe>
         <el-table-column prop="tplCode" label="模板编码" width="110" />
         <el-table-column prop="tplName" label="模板名称" min-width="140" />
         <el-table-column label="产物分组" width="100" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="groupTagType(row.fileGroup)" size="small">{{ row.fileGroup }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="pathPattern" label="输出路径模式" min-width="260" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.pathPattern }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.pathPattern }}</span></template>
         </el-table-column>
         <el-table-column label="归属" width="130" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag v-if="isGlobalTpl(row)" type="info" size="small">全局</el-tag>
             <el-tag v-else type="warning" size="small">表级 · {{ tableNameOf(row.tableId) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="80" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
               {{ row.status === 1 ? '启用' : '停用' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="版本" width="70" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span class="mono-text">v{{ row.version || 1 }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="updateTime" label="更新时间" width="160" />
         <el-table-column label="操作" width="290" fixed="right">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button type="text" @click="openEditDialog(row)">编辑</el-button>
             <el-button type="text" @click="openHistoryDrawer(row)">历史</el-button>
             <el-button v-if="isGlobalTpl(row)" type="text" style="color: var(--cg-success)" @click="openCopyDialog(row)">复制为表级</el-button>
@@ -88,7 +90,7 @@
         :total="total"
         :page-sizes="[10, 20, 50]"
         :page-size="query.size"
-        :current-page.sync="query.page"
+        v-model:current-page="query.page"
         @size-change="handleSizeChange"
         @current-change="fetchList"
       />
@@ -97,7 +99,7 @@
     <!-- 弹窗：新增 / 编辑模板 -->
     <el-dialog
       :title="editTitle"
-      :visible.sync="editVisible"
+      v-model="editVisible"
       width="960px"
       top="4vh"
       :close-on-click-modal="false"
@@ -157,18 +159,20 @@
           <el-input v-model="form.remark" placeholder="选填" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dlg-footer">
-        <el-button icon="el-icon-circle-check" :loading="validating" @click="handleValidate">校 验</el-button>
-        <span style="flex: 1"></span>
-        <el-button @click="editVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保 存</el-button>
-      </div>
+      <template #footer>
+        <div class="dlg-footer">
+          <el-button :loading="validating" @click="handleValidate"><el-icon><CircleCheck /></el-icon>校 验</el-button>
+          <span style="flex: 1"></span>
+          <el-button @click="editVisible = false">取 消</el-button>
+          <el-button type="primary" :loading="saving" @click="handleSave">保 存</el-button>
+        </div>
+      </template>
     </el-dialog>
 
     <!-- 弹窗：复制为表级模板 -->
     <el-dialog
       :title="`复制为表级模板 · ${copySource.tplCode || ''}`"
-      :visible.sync="copyVisible"
+      v-model="copyVisible"
       width="480px"
     >
       <el-form label-width="90px">
@@ -186,16 +190,16 @@
       <div class="form-tip">
         将把当前全局模板内容复制为所选表的专属模板；该表生成代码时优先使用表级模板，其他表不受影响。同表同编码已存在覆盖时需先删除旧覆盖。
       </div>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="copyVisible = false">取 消</el-button>
         <el-button type="primary" :loading="copying" :disabled="!copyTableId" @click="handleCopy">复 制</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 抽屉：版本历史（每次保存自动快照，可回滚） -->
     <el-drawer
       :title="`版本历史 · ${historyTpl.tplCode || ''}（${historyTpl.tplName || ''}）`"
-      :visible.sync="historyVisible"
+      v-model="historyVisible"
       size="620px"
       direction="rtl"
     >
@@ -205,12 +209,12 @@
         </div>
         <el-table v-loading="historyLoading" :data="historyList" border size="mini" max-height="560">
           <el-table-column label="版本" width="70" align="center">
-            <template slot-scope="{ row }"><span class="mono-text">v{{ row.version }}</span></template>
+            <template #default="{ row }"><span class="mono-text">v{{ row.version }}</span></template>
           </el-table-column>
           <el-table-column prop="operator" label="操作人" width="90" />
           <el-table-column prop="createTime" label="保存时间" min-width="150" />
           <el-table-column label="操作" width="130" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-button type="text" @click="viewHistory(row)">查看</el-button>
               <el-button
                 type="text"
@@ -228,12 +232,12 @@
     </el-drawer>
 
     <!-- 弹窗：查看历史版本内容 -->
-    <el-dialog :title="`历史内容 · v${historyDetail.version || ''}`" :visible.sync="historyDetailVisible" width="900px" top="5vh">
+    <el-dialog :title="`历史内容 · v${historyDetail.version || ''}`" v-model="historyDetailVisible" width="900px" top="5vh">
       <pre class="history-code">{{ historyDetail.content || '' }}</pre>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="historyDetailVisible = false">关 闭</el-button>
         <el-button type="warning" :loading="rollingBack" @click="handleRollback(historyDetail)">回滚到此版本</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -557,8 +561,8 @@ export default {
   margin-top: 8px;
 }
 
-.mono >>> input,
-.mono >>> textarea {
+.mono :deep(input),
+.mono :deep(textarea) {
   font-family: Consolas, Monaco, monospace;
   font-size: 12px;
   line-height: 1.6;

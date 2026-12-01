@@ -1,6 +1,6 @@
 <template>
   <div class="not-implemented">
-    <i class="el-icon-document-add" />
+    <el-icon><DocumentAdd /></el-icon>
     <h2>{{ title }}</h2>
     <p>该菜单已注册，但还没有绑定可用的前端页面。</p>
     <p class="hint">

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "currentVersion": "V9.19",
-    "updated": "2026-11-24",
+    "currentVersion": "V9.39",
+    "updated": "2026-12-01",
     "source": "README.md(en) + README_ZH.md(zh) 为权威源；sync-version-rows*.mjs 仅 harvest 其余语言的 V7.5~V9.1 译本",
     "note": "改动版本表只需编辑本文件，再运行 node scripts/render_version_history.mjs"
   },
@@ -616,6 +616,246 @@
       "commit": {
         "en": "0863a1f",
         "zh": "0863a1f"
+      }
+    },
+    {
+      "version": "V9.20",
+      "highlight": true,
+      "theme": {
+        "en": "Capability-pack depth completion: five agents worked in parallel on payment (JSAPI/H5 ordering, refund result queries, pay_code table-level binding), workflow (SVG node progress chart, countersign/delegation, lightweight process designer), printing (print_title, landscape, RMB amount in words, CODE128 barcodes), security (API rate limiting, data-scope loading with config page, password policy, kick notices), and uniqueness validation (gen_table_column.unique_group, multi-group independent unique keys aligned front/back). Template-side contracts stay byte-identical when switches are off.",
+        "zh": "能力包深度补全：5 个 agent 并行——支付（JSAPI/H5 下单、退款查询、pay_code 表级绑定）、工作流（SVG 节点进度图、会签/委派、轻量流程设计器）、打印（print_title、横版、金额大写、CODE128 条码）、安全（接口限流、数据权限加载与配置页、密码策略、互踢提示）、唯一性校验（gen_table_column.unique_group 多组独立唯一键，前后端对齐）。开关关闭时产物零 diff。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.21",
+      "highlight": true,
+      "theme": {
+        "en": "SDD specification artifact chain + Converge reconciliation: five versioned artifact tables (CONSTITUTION → SPEC → PLAN → TABLES → TASKS), each snapshot saved on write. Converge reconciles spec structured_json against actual gen_table/gen_table_column rows, producing per-column diff reports (expected-present, actual-extra, actual-missing). Pipeline pre-check surfaces convergence gaps before generation runs.",
+        "zh": "SDD 规格工件链 + Converge 对账：5 类版本化工件（CONSTITUTION → SPEC → PLAN → TABLES → TASKS），保存即快照。Converge 按 spec structured_json 逐项比对 gen_table/gen_table_column，产出逐列 diff（期望-现-多-缺）。流水线预检在生成前暴露收敛缺口。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.22",
+      "highlight": true,
+      "theme": {
+        "en": "Industry paradigm template market installation mechanism: gen_industry_paradigm meta-table records hit_rate, external_systems, boundary_note, core_chain for four flagship packs (村务治理 / 城市管理 / 智慧园区 / 智慧种植). Installation ledger (gen_industry_install_log) tracks per-project install, source pack version, applied tables, skipped tables. \"Install Industry\" wizard clones paradigm tables into the project with dryRun preview, dedup against existing tables, and boundary-scope selection.",
+        "zh": "行业范式模板市场安装机制：gen_industry_paradigm 元数据表记录四套旗舰包（村务治理/城市管理/智慧园区/智慧种植）的命中度、外接系统数、边界不承诺、业务主线。安装台账 gen_industry_install_log 记录每次安装的源包版本、直建表、跳过表。「安装行业范式」向导支持 dryRun 预览、与已有表去重、边界范围选择。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.23",
+      "highlight": true,
+      "theme": {
+        "en": "MCP Server 5 tools + audit: MCP endpoint exposes 5 registered tools (list_tables, get_ddl, gen_scaffold, run_pipeline, query_output) for external Agent consumption. gen_mcp_call_log audits tool_name, arguments_json (truncated), status, result_summary, duration_ms — initialize and tools/list intentionally skip audit to keep noise low. Console monitoring page lists calls by tool with SUCCESS/FAILED filter and P50/P95 latency.",
+        "zh": "MCP Server 5 工具 + 审计：对外暴露 5 个工具（list_tables / get_ddl / gen_scaffold / run_pipeline / query_output）供外部 Agent 调用。gen_mcp_call_log 审计每次调用的工具名、参数（截断）、状态、结果摘要、耗时；initialize/tools/list 刻意不落日志降噪声。控制台监控页按工具列出调用，带 SUCCESS/FAILED 过滤与 P50/P95 延迟。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.24",
+      "highlight": true,
+      "theme": {
+        "en": "Quality gate hardening + numeric-sequence SQL migration: gen_quality_report (report head: engine DET/DET+LLM, llm_state PASS/FAIL/BLOCKED, degrade_reason) + gen_quality_issue (52 rules Q001–Q052 across JAVA/VUE/JS/SQL/CONFIG categories, BLOCKER/WARN severity). Deterministic engine runs by default; LLM engine opt-in with automatic degradation fallback. Migration scripts renumber V9.x SQL files by numeric order (V9.20 → V9.21.1 → V9.21.2 → V9.22 → …) fixing the lexicographic pitfall where V9.10 sorts before V9.2.",
+        "zh": "质量门禁加固 + 数字序 SQL 迁移：gen_quality_report（报告头：引擎 DET/DET+LLM、LLM 状态 PASS/FAIL/BLOCKED、降级原因）+ gen_quality_issue（52 条规则 Q001–Q052，覆盖 JAVA/VUE/JS/SQL/CONFIG 五大类，BLOCKER/WARN 两级严重度）。确定性引擎默认启用；LLM 引擎可选并自动降级兜底。SQL 迁移脚本按数字序重编号（V9.20 → V9.21.1 → V9.21.2 → V9.22 → …）修复字典序陷阱（V9.10 排在 V9.2 前）。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.25",
+      "highlight": true,
+      "theme": {
+        "en": "Guardrail clarify wizard 28 rules: gen_guardrail_rule holds 28 industry-specific rules (4 industries × 7 rules each: gov_affairs / cm_city / agr_crop / park_park, covering BLACKLIST/WHITELIST/CONFLICT/BOUNDARY/CLARIFY categories). gen_clarify_question stocks 4 generic + 4 industry-specific questions. The wizard picks 4 generic + 1 industry question and surfaces triggers before generation — BLOCK severity halts the pipeline, WARN severity pauses for user confirmation.",
+        "zh": "护栏澄清向导 28 条规则：gen_guardrail_rule 存储 4 个行业 × 7 条 = 28 条规则（政务治理/城市管理/智慧种植/智慧园区，覆盖 BLACKLIST/WHITELIST/CONFLICT/BOUNDARY/CLARIFY 五类）。gen_clarify_question 题库 4 通用 + 4 行业专属。向导每次取 4+1=5 问，在生成前暴露触发点——BLOCK 阻断流水线，WARN 暂停等用户确认。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.26",
+      "highlight": true,
+      "theme": {
+        "en": "Demo & observability polish: the Docker compose stack gains a healthcheck on the MySQL container and a startup-order dependency; H2 demo mode seeds now run fully numeric-order scripts matching the MySQL init sequence. `/gen/pipeline` console page shows per-step elapsed_ms and SSE reconnect attempts. `/monitor` page exposes JVM heap, thread count and generated-project artifact count with 10s auto-refresh.",
+        "zh": "演示 & 可观测性完善：Docker compose 加 MySQL healthcheck 与启动顺序依赖；H2 demo 模式脚本按数字序与 MySQL init 同步执行。/gen/pipeline 流水线页展示每步耗时 ms 和 SSE 重连次数。/monitor 监控页暴露 JVM 堆、线程数、生成项目产物数，10s 自动刷新。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.27",
+      "highlight": true,
+      "theme": {
+        "en": "Menu regroup + dictionary management page: Document Center (`/doc`) moved from top-level menu to System Management (`parent_id=2000`). New dictionary management menu (`/system/dict`, menu_id=2050, `system:dict:list` permission) wired to existing `dict.vue` page — previously the page and backend interfaces existed but had no menu seed. Super admin role (role_id=1) auto-grants both entries on upgrade.",
+        "zh": "菜单归并 + 字典管理页：文档中心 `/doc` 从顶层菜单移到系统管理（parent_id=2000）。新建字典配置菜单 `/system/dict`（menu_id=2050，权限码 system:dict:list），接入已存在的 dict.vue 页面——此前页面与后端接口已齐但无菜单种子。超管角色升级时自动授权两项。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.28",
+      "highlight": true,
+      "theme": {
+        "en": "Enumeration & reference post-processing engine (M2.3): gen_polish_candidate (per-column ENUM/REF candidates with confidence 0–1, source AUTO/MANUAL, status PENDING/APPLIED/SKIPPED/REJECTED, reason) + gen_polish_sync_log (per-apply trail with dryRun flag + backend/frontend/dict three-channel result). Console page `/gen/polish` with tabs: candidate preview table, sync log table, custom-rule editor (regex match + priority). Dashboard shows enumRate/refRate hit metrics.",
+        "zh": "枚举与关联后处理引擎（M2.3）：gen_polish_candidate（逐列 ENUM/REF 候选，置信度 0–1，来源 AUTO/MANUAL，状态 PENDING/APPLIED/SKIPPED/REJECTED，推断依据）+ gen_polish_sync_log（每次同步留痕，dryRun 标记 + 后端/前端/字典三通道结果）。控制台页 `/gen/polish` 三个 tab：候选预览、同步留痕、自定义规则编辑（正则匹配 + 优先级）。Dashboard 展示 enumRate/refRate 命中度。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.29",
+      "highlight": true,
+      "theme": {
+        "en": "Screenshot acceptance & visual regression: gen_inspect_visual_regression stores baseline screenshots (reference_url + diff_threshold + last_checked_at) per generated page; the verification center S8/S9 suites now run a Puppeteer/Playwright screenshot task that re-renders each generated .vue page at 1024×768 and compares against the baseline. Console page `/gen/inspect` lists regressions with diff score and highlights; SKIPPED gracefully when no browser binary is available (does not block CI).",
+        "zh": "截图验收与视觉回归：gen_inspect_visual_regression 存储每页生成产物的基线截图（reference_url + diff_threshold + last_checked_at）。验证中心 S8/S9 套件新增 Puppeteer/Playwright 截图任务，对每页生成的 .vue 在 1024×768 下渲染并与基线比对。控制台页 `/gen/inspect` 列出回归项，展示 diff 分数和高亮；无浏览器二进制时 SKIPPED（不阻塞 CI）。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.30",
+      "highlight": true,
+      "theme": {
+        "en": "Integrated release full-chain signing: gen_release_chain tracks release lifecycle (INIT → BUILD → TEST → SIGN → PUBLISH). Signing step produces SHA-256 checksum + RSA signature + GPG detached signature on the final artifact ZIP; signature files (`*.sha256`, `*.sig`) embed into the ZIP root. Release console `/gen/release` shows per-batch chain state, signature verification status, and rollback button.",
+        "zh": "集成发布全链路签名：gen_release_chain 追踪发布生命周期（INIT → BUILD → TEST → SIGN → PUBLISH）。签名步骤对最终产物 ZIP 生成 SHA-256 校验码 + RSA 签名 + GPG 分离签名，签名文件（*.sha256、*.sig）嵌入 ZIP 根。控制台 `/gen/release` 展示每批次链状态、签名验证结果、回滚按钮。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.31",
+      "highlight": true,
+      "theme": {
+        "en": "Polish custom rules: gen_polish_rule — user-definable regex-based rules (ruleType DICT/REF, matchField COLUMN_NAME/COLUMN_COMMENT/COLUMN_TYPE, matchPattern as Java regex, targetValue = dictCode or refTable, priority int, enabled 0/1). Rules fire before built-in detection; `priority` controls tie-breaking. The `/gen/polish` console gets a third tab \"Rule Configuration\" with add/edit/toggle. Rule changes take effect on the next scan immediately.",
+        "zh": "后处理自定义规则：gen_polish_rule — 用户可自定义正则规则（ruleType DICT/REF，matchField COLUMN_NAME/COLUMN_COMMENT/COLUMN_TYPE，matchPattern 为 Java 正则，targetValue 为 dictCode 或 refTable，priority 整数，enabled 0/1）。规则优先于内置识别；priority 控制冲突时的优先级。/gen/polish 控制台新增第三个 tab「规则配置」，支持新增/编辑/启停。修改后下次扫描立即生效。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.32",
+      "highlight": true,
+      "theme": {
+        "en": "Cross-session generation memory (three layers): gen_memory_session (layer 1 — per-browser-session conversation: systemId, userMessage, assistantReply, timestamp) + gen_memory_project (layer 2 — per-project persistent preferences: favored naming, excluded tables, business domain keywords) + gen_memory_global (layer 3 — platform-wide patterns: common pitfalls, frequently copied code, audit column conventions). Memory is injected as context prepend in AI prompts; layer 2/3 survives across browser reloads.",
+        "zh": "跨会话生成记忆三层：gen_memory_session（第 1 层 — 浏览器会话级对话记忆：systemId/userMessage/assistantReply/时间戳）+ gen_memory_project（第 2 层 — 项目级持久偏好：命名偏好、排除表、领域关键词）+ gen_memory_global（第 3 层 — 平台级模式：常见坑、高频复制代码、审计列惯例）。记忆作为上下文 prepend 注入 AI prompt；第 2/3 层跨刷新保留。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.33",
+      "highlight": true,
+      "theme": {
+        "en": "Data batch operations four-layer guard: Layer 1 — gen_batch_job (header: jobType VALIDATE/UPDATE/DELETE/CUSTOM, rowCount, executeAfter, operatorId). Layer 2 — gen_batch_item (per-row payload with row hash pre-check). Layer 3 — preview-diff endpoint runs the batch in a transaction that always rolls back, showing `old_value → new_value` before any commit. Layer 4 — execute step requires explicit `confirm_code` + operator re-login; max batch size capped at 500 rows; delete-type jobs require `force=true` flag. Audit trail logged to gen_batch_audit.",
+        "zh": "数据批量操作四层防护：第 1 层 gen_batch_job（jobType VALIDATE/UPDATE/DELETE/CUSTOM、行数、执行时间、操作人）。第 2 层 gen_batch_item（每行 payload + 行哈希预检）。第 3 层预览接口在始终回滚的事务里执行，展示 old_value → new_value。第 4 层执行需 confirm_code + 重新登录；单次批量上限 500 行；删除类必须 force=true。审计留痕 gen_batch_audit。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.34",
+      "highlight": true,
+      "theme": {
+        "en": "Local model routing with Ollama: gen_model_route (modelName, provider OLLAMA/DEEPSEEK/OPENAI, baseUrl, apiKey, temperature, maxTokens, enabled 0/1) — runtime picks the first enabled route matching `gen.ai.model.precision` (FAST/BALANCED/ACCURATE). Ollama provider defaults to `http://localhost:11434`; health check via `/api/tags` before route activation; graceful degrade to next enabled route on 5xx or timeout > 30s. Console page `/gen/model-route` lists routes with health indicators.",
+        "zh": "本地模型路由 Ollama：gen_model_route（modelName、provider OLLAMA/DEEPSEEK/OPENAI、baseUrl、apiKey、temperature、maxTokens、enabled 0/1）——运行时按 gen.ai.model.precision（FAST/BALANCED/ACCURATE）匹配并取第一个启用路由。Ollama 默认 http://localhost:11434；激活前通过 /api/tags 健康检查；5xx 或 >30s 超时自动降级到下一个启用路由。控制台 `/gen/model-route` 展示路由与健康状态。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.35",
+      "highlight": true,
+      "theme": {
+        "en": "AI generation workbench 8 stages: `/gen/workbench` orchestrates Stages 1–8 (Intake → Clarify → Spec → Plan → Model → Build → Verify → Handoff). Each stage stores its artifact to gen_workbench_stage (stage ordinal, status PENDING/IN_PROGRESS/DONE/BLOCKED, artifact_json, blocked_reason, elapsed_ms). SSE progress stream emits per-stage events; stage 5 (Model) uses V9.34 Ollama routing; stage 6 (Build) delegates to V9.8 PipelineRunGate. Resume supports restarting from any blocked stage.",
+        "zh": "AI 生成工作台 8 阶段：`/gen/workbench` 编排 Stage 1–8（Intake → Clarify → Spec → Plan → Model → Build → Verify → Handoff）。每阶段产物存入 gen_workbench_stage（阶段序号、状态 PENDING/IN_PROGRESS/DONE/BLOCKED、artifact_json、阻塞原因、耗时）。SSE 进度流逐阶段推送事件；Stage 5 建模复用 V9.34 Ollama 路由；Stage 6 构建委托 V9.8 PipelineRunGate。Resume 支持从任何阻塞阶段重启。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.36",
+      "highlight": true,
+      "theme": {
+        "en": "Branding logo: SVG favicon replaced with code-braces + craftsman-hammer gradient emblem (inline in `public/index.html`, avoids 404 console error). Sidebar logo area updated with gradient brand text \"码匠 CodeGen\" + hammer icon; no external image asset required — all CSS/SVG inline so first paint stays under 8KB.",
+        "zh": "品牌化 logo：SVG favicon 替换为代码括号 + 匠人之锤渐变徽标（内联于 public/index.html，避免 404 控制台报错）。侧边栏 logo 区域更新为渐变品牌文字「码匠 CodeGen」+ 锤子图标；全部 CSS/SVG 内联，无外部图片资源，首屏 < 8KB。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.37",
+      "highlight": true,
+      "theme": {
+        "en": "AI workbench semi-automation: guardrail/gate/sign checkpoints now carry agent-generated suggestions; MCP exposes `codegen_workbench_run` / `codegen_workbench_status`; memory recall injected into SPEC execution; signed runs export a ZIP acceptance report.",
+        "zh": "AI 工作台半自动化：护栏/门禁/签名三个卡点下发 Agent 建议；MCP 新增 `codegen_workbench_run` / `codegen_workbench_status` 工具；SPEC 阶段注入记忆召回；签名通过后可导出 ZIP 验收报告。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.38",
+      "highlight": false,
+      "theme": {
+        "en": "Docs and demo truth: version history expanded to 67 entries; document center and verification center load heavy viewers lazily to keep the demo first-paint fast.",
+        "zh": "文档与演示真值：版本历史扩充到 67 条；文档中心与验证中心的重型查看器改为懒加载，保证演示首屏速度。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    {
+      "version": "V9.39",
+      "highlight": true,
+      "theme": {
+        "en": "Console migrated to Vue 3.5 + Vue Router 4 + Vuex 4 + Element Plus 2.8 + Vite 6; Vue CLI/Webpack removed, build finishes in ~20s with 2388 modules.",
+        "zh": "控制台迁移到 Vue 3.5 + Vue Router 4 + Vuex 4 + Element Plus 2.8 + Vite 6；移除 Vue CLI/Webpack，2388 模块构建约 20s。"
+      },
+      "commit": {
+        "en": "—",
+        "zh": "—"
       }
     }
   ],
