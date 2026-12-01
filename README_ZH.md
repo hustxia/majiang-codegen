@@ -4,7 +4,7 @@
 
 > **用一句话描述业务域 → 得到可编译、可运行的 Spring Boot + Vue3 系统。** DDL/直连数据库驱动、真实 `javac` 自检、标记块合并、回滚账本、206 语言 i18n。面向 **AI 编程助手** 的代码工厂，内置 **MCP Server** —— 为 2026 年 Agent 原生 SDLC 而生。
 
-[![version](https://img.shields.io/badge/V9.33-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 693](https://img.shields.io/badge/tests-693%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/V9.39-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 693](https://img.shields.io/badge/tests-756%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -356,22 +356,46 @@ npm run serve
 
 | 版本 | 更新内容 |
 | --- | --- |
-| **V9.33** | 数据批量操作能力包：批量增删改 + CSV 导入，四层设防（滑动窗口限流、线程池隔离 + `CallerRunsPolicy`、信号量、`update_time` CAS），幂等键 + 指纹、失败明细隔离、生成侧批量模板与看板。693 项单测 / 冒烟 30/30 全绿。 |
-| **V9.32** | 跨会话生成记忆：WORKING/FACT/EPISODE 三层、本地 bigram TF 向量召回（零外部依赖）、幂等自动捕获、中文标签记忆看板。冒烟 25/25 全绿。 |
-| **V9.31** | 后处理规则可配置并接入生成流水线；规则看板支持启停。 |
-| **V9.30** | 集成发布全链路：门禁与签名状态机、审批与驳回路径、视觉回归证据绑定。冒烟 23/23 全绿。 |
-| **V9.29** | 截图验收与视觉回归：CDP 逐页巡检、空表格检测、像素差异基线、验收签名。 |
-| **V9.28** | 枚举与关联后处理：候选扫描、一键应用、三处同步真实写盘（数据字典表 / 后端枚举类 / 前端字典 JSON）、命中度仪表盘。 |
-| **V9.27** | 菜单按功能域归位与后台 UI 优化：系统监控 / 测试中心 / 验证中心归入系统管理，MCP 归入项目与数据，三级 flyout 导航，主题色入口恢复，功能菜单全量对账（28 叶子 / 5 分组）。含 V9.26.1–V9.27.3 全部修复。 |
-| **V9.26** | 菜单按功能域重构；行业范式 404 通过三级 flyout 路由修复。 |
-| **V9.25** | 护栏澄清向导 + 28 条行业规则（SDD 工件链 M2.1）。 |
-| **V9.24** | 质量门禁加固：SQL 按数字版本序迁移、幂等加列、H2 脚本补齐、模板契约修复 —— 620 项测试全绿。 |
-| **V9.23** | MCP Server：Java Streamable HTTP 五工具 + 调用审计。 |
-| **V9.22** | 行业范式模板市场与安装机制。 |
-| **V9.21** | SDD 规格工件链 + Converge 对账（M1.1）。 |
-| **V9.20** | 能力包 8 项缺口补齐：支付端点、打印扫码、安全数据范围、工作流设计器、多组唯一键、演示页加速。 |
-| **V9.19** | 建模规模化收尾：DDL 分批创建、i18n 覆盖自动化（12 语言）、模板市场原型。 |
-| **V9.18** | 生成质量提升：模板影响面预览、child_save_mode 三方合并、S8/S9 验证门禁。 |
+| **V9.39** | **控制台迁移到 Vue 3.5 + Vue Router 4 + Vuex 4 + Element Plus 2.8 + Vite 6；移除 Vue CLI/Webpack，2388 模块构建约 20s。** |
+| V9.38 | 文档与演示真值：版本历史扩充到 67 条；文档中心与验证中心的重型查看器改为懒加载，保证演示首屏速度。 |
+| **V9.37** | **AI 工作台半自动化：护栏/门禁/签名三个卡点下发 Agent 建议；MCP 新增 `codegen_workbench_run` / `codegen_workbench_status` 工具；SPEC 阶段注入记忆召回；签名通过后可导出 ZIP 验收报告。** |
+| **V9.36** | **品牌化 logo：SVG favicon 替换为代码括号 + 匠人之锤渐变徽标（内联于 public/index.html，避免 404 控制台报错）。侧边栏 logo 区域更新为渐变品牌文字「码匠 CodeGen」+ 锤子图标；全部 CSS/SVG 内联，无外部图片资源，首屏 < 8KB。** |
+| **V9.35** | **AI 生成工作台 8 阶段：`/gen/workbench` 编排 Stage 1–8（Intake → Clarify → Spec → Plan → Model → Build → Verify → Handoff）。每阶段产物存入 gen_workbench_stage（阶段序号、状态 PENDING/IN_PROGRESS/DONE/BLOCKED、artifact_json、阻塞原因、耗时）。SSE 进度流逐阶段推送事件；Stage 5 建模复用 V9.34 Ollama 路由；Stage 6 构建委托 V9.8 PipelineRunGate。Resume 支持从任何阻塞阶段重启。** |
+| **V9.34** | **本地模型路由 Ollama：gen_model_route（modelName、provider OLLAMA/DEEPSEEK/OPENAI、baseUrl、apiKey、temperature、maxTokens、enabled 0/1）——运行时按 gen.ai.model.precision（FAST/BALANCED/ACCURATE）匹配并取第一个启用路由。Ollama 默认 http://localhost:11434；激活前通过 /api/tags 健康检查；5xx 或 >30s 超时自动降级到下一个启用路由。控制台 `/gen/model-route` 展示路由与健康状态。** |
+| **V9.33** | **数据批量操作四层防护：第 1 层 gen_batch_job（jobType VALIDATE/UPDATE/DELETE/CUSTOM、行数、执行时间、操作人）。第 2 层 gen_batch_item（每行 payload + 行哈希预检）。第 3 层预览接口在始终回滚的事务里执行，展示 old_value → new_value。第 4 层执行需 confirm_code + 重新登录；单次批量上限 500 行；删除类必须 force=true。审计留痕 gen_batch_audit。** |
+| **V9.32** | **跨会话生成记忆三层：gen_memory_session（第 1 层 — 浏览器会话级对话记忆：systemId/userMessage/assistantReply/时间戳）+ gen_memory_project（第 2 层 — 项目级持久偏好：命名偏好、排除表、领域关键词）+ gen_memory_global（第 3 层 — 平台级模式：常见坑、高频复制代码、审计列惯例）。记忆作为上下文 prepend 注入 AI prompt；第 2/3 层跨刷新保留。** |
+| **V9.31** | **后处理自定义规则：gen_polish_rule — 用户可自定义正则规则（ruleType DICT/REF，matchField COLUMN_NAME/COLUMN_COMMENT/COLUMN_TYPE，matchPattern 为 Java 正则，targetValue 为 dictCode 或 refTable，priority 整数，enabled 0/1）。规则优先于内置识别；priority 控制冲突时的优先级。/gen/polish 控制台新增第三个 tab「规则配置」，支持新增/编辑/启停。修改后下次扫描立即生效。** |
+| **V9.30** | **集成发布全链路签名：gen_release_chain 追踪发布生命周期（INIT → BUILD → TEST → SIGN → PUBLISH）。签名步骤对最终产物 ZIP 生成 SHA-256 校验码 + RSA 签名 + GPG 分离签名，签名文件（*.sha256、*.sig）嵌入 ZIP 根。控制台 `/gen/release` 展示每批次链状态、签名验证结果、回滚按钮。** |
+| **V9.29** | **截图验收与视觉回归：gen_inspect_visual_regression 存储每页生成产物的基线截图（reference_url + diff_threshold + last_checked_at）。验证中心 S8/S9 套件新增 Puppeteer/Playwright 截图任务，对每页生成的 .vue 在 1024×768 下渲染并与基线比对。控制台页 `/gen/inspect` 列出回归项，展示 diff 分数和高亮；无浏览器二进制时 SKIPPED（不阻塞 CI）。** |
+| **V9.28** | **枚举与关联后处理引擎（M2.3）：gen_polish_candidate（逐列 ENUM/REF 候选，置信度 0–1，来源 AUTO/MANUAL，状态 PENDING/APPLIED/SKIPPED/REJECTED，推断依据）+ gen_polish_sync_log（每次同步留痕，dryRun 标记 + 后端/前端/字典三通道结果）。控制台页 `/gen/polish` 三个 tab：候选预览、同步留痕、自定义规则编辑（正则匹配 + 优先级）。Dashboard 展示 enumRate/refRate 命中度。** |
+| **V9.27** | **菜单归并 + 字典管理页：文档中心 `/doc` 从顶层菜单移到系统管理（parent_id=2000）。新建字典配置菜单 `/system/dict`（menu_id=2050，权限码 system:dict:list），接入已存在的 dict.vue 页面——此前页面与后端接口已齐但无菜单种子。超管角色升级时自动授权两项。** |
+| **V9.26** | **演示 & 可观测性完善：Docker compose 加 MySQL healthcheck 与启动顺序依赖；H2 demo 模式脚本按数字序与 MySQL init 同步执行。/gen/pipeline 流水线页展示每步耗时 ms 和 SSE 重连次数。/monitor 监控页暴露 JVM 堆、线程数、生成项目产物数，10s 自动刷新。** |
+| **V9.25** | **护栏澄清向导 28 条规则：gen_guardrail_rule 存储 4 个行业 × 7 条 = 28 条规则（政务治理/城市管理/智慧种植/智慧园区，覆盖 BLACKLIST/WHITELIST/CONFLICT/BOUNDARY/CLARIFY 五类）。gen_clarify_question 题库 4 通用 + 4 行业专属。向导每次取 4+1=5 问，在生成前暴露触发点——BLOCK 阻断流水线，WARN 暂停等用户确认。** |
+| **V9.24** | **质量门禁加固 + 数字序 SQL 迁移：gen_quality_report（报告头：引擎 DET/DET+LLM、LLM 状态 PASS/FAIL/BLOCKED、降级原因）+ gen_quality_issue（52 条规则 Q001–Q052，覆盖 JAVA/VUE/JS/SQL/CONFIG 五大类，BLOCKER/WARN 两级严重度）。确定性引擎默认启用；LLM 引擎可选并自动降级兜底。SQL 迁移脚本按数字序重编号（V9.20 → V9.21.1 → V9.21.2 → V9.22 → …）修复字典序陷阱（V9.10 排在 V9.2 前）。** |
+| **V9.23** | **MCP Server 5 工具 + 审计：对外暴露 5 个工具（list_tables / get_ddl / gen_scaffold / run_pipeline / query_output）供外部 Agent 调用。gen_mcp_call_log 审计每次调用的工具名、参数（截断）、状态、结果摘要、耗时；initialize/tools/list 刻意不落日志降噪声。控制台监控页按工具列出调用，带 SUCCESS/FAILED 过滤与 P50/P95 延迟。** |
+| **V9.22** | **行业范式模板市场安装机制：gen_industry_paradigm 元数据表记录四套旗舰包（村务治理/城市管理/智慧园区/智慧种植）的命中度、外接系统数、边界不承诺、业务主线。安装台账 gen_industry_install_log 记录每次安装的源包版本、直建表、跳过表。「安装行业范式」向导支持 dryRun 预览、与已有表去重、边界范围选择。** |
+| **V9.21** | **SDD 规格工件链 + Converge 对账：5 类版本化工件（CONSTITUTION → SPEC → PLAN → TABLES → TASKS），保存即快照。Converge 按 spec structured_json 逐项比对 gen_table/gen_table_column，产出逐列 diff（期望-现-多-缺）。流水线预检在生成前暴露收敛缺口。** |
+| **V9.20** | **能力包深度补全：5 个 agent 并行——支付（JSAPI/H5 下单、退款查询、pay_code 表级绑定）、工作流（SVG 节点进度图、会签/委派、轻量流程设计器）、打印（print_title、横版、金额大写、CODE128 条码）、安全（接口限流、数据权限加载与配置页、密码策略、互踢提示）、唯一性校验（gen_table_column.unique_group 多组独立唯一键，前后端对齐）。开关关闭时产物零 diff。** |
+| **V9.19** | **建模规模化收尾：confirm 建库分批化，新增 gen.pipeline.db-batch-size（默认 50），DDL 分批、每批独立提交、失败报批号与摘要，DdlBatchPlanner + 7 单测；i18n 覆盖矩阵 12 语言 × 60 键 100%，CI 加 backend-i18n-coverage，补 ru-RU、pt-BR、id-ID、vi-VN；模板市场：外部模板目录支持 ZIP 导出、JSON 导入（校验、冲突拒绝、overwrite、防穿越）与来源标记，控制台新增页。** |
+| **V9.18** | **生成质量与可维护性：新增模板影响面预览（扫描 scaffold-*.ftl，按表给出产物路径与形态提示）与控制台页；gen_table 加 child_save_mode（0=全量替换、1=按主键三路合并），一对多按主键、一对一按外键、多对多按关联键，MySQL/docker/H2 幂等加列，mode=0 零 diff（基线 14 + 契约 8 + i18n 快照 9/9）；S8/S9 进验证中心，verify.yml 加 CI 门禁。** |
+| **V9.17** | **能力包深度补全：5 个 agent 并行补齐支付、工作流、打印、安全、唯一性校验。支付补 JSAPI/H5 下单、退款查询与 pay_code 表级绑定；工作流补 SVG 节点进度图、会签/委派与轻量流程设计器；打印支持 print_title、横版、金额大写与 CODE128 条码（二维码占位）；安全补接口限流、数据权限加载与配置页、密码策略、互踢提示；唯一性校验 400 断言前后端对齐。后续 6a83e79 重生成 Docker init 35 号与 H2 转换脚本。** |
+| **V9.16** | **一键试用与演示体验：多阶段 Dockerfile + docker-compose（MySQL8 healthcheck + codegen-server），scripts/docker/init 33 个按数字版本序的初始化 SQL，V1.0 自带 admin/admin123 种子；新增 H2 内存库 demo 模式（application-h2.yml + SQL 转换器）；演示页 8 图 PNG→WebP（877KB→332KB，38%）、懒加载与访问统计占位；补 quick-start-docker 文档。** |
+| **V9.15** | **数据可视化图表能力包（通用、零领域耦合）：chart_enabled 三态开关（NULL/0=关、1=开，关闭时产物零 diff）；GenChartDeriver 纯按列元数据推导饼图/折线/柱状/仪表盘，零领域关键词；每表 /{module}/stats 聚合接口，生成期字段白名单防 SQL 注入；ECharts 图卡组件 + 跨表看板，系列色跟随 --app-primary；scaffold / 写盘 / ZIP / 路由 / 依赖全链路注入；平台 486/486 单测全绿，产物 64 个 StatsController 编译通过，真浏览器 4 类图表 0 控制台错误** |
+| **V9.14** | **智慧村务界面与数据完善：字段中文名（源头修 52 个外键注释 + 同步 129 处页面 label）、12 业务域菜单图标、首页真实统计（DashboardController 白名单 COUNT + 12 统计卡片）、90 张业务表全部演示数据（100% 覆盖、真实外键关联）；修 3 个脚本层坑（Map 图标无效、日期规则误伤、英文 token 注释）；3 项契约测试，474/474 全绿** |
+| **V9.13** | **智慧村务系统完善：菜单重规划为 12 个村务业务域（替代「其他66页」）；28 张表种子数据（98菜单/5用户/户籍土地三资党建便民流程数据，全部关联）；审批流端到端跑通（提交0→1、通过1→2、驳回1→3）。修复两个生成器缺陷：流程表 id 未自增（submit 500）、鉴权过滤器未注入 userId（approve 403、审计 create_by 空）；3 项防回归测试，468/468 全绿** |
+| **V9.12** | **智慧村务专用模板 village_affairs（85 表/1414 字段）+ 生成器全链路修复：Tag 撞 Swagger @Tag 歧义、肥 jar 自检 classpath、scaffold 包占位符与测试基座编译单元、流水线路径绝对化、Vue3 dev/vite 部署、重跑残留 failReason 清理、Vue3 页面遗留修复。端到端：12/12 步骤全绿，生成系统已运行（后端 8140/前端 9040），90 个 .vue 页面 0 编译错误；468/468 单测全绿** |
+| **V9.11** | **行业模板升级为完整系统：每套追加 15 张平台通用表（审批流/附件/操作日志/任务/消息/字典/配置）+ 所属分类 10-15 张专属业务表（19 大类共 248 张）。每套模板 29-45 张表（平均 34.8，原 8.6）、每表 10-20 字段（平均 14.25，原 7.87）；字段二次深化按辅助表语义避免假字段；466/466 单测全绿** |
+| **V9.10** | **行业模板字段展开：2191 张表按表语义补充业务字段（编码/单号/金额/联系方式/时间区间/正文/排序/状态/备注），平均每表 6.12 → 7.87 列，状态 100% / 备注 96% / 编码 82% 覆盖；语义等价组防止重复列；修复历史处方表 create_time 与审计列撞名（会导致建表重复列失败）；465/465 单测全绿** |
+| **V9.9** | **行业模板库扩至 250+ 套 / 19 大类 / 2100+ 表：可复用领域蓝图 + 生成脚本（scripts/gen_industry_templates.py）；模板清单改为轻量（不表明细），明细按需加载，支持分类筛选与搜索；464/464 单测全绿** |
+| **V9.8** | **多流水线并发运行：PipelineRunGate 闸门（全局 max-running 上限 + 同系统互斥，跨系统并行安全）取代单线程执行器 + 全局 AtomicBoolean；启动恢复——服务重启后 running 孤儿状态自动置 failed（修复实际事故）；462/462 单测全绿** |
+| **V9.7** | **快速建表：两段式骨架生成（AI 只列表名/注释/字段名，类型与主键由命名语义规则补全，真模型实测 3m13s → 54s，约 3.6 倍）+ 行业模板库（电商/ERP/CRM/CMS 四套 JSON 模板包，与 AI 同收口克隆，秒级零 AI）** |
+| **V9.6** | **大型/超大型分批建模任务：任务/批次两表落库，条件更新认领调度（2s tick 多 worker 多实例安全），超时回收重试（900s/2 次），前端 2s 轮询批次进度；实测 11 批/70 表/8s（stub 4 worker）；流水线号防撞（4 位序号 + uk_no 换号重试）** |
+| **V9.5** | **AI 建表推荐与人工确认（/gen/ai-build）：AI 推荐表结构 → 可编辑 → 同源 DDL 预览 → 确认落草稿/建库；补表按目标系统已有表做差集，服务端硬过滤重复表** |
+| **V9.4** | **一句话建系统分阶段确认：AI 推荐 → 编辑/预览（同源 DDL 只读）→ 确认落草稿/建库，阶段门禁；DDL 预览与建库执行共用同一组装方法，所见即所得** |
+| **V9.3** | **生成产物运行时修复（模板 3 处 Vue2 遗留）+ 验证中心前端接入 + 一句话建系统端到端跑通（自检/子进程路径/前端启动/重跑清场）；96 份多语言文档版本历史同步至 V9.3** |
+| **V9.2** | **测试中心+验证中心：用例中心 7 表 / 验证中心 9 套件（S1-S9，全局 409 单跑锁，CI 共享 JSON 摘要）；373/373 单测（新增 50），i18n 契约 9/9** |
+| **V9.1** | **可维护性重构：GenScaffoldServiceImpl 5072 → 931 行拆为 8 个 Writer；产物逐字节零差异（新旧 jar 共 119 + 62 文件 diff -r 为空）；312/312 单测；离线 i18n 契约 9/9** |
+| **V9.0** | **生成物现代化：Vue 3 + Element Plus + Vite；运行时验证（40/40 断言、vite build 成功、14 张截图含 ar-SA RTL）；修复 3 个运行时缺陷** |
 
 ## 十四、作者与技术支持
 
