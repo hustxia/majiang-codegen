@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V9.34 本地模型路由与降本 · 路由看板效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:760px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.blue{color:var(--cg-primary)}.stat .v.warn{color:var(--cg-warning)}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.p{background:#f1ebfd;color:#7b43d6}.tag.gray{background:#f0f2f6;color:#79839b}
+.toolbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--cg-border-light);border-radius:7px 7px 0 0;padding:11px 14px}
+.toolbar input,.toolbar select{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:12px;color:var(--cg-text-regular);background:#fff}
+.tabs{display:flex;gap:2px;margin-left:10px}
+.tabs span{padding:5px 11px;border-radius:4px;font-size:11px;color:var(--cg-text-secondary);cursor:pointer}
+.tabs span.on{background:var(--cg-primary-soft);color:var(--cg-primary);font-weight:600}
+.panel{background:#fff;border:1px solid var(--cg-border-light);border-top:none;border-radius:0 0 7px 7px;padding:14px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px}
+th{background:#f8fafc;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+tr:hover td{background:#fafbfe}
+.link{color:var(--cg-primary);cursor:pointer}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.mini-card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:12px 14px}
+.mini-card h4{font-size:12px;margin-bottom:9px;color:var(--cg-text-regular)}
+.note{background:#fffbe9;border:1px solid #f5e2a8;color:#8a6a1f;border-radius:5px;padding:8px 11px;font-size:11px;margin-bottom:12px}
+.pcard{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--cg-border-light);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.pcard .nm{font-weight:600;font-size:12px}.pcard .meta{font-size:10px;color:var(--cg-text-secondary);margin-top:2px}
+.health{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.health.up{background:var(--cg-success)}.health.down{background:var(--cg-danger)}
+pre.reason{background:#f7f9fc;border:1px solid var(--cg-border-light);border-radius:5px;padding:9px 11px;font-size:10.5px;color:#3b4867;white-space:pre-wrap;line-height:1.65;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="browser">
+  <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="url">http://localhost:9530/#/gen/model-route　项目：默认系统</span></div>
+<div class="app">
+  <div class="side">
+    <div class="logo">码匠 CodeGen<small>AI Workbench · V9.34</small></div>
+    <div class="grp">项目与数据</div>
+    <a href="#">一句话建系统</a><a href="#">建模工作台</a><a href="#">行业范式模板</a>
+    <div class="grp">生成与质量</div>
+    <a href="#">生成流水线</a><a href="#">质量门禁</a><a href="#">后处理引擎</a><a href="#">验收巡检</a>
+    <div class="grp">智能能力</div>
+    <a href="#">跨会话记忆</a><a href="#" class="on">模型路由</a>
+    <div class="grp">系统管理</div>
+    <a href="#">测试中心</a><a href="#">验证中心</a>
+  </div>
+  <div class="main">
+    <div class="crumb">智能能力 / 模型路由</div>
+    <div class="page-head"><div><div class="page-title">本地模型路由与降本</div><div class="page-desc">敏感项目全程本地 · 健康度探活 · 离线降级 · Token 成本核算</div></div><div><button class="btn">新增 Provider</button> <button class="btn pri">配置策略</button></div></div>
+    <div class="note">🛡 硬规则：is_sensitive=true 的项目只允许 LOCAL provider，决策日志 outbound=false 留证；云端不可用时自动降级本地，不断交付。</div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">本月成本（估算）</div><div class="v warn">¥2.24</div><div class="sub">10 次决策 · 3 次云端</div></div>
+      <div class="stat"><div class="k">调用次数</div><div class="v blue">10</div><div class="sub">成功 9 / 失败 1</div></div>
+      <div class="stat"><div class="k">本地占比</div><div class="v ok">70%</div><div class="sub">7 本地 / 3 云端</div></div>
+      <div class="stat"><div class="k">敏感项目</div><div class="v">1</div><div class="sub">全程未出内网 ✓</div></div>
+    </div>
+
+    <div class="split">
+      <div class="mini-card">
+        <h4>Provider 列表</h4>
+        <div class="pcard"><div><div class="nm"><span class="health up"></span>本地 Ollama（纯CPU）<span class="tag b">LOCAL</span></div><div class="meta">local-ollama · qwen2.5-coder:7b · 优先级 10 · ¥0/千token · 600s</div></div><button class="btn">探活</button></div>
+        <div class="pcard"><div><div class="nm"><span class="health up"></span>云端 OpenAI 兼容<span class="tag p">CLOUD</span></div><div class="meta">cloud-openai · gpt-4o-mini · 优先级 50 · ¥0.15/¥0.60 每千token · 60s</div></div><button class="btn">探活</button></div>
+        <div style="font-size:10px;color:var(--cg-text-secondary);margin-top:6px">🔒 API Key 只写不回显，列表/详情恒为 null</div>
+      </div>
+      <div class="mini-card">
+        <h4>项目路由策略</h4>
+        <table><thead><tr><th>项目</th><th>模式</th><th>敏感</th><th>主/备</th><th>日预算</th></tr></thead><tbody>
+          <tr><td>项目 1（涉密系统）</td><td><span class="tag b">LOCAL_ONLY</span></td><td><span class="tag r">是</span></td><td>local-ollama / —</td><td>不限</td></tr>
+          <tr><td>项目 2（常规系统）</td><td><span class="tag p">AUTO</span></td><td><span class="tag gray">否</span></td><td>cloud-openai / local-ollama</td><td>100,000 token</td></tr>
+        </tbody></table>
+        <div style="margin-top:10px;font-size:11px">决策试验台：<input value="项目 2 · modules · 预估 1500 token" style="width:240px" /> <button class="btn pri">决策</button></div>
+        <pre class="reason" style="margin-top:8px">mode:AUTO → health:cloud=UP → priority:cloud(50)&lt;local(10)? no → 但 cost 优先 → selected:cloud-openai
+outbound=true · 敏感=false · 决策耗时 3ms</pre>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-top:14px;border-radius:7px 7px 0 0">
+      <span style="font-weight:600;font-size:12px">路由决策日志</span>
+      <div class="tabs"><span class="on">全部</span><span>LOCAL</span><span>CLOUD</span><span>降级</span></div>
+      <input placeholder="项目ID" style="width:90px" /><button class="btn">查询</button>
+    </div>
+    <div class="panel" style="border-radius:0 0 7px 7px">
+      <table><thead><tr><th>ID</th><th>项目</th><th>任务</th><th>选中 Provider</th><th>Token</th><th>成本</th><th>出内网</th><th>结果</th><th>耗时</th><th>决策理由</th></tr></thead><tbody>
+        <tr><td>97001</td><td>1</td><td>modeling</td><td><span class="tag b">local-ollama</span></td><td>3200/1800</td><td>¥0.00</td><td><span class="tag g">否</span></td><td><span class="tag g">成功</span></td><td>186s</td><td class="link">sensitive_filter → LOCAL</td></tr>
+        <tr><td>97003</td><td>2</td><td>modeling</td><td><span class="tag p">cloud-openai</span></td><td>2800/1600</td><td>¥1.38</td><td><span class="tag o">是</span></td><td><span class="tag g">成功</span></td><td>8.2s</td><td class="link">priority → CLOUD</td></tr>
+        <tr><td>97005</td><td>2</td><td>seed</td><td><span class="tag b">local-ollama</span></td><td>2400/700</td><td>¥0.00</td><td><span class="tag g">否</span></td><td><span class="tag g">成功</span></td><td>142s</td><td class="link">health:cloud=DOWN → fallback</td></tr>
+        <tr><td>97006</td><td>1</td><td>modeling</td><td><span class="tag b">local-ollama</span></td><td>3000/0</td><td>¥0.00</td><td><span class="tag g">否</span></td><td><span class="tag r">失败</span></td><td>60s</td><td class="link">timeout → 手动 DDL 降级</td></tr>
+        <tr><td>97007</td><td>2</td><td>modeling</td><td><span class="tag b">local-ollama</span></td><td>2000/600</td><td>¥0.00</td><td><span class="tag g">否</span></td><td><span class="tag g">成功</span></td><td>98s</td><td class="link">budget exceeded → 切本地</td></tr>
+        <tr><td>97009</td><td>1</td><td>modules</td><td><span class="tag b">local-ollama</span></td><td>1100/500</td><td>¥0.00</td><td><span class="tag g">否</span></td><td><span class="tag g">成功</span></td><td>71s</td><td class="link">policyOverride → 强制 LOCAL</td></tr>
+        <tr><td>97010</td><td>2</td><td>modules</td><td><span class="tag b">local-ollama</span></td><td>1300/450</td><td>¥0.00</td><td><span class="tag g">否</span></td><td><span class="tag g">成功</span></td><td>88s</td><td class="link">offline → 全本地交付</td></tr>
+      </tbody></table>
+      <div style="font-size:10.5px;color:var(--cg-text-secondary);margin-top:10px">共 10 条 · 展示 7 条 · 点击理由查看完整决策链</div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</body>
+</html>

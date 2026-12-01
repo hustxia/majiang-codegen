@@ -75,6 +75,10 @@ spring:
         classpath:db/h2/V9.32.1__memory_seed.sql,
         classpath:db/h2/V9.33__batch.sql,
         classpath:db/h2/V9.33.1__batch_seed.sql,
+        classpath:db/h2/V9.34__model_route.sql,
+        classpath:db/h2/V9.34.1__model_route_seed.sql,
+        classpath:db/h2/V9.35__workbench.sql,
+        classpath:db/h2/V9.35.1__workbench_seed.sql,
         classpath:db/h2/999_demo_seed.sql
       data-locations: ""
       mode: always

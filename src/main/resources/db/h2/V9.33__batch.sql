@@ -1,7 +1,8 @@
 -- H2 MODE=MySQL 版本（demo 模式用），由 convert_sql_to_h2.py 自动生成
 -- 原始脚本: docs/sql/V9.33__batch.sql
 -- 转换记录:
--- [透传] ALTER 语句
+-- [丢弃] information_schema 条件语句/诊断 SELECT
+-- [条件DDL] ADD COLUMN IF NOT EXISTS gen_table version
 
 CREATE TABLE IF NOT EXISTS `gen_batch_job` (
   id BIGINT NOT NULL,
@@ -95,4 +96,6 @@ CREATE TABLE IF NOT EXISTS `gen_batch_idempotency` (
 
 COMMENT ON TABLE `gen_batch_idempotency` IS '批量操作幂等记录';
 
-ALTER TABLE gen_table ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本';
+ALTER TABLE `gen_table` ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 0;
+
+COMMENT ON COLUMN `gen_table`.`version` IS '乐观锁版本';

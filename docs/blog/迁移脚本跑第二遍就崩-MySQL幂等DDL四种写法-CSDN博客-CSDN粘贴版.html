@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>迁移脚本跑第二遍就崩？MySQL 幂等 DDL 的四种写法（Spring Boot 3 实战）</title>
+<style>
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+       font-size: 15px; line-height: 1.85; color: #333; max-width: 860px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 26px; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
+h2 { font-size: 21px; margin-top: 34px; color: #2c3e50; border-left: 4px solid #4f46e5; padding-left: 10px; }
+h3 { font-size: 17px; color: #34495e; }
+img { border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin: 12px 0; }
+blockquote { background: #f6f8ff; border-left: 4px solid #818cf8; padding: 10px 16px; color: #555; margin: 16px 0; }
+code { background: #f4f4f5; padding: 2px 6px; border-radius: 4px; color: #c7254e; font-size: 13px; }
+pre { background: #1e1e2f; color: #e8e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: transparent; color: inherit; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
+th { background: #eef2ff; }
+.tip { background: #fffbeb; border: 1px solid #fde68a; padding: 12px 16px; border-radius: 8px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="tip">📋 使用说明：全选本页内容（Ctrl+A）→ 复制（Ctrl+C）→ 粘贴到 CSDN 文章编辑器。图片为 base64 内嵌，粘贴后会自动转存到 CSDN 图床；若未自动转存，请改用 Markdown 版并手动上传 images 目录下的截图。</div>
+<h1 id="mysql-ddl-spring-boot-3">迁移脚本跑第二遍就崩？MySQL 幂等 DDL 的四种写法（Spring Boot 3 实战）</h1>
+<blockquote>
+<p><strong>代码仓库</strong>：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star ⭐）
+<strong>在线演示</strong>：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装任何东西）</p>
+</blockquote>
+<p>CSDN 热榜上《Codex 实现生产级服务迁移实战》挂着 1.2 万热度，"迁移/上线"永远是一线开发者的高频痛点。但很多文章讲的是<strong>服务迁移</strong>，很少有人讲一个更琐碎、更常炸的东西：<strong>数据库迁移脚本的幂等性</strong>。</p>
+<p>先讲两个真实翻车现场，都来自我维护的开源项目「码匠 CodeGen」：</p>
+<ol>
+<li>CI 里一条冒烟测试会把 <code>docs/sql/*.sql</code> 在同一个库上<strong>连跑两遍</strong>验证幂等。V9.33 新加的批量建表脚本用了裸 <code>CREATE TABLE</code>，第二遍直接 <code>Table 'gen_batch_job' already exists</code>，CI 挂了。</li>
+<li>同一批脚本里的种子数据用固定 ID 裸 <code>INSERT</code>，第二遍 <code>Duplicate entry '9601' for key 'PRIMARY'</code>。修完第一个又挂第二个。</li>
+</ol>
+<p>更隐蔽的第三种：<strong>H2 测试库全绿，本机 MySQL 真库却报 <code>Table 'gen_polish_rule' doesn't exist</code></strong>——因为新 DDL 只写进了 <code>docs/sql</code> 和 H2 副本，开发环境从没执行过。</p>
+<p>这三个坑本质是一回事：<strong>迁移脚本被当成了"只跑一次的一次性脚本"来写，但现实里它会被跑第二遍、第三遍，在不同库上跑</strong>。这篇把四种幂等写法和一条"双库一致性"纪律完整拆开，代码全部来自真实提交。</p>
+<hr />
+<h2 id="_1">一、先立规矩：为什么"跑两遍"是必测项</h2>
+<p>我们的空库冒烟脚本 <code>scripts/smoke-fresh-db.mjs</code> 默认做这件事：</p>
+<pre class="codehilite"><code class="language-js">/**
+ * 做什么：在一个全新空 schema 上按文件名顺序执行 docs/sql/*.sql（默认跑两遍，
+ *         第二遍验证幂等——裸 ADD COLUMN / 重复建表会立刻现形）
+ */
+executed = runAllScripts(1)   // 第一遍：空库全量执行
+if (TWICE) {
+  const again = runAllScripts(2)  // 第二遍：同一个库再跑一遍
+}
+</code></pre>
+
+<p>这不是洁癖。现实里脚本会在这些场景被重复执行：</p>
+<ul>
+<li>CI 的第二次运行、失败重试流水线；</li>
+<li>开发机拉新代码后"保险起见全跑一遍"；</li>
+<li>同库多 schema（<code>gen_platform</code> 和 <code>gen_platform_test</code>）各自初始化；</li>
+<li>回滚后重新部署。</li>
+</ul>
+<p><strong>幂等不是"优雅"，是能不能重跑的底线</strong>。这条规矩帮我们抓到过四个历史坑（V2.0 <code>mask_type</code>、V6.1 <code>flow_engine</code>、V6.3 <code>pay_enabled</code>、V6.8 <code>app_name</code>），V9.33 又新增两个。</p>
+<h2 id="create-table-if-not-exists">二、写法一：建表用 <code>CREATE TABLE IF NOT EXISTS</code></h2>
+<p>最简单的一层。裸 <code>CREATE TABLE</code> 改成：</p>
+<pre class="codehilite"><code class="language-sql">-- ❌ 第一遍能过，第二遍 Table already exists
+CREATE TABLE gen_batch_job (...);
+
+-- ✅ 两遍都过
+CREATE TABLE IF NOT EXISTS gen_batch_job (
+  id              BIGINT       NOT NULL COMMENT '主键',
+  batch_no        VARCHAR(64)  NOT NULL COMMENT '批号',
+  ...
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_batch_no (batch_no),
+  UNIQUE KEY uk_idem (idempotency_key, fingerprint)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='批量操作批次主表';
+</code></pre>
+
+<p><strong>边界要说清</strong>：<code>IF NOT EXISTS</code> 只保证"不报错"，<strong>不保证表结构一致</strong>。如果第一遍之后你改了字段定义，第二遍不会补列——它看到表存在就跳过了。所以它是"防重跑崩溃"的底线，不是"版本升级"的方案。要改结构，新开一个版本的 DDL。</p>
+<h2 id="mysql-add-column-if-not-exists">三、写法二：加列——MySQL 不支持 <code>ADD COLUMN IF NOT EXISTS</code></h2>
+<p>这是四种写法里最值得记的一条。<strong>MySQL 8.0 至今不支持 <code>ALTER TABLE ... ADD COLUMN IF NOT EXISTS</code></strong>（PostgreSQL 支持），写上去直接语法错误。</p>
+<p>我们的做法是查 <code>information_schema.COLUMNS</code>，用动态 SQL 包一层：</p>
+<pre class="codehilite"><code class="language-sql">-- 只新增列，不改既有列语义；MySQL 不支持 ADD COLUMN IF NOT EXISTS，
+-- 按 information_schema 判定保证二遍执行幂等
+SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS
+           WHERE TABLE_SCHEMA = DATABASE()
+             AND TABLE_NAME = 'gen_table'
+             AND COLUMN_NAME = 'version');
+SET @s := IF(@c = 0,
+  'ALTER TABLE gen_table ADD COLUMN version INT NOT NULL DEFAULT 0 COMMENT ''乐观锁版本''',
+  'SELECT 1');
+PREPARE stmt FROM @s;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+</code></pre>
+
+<p>四个细节：</p>
+<ol>
+<li><code>TABLE_SCHEMA = DATABASE()</code> 不能省，否则多库环境下会误判别的库的同名表；</li>
+<li>字符串里的单引号要<strong>双写</strong>（<code>''乐观锁版本''</code>），这是动态 SQL 最常见的语法坑；</li>
+<li>列已存在时执行 <code>SELECT 1</code> 占位——<code>PREPARE</code> 必须有语句，空的 <code>@s</code> 会报错；</li>
+<li><code>DEALLOCATE PREPARE</code> 别忘了，同一个连接里重复 PREPARE 同名 statement 会冲突。</li>
+</ol>
+<p><strong>H2 侧不一样</strong>：H2 的 MySQL 兼容模式支持 <code>ADD COLUMN IF NOT EXISTS</code>，副本脚本直接用：</p>
+<pre class="codehilite"><code class="language-sql">ALTER TABLE gen_table ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 0;
+</code></pre>
+
+<p>这就是双库最麻烦的地方：<strong>同一个语义，两边写法不同</strong>。我们用一个 <code>convert_sql_to_h2.py</code> 从 <code>docs/sql</code> 生成 H2 副本，转换记录写在文件头，人工只维护 MySQL 真源。</p>
+<h2 id="insert-ignore">四、写法三：种子数据用 <code>INSERT IGNORE</code></h2>
+<p>DDL 幂等了，DML 又会炸。种子脚本里的数据用了固定 ID（9601、9602……），第二遍撞主键：</p>
+<pre class="codehilite"><code class="language-sql">-- ❌ Duplicate entry '9601' for key 'PRIMARY'
+INSERT INTO gen_batch_job (id, batch_no, ...) VALUES (9601, 'B20261130...', ...);
+
+-- ✅ 已存在就跳过
+INSERT IGNORE INTO gen_batch_job (id, batch_no, ...) VALUES (9601, 'B20261130...', ...);
+</code></pre>
+
+<p><code>INSERT IGNORE</code> 会把主键/唯一键冲突降级为警告而不是错误——对种子数据正合适：<strong>重复跑不报错，也不会把数据改坏</strong>。</p>
+<p>替代方案是 <code>INSERT ... ON DUPLICATE KEY UPDATE</code>，但种子数据的语义是"补齐"不是"覆盖"，用 IGNORE 更安全：如果有人在本机改过种子行，重跑不会把他的修改冲掉。</p>
+<p><strong>注意</strong>：<code>INSERT IGNORE</code> 也会吞掉其他类型的错误（比如 NOT NULL 字段写了 NULL），所以种子脚本上线前仍要第一遍全量验证，别拿 IGNORE 当遮羞布。</p>
+<h2 id="_2">五、写法四：版本号按数字段排序，别按文件名字符串</h2>
+<p><code>docs/sql</code> 里的文件名有三种形态：<code>V9.21__*.sql</code>、<code>V9.21.1__*.sql</code>、<code>V9.30__*.sql</code>。按字符串排序，<code>V9.21.1</code> 会排在 <code>V9.21</code> 后面是对的，但 <code>V9.9</code> 会排在 <code>V9.30</code> 后面——<strong>字符串排序和语义排序不一致</strong>。</p>
+<p>CI 里的排序函数（<code>verify.yml</code>）按数字段拆开比较：</p>
+<pre class="codehilite"><code class="language-python">def version_key(p):
+    m = re.match(r'V(\d+(?:\.\d+)*)', p.name)
+    # V9.21.1 → [9, 21, 1]；V9.30 → [9, 30]；非版本文件 → [999]
+    return ([int(x) for x in m.group(1).split('.')] if m else [999], p.name)
+
+files = sorted(Path('docs/sql').glob('*.sql'), key=version_key)
+</code></pre>
+
+<p><strong>为什么这条也算幂等的一部分</strong>：如果执行顺序不稳定，不同机器上脚本跑的顺序不同，补丁版本（<code>V9.21.1</code>）跑到主版本（<code>V9.30</code>）之后，结果就不一致了——表面看是"顺序问题"，实际破坏的是可重复执行的前提。</p>
+<h2 id="h2">六、比幂等更隐蔽的坑：H2 全绿 ≠ 真库可用</h2>
+<p>第四种坑不属于"跑第二遍"，但和迁移脚本直接相关，而且代价最大。</p>
+<p>我们给后处理引擎加 V9.31 的规则表时，DDL 写进了 <code>docs/sql</code> 和 H2 副本，单测和冒烟全绿。结果本机真库调用 <code>/gen/polish/rules</code> 直接 500：</p>
+<pre class="codehilite"><code>Table 'gen_platform.gen_polish_rule' doesn't exist
+</code></pre>
+
+<p><strong>H2 测试库是启动时按 <code>application-h2.yml</code> 的 schema-locations 现建的，而开发机的 MySQL 真库是历史遗留的，没人跑新 DDL</strong>。我们把它记成坑库 N+20：新版本 DDL 只进 H2 没进本地 MySQL 旧库。</p>
+<p>排查方法很机械——拿 <code>information_schema</code> 做三方对照：</p>
+<pre class="codehilite"><code class="language-sql">-- 真库里有哪些表
+SELECT TABLE_NAME FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'gen_platform' AND TABLE_NAME LIKE 'gen_%';
+
+-- DDL 里定义了哪些表（grep）
+grep -h -oE 'CREATE TABLE (IF NOT EXISTS )?\`?gen_[a-z_]+' docs/sql/V*.sql
+
+-- 两边做差集，缺的表就是要补执行的 DDL
+</code></pre>
+
+<p>我们的纪律是：<strong>新增表/列的版本，必须在真库跑一次 information_schema 对照</strong>。CI 的 H2 冒烟再绿，也替代不了这一步。</p>
+<h2 id="_3">七、一张表总结四种写法</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>MySQL 写法</th>
+<th>H2 写法</th>
+<th>坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建新表</td>
+<td><code>CREATE TABLE IF NOT EXISTS</code></td>
+<td>同</td>
+<td>只防重跑崩溃，不校验结构一致</td>
+</tr>
+<tr>
+<td>加新列</td>
+<td><code>information_schema</code> 判定 + <code>PREPARE</code> 动态 SQL</td>
+<td><code>ADD COLUMN IF NOT EXISTS</code></td>
+<td>MySQL 不支持 IF NOT EXISTS；字符串双写单引号</td>
+</tr>
+<tr>
+<td>种子数据</td>
+<td><code>INSERT IGNORE</code></td>
+<td>同</td>
+<td>会吞掉 NOT NULL 等其他错误</td>
+</tr>
+<tr>
+<td>执行顺序</td>
+<td>按数字段 <code>version_key</code> 排序</td>
+<td>同</td>
+<td>字符串排序会把 V9.9 排到 V9.30 后面</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_4">结语：把"跑两遍"写进发布清单</h2>
+<p>四种写法本身都不难，难的是<strong>纪律</strong>：</p>
+<ul>
+<li>每个新版本 DDL 写完，本地先在同一库连跑两遍；</li>
+<li><code>docs/sql</code> 和 <code>db/h2</code> 副本版本号集合必须一致，缺一边就是 N+20 的温床；</li>
+<li>新版本上线前，拿真库 <code>information_schema</code> 和 DDL 清单做一次差集；</li>
+<li>CI 的第二遍冒烟不许 <code>--no-twice</code> 跳过（这个开关只是调试用）。</li>
+</ul>
+<p>这套规矩建起来之后，V9.33 那两个连续 CI 失败就不会再发生——而"迁移脚本能重跑"带来的最大好处不是优雅，是<strong>你敢在周五下午发版</strong>。</p>
+<hr />
+<h2 id="_5">如果这个项目帮到了你</h2>
+<ul>
+<li><strong>点个 Star</strong> ⭐：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD</li>
+<li><strong>国内克隆</strong>：直接用 Gitee 镜像：<code>git clone https://gitee.com/hustxiayuhong/CodeGen.git</code></li>
+<li><strong>先看效果再决定</strong>：<a href="https://hustxia.github.io/majiang-codegen/">在线演示</a> 展示真实生成系统的首页与数据看板</li>
+<li><strong>遇到问题</strong>：提 <a href="https://github.com/hustxia/majiang-codegen/discussions">Discussions</a> 或 Issue，我会回复</li>
+</ul>
+</body>
+</html>
