@@ -169,7 +169,18 @@ function shutdown(code) {
     const value = (rawVal ?? opts.token).trim()
     let host = 'localhost'
     try { host = new URL(opts.app).hostname } catch { /* keep default */ }
-    await send('Network.setCookie', { name, value, domain: host, path: '/', httpOnly: false, secure: false })
+    if (name.startsWith('ls:')) {
+      // 生成物 Vue3 前端从 localStorage 读 token（axios 拦截器转 Bearer 头），
+      // cookie 注入无效。先导航到目标源，写入 localStorage 后二次导航生效。
+      await send('Page.navigate', { url: opts.app.replace(/\/+$/, '') + '/' })
+      await sleep(1200)
+      const key = name.slice(3).trim()
+      await send('Runtime.evaluate', {
+        expression: `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)})`
+      })
+    } else {
+      await send('Network.setCookie', { name, value, domain: host, path: '/', httpOnly: false, secure: false })
+    }
   }
 
   // path 自动补前导 /（坑库 MSYS_NO_PATHCONV：Windows 传参时 --path 值不被 Git Bash 改写）

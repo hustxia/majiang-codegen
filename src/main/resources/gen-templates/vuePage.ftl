@@ -1026,7 +1026,8 @@ export default {
       this.loading = true
       try {
         const res = await get${className}List(this.query)
-        this.list = res.data.records || []
+        // api 层 get${className}List 以 toPageData 包装：data 里是 {list,total}，不是 MP 原始 {records,total}
+        this.list = res.data.list || res.data.records || []
         this.total = res.data.total || 0
       } catch (e) {
         this.list = []
