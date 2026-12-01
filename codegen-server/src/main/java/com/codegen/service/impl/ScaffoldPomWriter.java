@@ -242,6 +242,13 @@ final class ScaffoldPomWriter {
      * Boot 3.2.5 + cloud 2023.0.1 + alibaba 2023.0.1.0）与 gateway 模块条目。
      */
     static String pomMultiParent(String appName, String project, String pkg, String stem, String backendModule, boolean micro, boolean activiti, boolean payEnabled) {
+        return pomMultiParent(appName, project, pkg, stem, backendModule, micro, activiti, payEnabled, false, false);
+    }
+
+    /** V9.31：cloudOn/txOn 时追加 tracing/seata/resilience4j 版本属性与 BOM；缺省（两 false）输出与旧版逐字节一致。 */
+    static String pomMultiParent(String appName, String project, String pkg, String stem, String backendModule,
+                                 boolean micro, boolean activiti, boolean payEnabled,
+                                 boolean cloudOn, boolean txOn) {
         String gatewayModule = micro
                 ? "        <module>" + stem + "-gateway</module>\n" : "";
         // V6.1 Activiti 8 制品不在 Maven 中央仓库（7.1.x 起），产物 pom 必须自带 Alfresco 仓库声明
@@ -259,6 +266,13 @@ final class ScaffoldPomWriter {
         String cloudProps = micro
                 ? "        <spring-cloud.version>2023.0.1</spring-cloud.version>\n"
                 + "        <spring-cloud-alibaba.version>2023.0.1.0</spring-cloud-alibaba.version>\n" : "";
+        // V9.31：全家桶/分布式事务依赖版本属性（cloudOn/txOn 才追加，缺省零 diff）
+        if (cloudOn) {
+            cloudProps += "        <resilience4j.version>2.2.0</resilience4j.version>\n";
+        }
+        if (txOn) {
+            cloudProps += "        <seata.version>2.0.0</seata.version>\n";
+        }
         // V6.3 支付 SDK 版本属性（BOM 统一管理；两 SDK 均中央仓库直供）
         String payProps = payEnabled
                 ? "        <wechatpay.version>0.2.14</wechatpay.version>\n"

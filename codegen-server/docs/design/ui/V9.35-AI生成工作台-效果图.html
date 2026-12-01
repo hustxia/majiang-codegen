@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V9.35 AI 生成工作台 · 效果图（屏1 Dashboard / 屏12 编排 / 屏13 协作 / License）</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.shot-title{font-size:15px;font-weight:700;margin:26px 0 4px}.shot-title b{color:var(--cg-primary)}
+.shot-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-bottom:10px}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:720px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0;display:flex;flex-direction:column}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.side-foot{margin-top:auto;padding:10px 18px;font-size:10px;color:#8292b8;border-top:1px solid #2a3856}
+.side-foot .ed{background:#7b43d6;color:#fff;font-size:9px;padding:1px 6px;border-radius:3px;margin-right:6px}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.page-title{font-size:18px;font-weight:700}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.btn.warn{background:var(--cg-warning);color:#fff;border-color:var(--cg-warning)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.blue{color:var(--cg-primary)}.stat .v.warn{color:var(--cg-warning)}.stat .v.purple{color:#7b43d6}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.p{background:#f1ebfd;color:#7b43d6}.tag.gray{background:#f0f2f6;color:#79839b}
+.human-badge{background:#fff7e8;color:#b7791f;border:1px solid #ecd9a8;font-size:9px;padding:1px 6px;border-radius:3px;margin-left:5px;vertical-align:1px}
+.panel{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:14px;margin-bottom:14px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel-h .t{font-weight:700;font-size:13px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:12px}
+th{color:var(--cg-text-secondary);font-weight:600;font-size:11px;background:#f9fbfe}
+.pipe-v{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.pv-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv-node{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.pv-node.wait{opacity:.62}
+.pv-node .pn-st{flex-shrink:0}
+.pv-node .pn-t{font-weight:700;font-size:12.5px}
+.pv-node .pn-d{color:var(--cg-text-secondary);font-size:11px;margin-top:2px}
+.logbox{background:#141b2e;color:#9fb2d8;font-family:Consolas,Menlo,monospace;font-size:11px;border-radius:6px;padding:12px 14px;line-height:1.9}
+.logbox .k{color:#5ea0ff}.logbox .s{color:#67c893}
+.cmt{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--cg-border-light)}
+.cav{width:30px;height:30px;border-radius:8px;flex-shrink:0}
+.cwho{font-weight:600;font-size:12px}.ctime{color:var(--cg-text-secondary);font-weight:400;font-size:10.5px;margin-left:6px}
+.cquote{background:#f6f8fd;border-left:3px solid var(--cg-primary);border-radius:0 4px 4px 0;padding:6px 10px;font-family:Consolas,monospace;font-size:11px;color:var(--cg-text-regular);margin:5px 0}
+.ctext{font-size:12px;color:var(--cg-text-regular)}
+.mention{color:var(--cg-primary);font-weight:600}
+.lic-card{display:flex;gap:14px;align-items:center}
+.lic-big{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#7b43d6,#3d6df5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="shot-title"><b>屏 1</b>　工作台 Dashboard <span class="tag b">V9.35 · 第10期</span></div>
+<div class="shot-desc">统计卡全部来自真实底表：累计系统数=gen_pipeline(success)、门禁一次通过率=编排运行口径、复用率=SUCCESS 运行 min/max(man_day_used)。资产健康五行各有真实来源。</div>
+<div class="browser"><div class="bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><div class="url">http://localhost:9530/gen/workbench</div></div>
+<div class="app">
+<aside class="side">
+<div class="logo">码匠生成器<small>V9.35 · AI 生成工作台</small></div>
+<div class="grp">总览</div><a class="on" href="#">工作台</a>
+<div class="grp">生成</div><a href="#">生成向导 SDD</a><a href="#">规格对账</a><a href="#">范式市场</a><a href="#">流水线</a>
+<div class="grp">质量</div><a href="#">护栏规则</a><a href="#">质量门禁</a><a href="#">后处理引擎</a><a href="#">验收巡检</a>
+<div class="grp">工作台</div><a href="#">全流程编排</a><a href="#">团队协作</a><a href="#">授权管理</a>
+<div class="side-foot"><span class="ed">企业版</span>授权至 2027-06-30<br>席位 3/5 · 本地模型已连接</div>
+</aside>
+<div class="main">
+<div class="crumb">工作台 / <b>总览</b></div>
+<div class="stats">
+<div class="stat"><div class="k">累计生成系统数</div><div class="v blue">13</div><div class="sub">↑ 2 本月 · gen_pipeline success</div></div>
+<div class="stat"><div class="k">流水线成功率</div><div class="v ok">19.4<small>%</small></div><div class="sub">13 / 67 · 全历史口径</div></div>
+<div class="stat"><div class="k">门禁一次通过率</div><div class="v purple">50<small>%</small></div><div class="sub">已完成编排运行口径</div></div>
+<div class="stat"><div class="k">复用率（人日比）</div><div class="v warn">60<small>%</small></div><div class="sub">目标 ≤60% · 9/15 人日</div></div>
+</div>
+<div class="two-col">
+<div class="panel">
+<div class="panel-h"><span class="t">最近编排运行</span><a class="btn pri" href="#">进入全流程编排 →</a></div>
+<table>
+<tr><th>运行</th><th>项目</th><th>当前阶段</th><th>门禁</th><th>状态</th></tr>
+<tr><td>网格化事件处置 · 出厂编排</td><td>默认系统</td><td>质量门禁</td><td><span class="tag r">2 阻断</span></td><td><span class="tag o">待人工复核</span></td></tr>
+<tr><td>种植季核算 · 交付编排</td><td>默认系统</td><td>已完成</td><td><span class="tag g">通过</span></td><td><span class="tag g">交付</span></td></tr>
+</table>
+</div>
+<div class="panel">
+<div class="panel-h"><span class="t">资产健康</span></div>
+<table>
+<tr><th>资产</th><th>规模</th><th>来源</th></tr>
+<tr><td>行业范式包</td><td>4 包</td><td><span class="tag gray">gen_industry_paradigm</span></td></tr>
+<tr><td>护栏规则</td><td>4 行业 28 条</td><td><span class="tag gray">gen_guardrail_rule</span></td></tr>
+<tr><td>项目记忆</td><td>25 条</td><td><span class="tag gray">gen_memory_item</span></td></tr>
+<tr><td>MCP 调用</td><td>0 次 / 成功率 --</td><td><span class="tag gray">gen_mcp_call_log</span></td></tr>
+<tr><td>质量报告</td><td>10 份</td><td><span class="tag gray">gen_quality_report</span></td></tr>
+</table>
+</div>
+</div>
+</div>
+</div></div>
+
+<div class="shot-title"><b>屏 12</b>　全流程编排 · 运行视图 <span class="tag b">V9.35 · 第10期</span></div>
+<div class="shot-desc">1-9 期能力集大成：spec → 护栏 → 生成 → 后处理 → 门禁 → 巡检 → 对账 → 签名；三个人工卡点（护栏确认/门禁复核/验收签名）用「人工卡点」徽标醒目标出，卡点处引擎暂停等人工。</div>
+<div class="browser"><div class="bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><div class="url">http://localhost:9530/gen/workbench/run/9605 — 网格化事件处置 · 出厂编排</div></div>
+<div class="app">
+<aside class="side">
+<div class="logo">码匠生成器<small>V9.35 · AI 生成工作台</small></div>
+<div class="grp">总览</div><a href="#">工作台</a>
+<div class="grp">生成</div><a href="#">生成向导 SDD</a><a href="#">规格对账</a><a href="#">范式市场</a><a href="#">流水线</a>
+<div class="grp">质量</div><a href="#">护栏规则</a><a href="#">质量门禁</a><a href="#">后处理引擎</a><a href="#">验收巡检</a>
+<div class="grp">工作台</div><a class="on" href="#">全流程编排</a><a href="#">团队协作</a><a href="#">授权管理</a>
+<div class="side-foot"><span class="ed">企业版</span>编排引擎 · 8 步 · 3 卡点</div>
+</aside>
+<div class="main">
+<div class="topbar"><span class="crumb">全流程编排 / <b>运行视图</b></span><span class="tag b">步骤 5 / 8</span><span style="flex:1"></span><a class="btn" href="#">停 止</a><a class="btn pri" href="#">推 进 ▸</a></div>
+<div class="pipe-v">
+<div class="pv-row">
+<div class="pv-node"><span class="tag g">✓ 2.1s</span><div><div class="pn-t">① Spec 工件链</div><div class="pn-d">spec v6 草案 · tasks 12 项 · 非目标 3 项</div></div></div>
+<div class="pv-node"><span class="tag g">✓ 已确认</span><div><div class="pn-t">② 领域护栏<span class="human-badge">人工卡点 1</span></div><div class="pn-d">拦截 2 次 · 冲突修正 1 次</div></div></div>
+</div>
+<div class="pv-row">
+<div class="pv-node wait"><span class="tag gray">跳过</span><div><div class="pn-t">③ 生成执行</div><div class="pn-d">未关联流水线（对存量表跑质量链）</div></div></div>
+<div class="pv-node"><span class="tag g">✓ 88% / 79%</span><div><div class="pn-t">④ 后处理</div><div class="pn-d">枚举 18 · 关联 9 · 三处同步一致</div></div></div>
+</div>
+<div class="pv-row">
+<div class="pv-node" style="border-color:#ecd9a8;background:#fffdf5"><span class="tag o">待复核</span><div><div class="pn-t">⑤ 质量门禁<span class="human-badge">人工卡点 2</span></div><div class="pn-d">确定性扫描完成：2 阻断 3 警告 → 放行需填备注</div></div></div>
+<div class="pv-node wait"><span class="tag gray">等待</span><div><div class="pn-t">⑥ 截图验收</div><div class="pn-d">门禁复核通过后自动触发巡检</div></div></div>
+</div>
+<div class="pv-row">
+<div class="pv-node wait"><span class="tag gray">等待</span><div><div class="pn-t">⑦ Converge 对账</div><div class="pn-d">目标：Converged</div></div></div>
+<div class="pv-node wait"><span class="tag gray">等待</span><div><div class="pn-t">⑧ 验收签名<span class="human-badge">人工卡点 3</span></div><div class="pn-d">人工确认后交付</div></div></div>
+</div>
+</div>
+<div class="panel">
+<div class="panel-h"><span class="t">阶段日志摘要</span><span class="tag gray">轮询刷新</span></div>
+<div class="logbox">
+<span class="k">[spec]</span> spec v6 draft loaded · tasks=12 · non-goals=3
+<span class="k">[guardrail]</span> evaluate done: <span class="s">2 blocking, 1 conflict-fixed</span> → human confirmed
+<span class="k">[polish]</span> enum hit 88% (18) · ref hit 79% (9) · three-way sync ok
+<span class="k">[gate]</span> deterministic scan done: <span class="s">2 blocking, 3 warning</span> → WAIT_GATE（人工复核中）
+</div>
+<div style="margin-top:10px;display:flex;gap:8px">
+<a class="btn pri" href="#">放行（填备注）</a><a class="btn warn" href="#">驳回</a><a class="btn" href="#">查看门禁报告</a>
+</div>
+</div>
+</div>
+</div></div>
+
+<div class="shot-title"><b>屏 13</b>　团队协作评审 <span class="tag b">V9.35 · 第10期</span></div>
+<div class="shot-desc">评审意见行级引用代码、@人，一键把 OPEN 反馈汇总回发 Agent（状态转 SENT 落 agent_reply）；成员与角色管理 + 席位联动 License。</div>
+<div class="browser"><div class="bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><div class="url">http://localhost:9530/gen/review — 网格化事件处置 · 出厂编排</div></div>
+<div class="app">
+<aside class="side">
+<div class="logo">码匠生成器<small>V9.35 · AI 生成工作台</small></div>
+<div class="grp">总览</div><a href="#">工作台</a>
+<div class="grp">生成</div><a href="#">生成向导 SDD</a><a href="#">规格对账</a><a href="#">范式市场</a><a href="#">流水线</a>
+<div class="grp">质量</div><a href="#">护栏规则</a><a href="#">质量门禁</a><a href="#">后处理引擎</a><a href="#">验收巡检</a>
+<div class="grp">工作台</div><a href="#">全流程编排</a><a class="on" href="#">团队协作</a><a href="#">授权管理</a>
+<div class="side-foot"><span class="ed">企业版</span>席位 3/5 · 角色：评审</div>
+</aside>
+<div class="main">
+<div class="topbar"><span class="crumb">团队协作 / <b>评审流</b></span><span class="tag o">2 条待处理</span><span style="flex:1"></span><a class="btn pri" href="#">回发 Agent 重跑（2 项反馈）</a></div>
+<div class="panel">
+<div class="panel-h"><span class="t">评审流 · 事件派遣模块</span><span class="tag gray">运行：网格化事件处置</span></div>
+<div class="cmt">
+<div class="cav" style="background:linear-gradient(135deg,#3d6df5,#18a058)"></div>
+<div style="flex:1">
+<div class="cwho">王工 <span class="ctime">10:02 · 评审</span></div>
+<div class="cquote">DispatchServiceImpl.java:45　if (urgent == 2) { … }</div>
+<div class="ctext">紧急程度判断用了魔法数字，建议引用 <span class="mention">@张工</span> 定的枚举。另外这块反馈请 Agent 按<b>坑库 #08</b> 重构。</div>
+</div>
+</div>
+<div class="cmt">
+<div class="cav" style="background:linear-gradient(135deg,#e6a23c,#e05252)"></div>
+<div style="flex:1">
+<div class="cwho">张工 <span class="ctime">10:05 · 评审</span></div>
+<div class="ctext">确认。补充：派遣超时提醒的时间阈值应放进 <span class="mention">constitution.md</span>，跨会话生效，别再硬编码了。</div>
+</div>
+</div>
+<div class="cmt">
+<div class="cav" style="background:linear-gradient(135deg,#7b43d6,#3d6df5)"></div>
+<div style="flex:1">
+<div class="cwho">工作台Agent <span class="ctime">10:06 · 自动</span> <span class="tag p">AGENT</span></div>
+<div class="ctext">已收到 2 项反馈：① 按 #08 重构魔法数字 → 枚举引用（预计 1 个任务）② 超时阈值写入 constitution.md 并注入后续生成。点击「回发 Agent 重跑」执行。</div>
+</div>
+</div>
+</div>
+<div class="panel">
+<div class="panel-h"><span class="t">成员与角色</span><a class="btn" href="#">+ 新增成员</a></div>
+<table>
+<tr><th>成员</th><th>角色</th><th>权限</th><th>本月活动</th></tr>
+<tr><td>林工</td><td><span class="tag p">负责人</span></td><td>全部 + 验收签名</td><td>6 系统交付</td></tr>
+<tr><td>王工</td><td><span class="tag b">评审</span></td><td>评审 + 反馈回发</td><td>47 条评论</td></tr>
+<tr><td>张工</td><td><span class="tag b">评审</span></td><td>评审 + 规则维护</td><td>31 条评论 · 3 规则</td></tr>
+</table>
+</div>
+</div>
+</div></div>
+
+<div class="shot-title"><b>屏 14</b>　授权管理 License <span class="tag b">V9.35 · 第10期</span></div>
+<div class="shot-desc">企业授权卡（到期日/席位/功能清单）+ 激活新授权；过期自动 EXPIRED 徽标，席位 used 与成员数联动。</div>
+<div class="browser"><div class="bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><div class="url">http://localhost:9530/gen/license</div></div>
+<div class="app">
+<aside class="side">
+<div class="logo">码匠生成器<small>V9.35 · AI 生成工作台</small></div>
+<div class="grp">总览</div><a href="#">工作台</a>
+<div class="grp">生成</div><a href="#">生成向导 SDD</a><a href="#">规格对账</a><a href="#">范式市场</a><a href="#">流水线</a>
+<div class="grp">质量</div><a href="#">护栏规则</a><a href="#">质量门禁</a><a href="#">后处理引擎</a><a href="#">验收巡检</a>
+<div class="grp">工作台</div><a href="#">全流程编排</a><a href="#">团队协作</a><a class="on" href="#">授权管理</a>
+<div class="side-foot"><span class="ed">企业版</span>授权至 2027-06-30</div>
+</aside>
+<div class="main">
+<div class="crumb">工作台 / <b>授权管理</b></div>
+<div class="panel">
+<div class="lic-card">
+<div class="lic-big">PRO</div>
+<div style="flex:1">
+<div class="cwho" style="font-size:14px">企业版 · 码匠科技（演示授权） <span class="tag g">ACTIVE</span></div>
+<div class="pn-d" style="margin-top:4px">密钥 CG-ENT-2026-DEMO-0001 · 签发 2026-12-01 · 授权至 <b>2027-06-30</b>（剩余 211 天）</div>
+<div class="pn-d">席位 3 / 5 · 功能：编排工作台 · 团队协作 · 本地模型路由 · 跨会话记忆</div>
+</div>
+<a class="btn pri" href="#">激活新授权</a>
+</div>
+</div>
+<div class="panel">
+<div class="panel-h"><span class="t">授权历史</span></div>
+<table>
+<tr><th>密钥</th><th>版本</th><th>席位</th><th>到期日</th><th>状态</th></tr>
+<tr><td>CG-ENT-2026-DEMO-0001</td><td>ENTERPRISE</td><td>3 / 5</td><td>2027-06-30</td><td><span class="tag g">ACTIVE</span></td></tr>
+</table>
+</div>
+<div class="panel">
+<div class="panel-h"><span class="t">成员与席位</span><a class="btn" href="#">+ 新增成员</a></div>
+<table>
+<tr><th>成员</th><th>角色</th><th>状态</th></tr>
+<tr><td>林工</td><td><span class="tag p">负责人</span></td><td><span class="tag g">在册</span></td></tr>
+<tr><td>王工</td><td><span class="tag b">评审</span></td><td><span class="tag g">在册</span></td></tr>
+<tr><td>张工</td><td><span class="tag b">评审</span></td><td><span class="tag g">在册</span></td></tr>
+</table>
+</div>
+</div>
+</div></div>
+
+</div>
+</body>
+</html>
