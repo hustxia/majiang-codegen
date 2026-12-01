@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">集成发布联调</span>
       <span class="page-desc">门禁 → 巡检 → 签名三卡点全链路：一条链一次出厂联调，失败停卡留证</span>
       <div class="spacer" />
-      <el-button size="small" icon="el-icon-plus" type="primary" @click="openCreate">发起联调</el-button>
-      <el-button size="small" icon="el-icon-refresh" @click="reload">刷新</el-button>
+      <el-button size="small" type="primary" @click="openCreate"><el-icon><Plus /></el-icon>发起联调</el-button>
+      <el-button size="small" @click="reload"><el-icon><Refresh /></el-icon>刷新</el-button>
     </div>
 
     <!-- 汇总卡：口径与 /gen/release/overview 一致 -->
@@ -39,18 +39,18 @@
       <el-select v-model="query.status" size="small" clearable placeholder="全部" class="sel-sm" @change="loadChains">
         <el-option v-for="(label, key) in CHAIN_STATUS" :key="key" :label="label" :value="key" />
       </el-select>
-      <el-button size="small" icon="el-icon-search" @click="loadChains">查询</el-button>
+      <el-button size="small" @click="loadChains"><el-icon><Search /></el-icon>查询</el-button>
     </el-card>
 
     <el-card shadow="never">
       <el-table :data="chains" size="small" v-loading="loading" border highlight-current-row :row-key="r => r.id">
-        <el-table-column label="链ID" width="80"><template slot-scope="s">#{{ s.row.id }}</template></el-table-column>
+        <el-table-column label="链ID" width="80"><template #default="s">#{{ s.row.id }}</template></el-table-column>
         <el-table-column prop="chainName" label="链名称" min-width="150" show-overflow-tooltip />
         <el-table-column label="链状态" width="100">
-          <template slot-scope="s"><el-tag size="mini" :type="statusTag(s.row.status)">{{ CHAIN_STATUS[s.row.status] || s.row.status }}</el-tag></template>
+          <template #default="s"><el-tag size="mini" :type="statusTag(s.row.status)">{{ CHAIN_STATUS[s.row.status] || s.row.status }}</el-tag></template>
         </el-table-column>
         <el-table-column label="卡点进度" width="230">
-          <template slot-scope="s">
+          <template #default="s">
             <span class="gate-dot" :class="dotClass(s.row, 'gate')" />
             <span class="dot-label">门禁</span>
             <span class="gate-dot" :class="dotClass(s.row, 'inspect')" />
@@ -60,12 +60,12 @@
           </template>
         </el-table-column>
         <el-table-column label="BLOCKER" width="90">
-          <template slot-scope="s"><span :class="s.row.blockerCount ? 'bad' : ''">{{ s.row.blockerCount || 0 }}</span></template>
+          <template #default="s"><span :class="s.row.blockerCount ? 'bad' : ''">{{ s.row.blockerCount || 0 }}</span></template>
         </el-table-column>
         <el-table-column prop="lastMsg" label="最近回显" min-width="220" show-overflow-tooltip />
         <el-table-column prop="createTime" label="创建时间" width="150" />
         <el-table-column label="操作" width="230" fixed="right">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" @click.stop="openDetail(s.row)">详情</el-button>
             <el-button type="text" size="mini" :disabled="terminal(s.row)" @click.stop="gate(s.row)">跑门禁</el-button>
             <el-button type="text" size="mini" :disabled="s.row.status !== 'GATE_PASS' && s.row.status !== 'INSPECT_PASS'" @click.stop="inspect(s.row)">巡检</el-button>
@@ -74,12 +74,12 @@
         </el-table-column>
       </el-table>
       <el-pagination background layout="total, prev, pager, next, sizes" :total="total"
-                     :current-page.sync="query.pageNum" :page-size.sync="query.pageSize"
+                     v-model:current-page="query.pageNum" v-model:page-size="query.pageSize"
                      :page-sizes="[10, 20, 50]" @current-change="loadChains" @size-change="loadChains" class="pager" />
     </el-card>
 
     <!-- 发起联调 -->
-    <el-dialog title="发起联调" :visible.sync="createVisible" width="480px" append-to-body>
+    <el-dialog title="发起联调" v-model="createVisible" width="480px" append-to-body>
       <el-form label-width="90px" size="small">
         <el-form-item label="项目" required>
           <el-select v-model="createForm.projectId" filterable placeholder="选择项目" style="width:100%">
@@ -93,14 +93,14 @@
           <el-input v-model="createForm.tableIds" placeholder="表ID逗号分隔，可空后续补填" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="createVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="creating" @click="doCreate">创建</el-button>
-      </div>
+      </template>
     </el-dialog>
 
     <!-- 链详情：三卡点时间线 -->
-    <el-drawer title="交付链详情" :visible.sync="detailVisible" size="620px" append-to-body>
+    <el-drawer title="交付链详情" v-model="detailVisible" size="620px" append-to-body>
       <div v-if="detail" class="detail-body">
         <div class="detail-head">
           <span class="detail-name">{{ detail.chainName }}</span>
@@ -157,7 +157,7 @@
     </el-drawer>
 
     <!-- 签名 -->
-    <el-dialog title="验收签名" :visible.sync="signVisible" width="460px" append-to-body>
+    <el-dialog title="验收签名" v-model="signVisible" width="460px" append-to-body>
       <el-form label-width="80px" size="small">
         <el-form-item label="结论" required>
           <el-radio-group v-model="signForm.conclusion">
@@ -172,10 +172,10 @@
           <el-input v-model="signForm.signBy" maxlength="64" placeholder="默认 admin" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button size="small" @click="signVisible = false">取消</el-button>
         <el-button size="small" type="primary" :loading="acting" @click="doSign">确认签名</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

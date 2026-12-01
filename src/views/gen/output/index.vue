@@ -9,12 +9,12 @@
 
     <!-- 筛选区 -->
     <el-card shadow="never" class="filter-card">
-      <el-form :inline="true" :model="query" @submit.native.prevent>
+      <el-form :inline="true" :model="query" @submit.prevent>
         <el-form-item label="表名">
-          <el-input v-model="query.tableName" placeholder="请输入表名（模糊）" clearable style="width: 170px" @keyup.enter.native="handleSearch" />
+          <el-input v-model="query.tableName" placeholder="请输入表名（模糊）" clearable style="width: 170px" @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="批次号">
-          <el-input v-model="query.batchNo" placeholder="GEN+yyyyMMddHHmmss" clearable style="width: 200px" @keyup.enter.native="handleSearch" />
+          <el-input v-model="query.batchNo" placeholder="GEN+yyyyMMddHHmmss" clearable style="width: 200px" @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="动作">
           <el-select v-model="query.action" placeholder="全部" clearable style="width: 150px">
@@ -27,52 +27,54 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="handleSearch"><el-icon><Search /></el-icon>查询</el-button>
+          <el-button @click="handleReset"><el-icon><Refresh /></el-icon>重置</el-button>
         </el-form-item>
         <el-form-item style="float: right">
-          <el-button icon="el-icon-data-analysis" @click="openBatches">批次摘要</el-button>
-          <el-button icon="el-icon-s-data" @click="openHealth">健康检查</el-button>
-          <el-button type="warning" icon="el-icon-finished" @click="openVerify">真校验（勾选表）</el-button>
+          <el-button @click="openBatches"><el-icon><DataAnalysis /></el-icon>批次摘要</el-button>
+          <el-button @click="openHealth"><el-icon><DataLine /></el-icon>健康检查</el-button>
+          <el-button type="warning" @click="openVerify"><el-icon><Finished /></el-icon>真校验（勾选表）</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <!-- 台账列表 -->
     <el-card shadow="never">
-      <div slot="header" class="card-header">
-        <span>写盘明细</span>
-        <span class="header-tip">动作：WRITTEN 新建 / OVERWRITTEN 覆盖 / MERGED 合并块 / SKIPPED 跳过 / ERROR 失败 / ROLLBACK 回滚</span>
-      </div>
+      <template #header>
+        <div class="card-header">
+          <span>写盘明细</span>
+          <span class="header-tip">动作：WRITTEN 新建 / OVERWRITTEN 覆盖 / MERGED 合并块 / SKIPPED 跳过 / ERROR 失败 / ROLLBACK 回滚</span>
+        </div>
+      </template>
 
       <el-table v-loading="loading" :data="list" border stripe>
         <el-table-column prop="batchNo" label="批次号" width="175">
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.batchNo }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.batchNo }}</span></template>
         </el-table-column>
         <el-table-column prop="tableName" label="表名" width="130" />
         <el-table-column label="分组" width="90" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="row.fileGroup === 'backend' ? 'primary' : 'success'" size="small">{{ row.fileGroup }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="relPath" label="相对路径" min-width="300" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.relPath }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.relPath }}</span></template>
         </el-table-column>
         <el-table-column label="动作" width="130" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tooltip :disabled="!row.message" :content="row.message" placement="top">
               <el-tag :type="actionTagType(row.action)" size="small">{{ row.action }}</el-tag>
             </el-tooltip>
           </template>
         </el-table-column>
         <el-table-column label="字节数" width="90" align="right">
-          <template slot-scope="{ row }">{{ row.fileSize || '—' }}</template>
+          <template #default="{ row }">{{ row.fileSize || '—' }}</template>
         </el-table-column>
         <el-table-column label="MD5" width="140" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.md5 || '—' }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.md5 || '—' }}</span></template>
         </el-table-column>
         <el-table-column label="备份" width="80" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tooltip :disabled="!row.backupPath" :content="row.backupPath" placement="top">
               <el-tag v-if="row.backupPath" type="success" size="mini" effect="plain">可回滚</el-tag>
               <span v-else class="header-tip">—</span>
@@ -90,17 +92,17 @@
         :total="total"
         :page-sizes="[10, 20, 50]"
         :page-size="query.size"
-        :current-page.sync="query.page"
+        v-model:current-page="query.page"
         @size-change="handleSizeChange"
         @current-change="fetchList"
       />
     </el-card>
 
     <!-- 批次摘要 -->
-    <el-dialog title="批次摘要（按批次汇总写盘台账）" :visible.sync="batchesVisible" width="1080px" top="5vh">
+    <el-dialog title="批次摘要（按批次汇总写盘台账）" v-model="batchesVisible" width="1080px" top="5vh">
       <el-table v-loading="batchesLoading" :data="batches" border stripe size="small">
         <el-table-column prop="batchNo" label="批次号" width="175">
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.batchNo }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.batchNo }}</span></template>
         </el-table-column>
         <el-table-column prop="tables" label="表数" width="60" align="center" />
         <el-table-column prop="files" label="文件数" width="70" align="center" />
@@ -109,7 +111,7 @@
         <el-table-column prop="merged" label="MERGED" width="80" align="center" />
         <el-table-column prop="skipped" label="SKIPPED" width="80" align="center" />
         <el-table-column label="ERROR" width="70" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span :style="row.errors > 0 ? 'color:var(--cg-danger);font-weight:600' : ''">{{ row.errors }}</span>
           </template>
         </el-table-column>
@@ -117,7 +119,7 @@
         <el-table-column prop="operator" label="操作人" width="80" />
         <el-table-column prop="lastTime" label="最后写盘时间" width="160" />
         <el-table-column label="操作" width="210" fixed="right">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button type="text" @click="openManifest(row)">查看清单</el-button>
             <el-button type="text" @click="openRollback(row)">回滚</el-button>
             <el-button type="text" @click="applyBatchFilter(row.batchNo, true)">回填过滤</el-button>
@@ -130,13 +132,13 @@
     <!-- 回滚预览 / 执行（两步：先看清再动手） -->
     <el-dialog
       :title="`回滚 · ${rbBatchNo}`"
-      :visible.sync="rbVisible"
+      v-model="rbVisible"
       width="1040px"
       top="5vh"
       :close-on-click-modal="false"
     >
       <el-alert v-if="rbResult" type="warning" :closable="false" show-icon class="rb-banner">
-        <template slot="title">
+        <template #title>
           将还原 {{ rbResult.restore }} 个 / 将删除 {{ rbResult.remove }} 个 / 跳过 {{ rbResult.skip }} 个
           <span v-if="rbResult.drifted">
             · 其中 {{ rbResult.drifted }} 个文件磁盘已被手改，还原会覆盖这些改动（默认不勾选）
@@ -156,20 +158,20 @@
       >
         <el-table-column type="selection" width="45" :selectable="rbSelectable" reserve-selection />
         <el-table-column prop="relPath" label="相对路径" min-width="300" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.relPath }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.relPath }}</span></template>
         </el-table-column>
         <el-table-column label="台账动作" width="120" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="actionTagType(row.action)" size="mini">{{ row.action }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="将执行" width="100" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="opTagType(row.op)" size="mini">{{ opText(row.op) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="手改" width="70" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag v-if="row.drifted" type="danger" size="mini" effect="plain">已改</el-tag>
             <span v-else class="header-tip">—</span>
           </template>
@@ -179,16 +181,18 @@
       <div class="dlg-tip">
         回滚动作本身也记台账（RBK+时间戳 批次），所以回滚之后还能对这个 RBK 批次再回滚回去；SKIP 行不会动文件。
       </div>
-      <span slot="footer">
-        <el-button @click="rbVisible = false">取消</el-button>
-        <el-button type="primary" :loading="rbSubmitting" :disabled="!rbPicked.length" @click="doRollback">
-          确认回滚（{{ rbPicked.length }} 个文件）
-        </el-button>
-      </span>
+      <template #footer>
+        <span>
+          <el-button @click="rbVisible = false">取消</el-button>
+          <el-button type="primary" :loading="rbSubmitting" :disabled="!rbPicked.length" @click="doRollback">
+            确认回滚（{{ rbPicked.length }} 个文件）
+          </el-button>
+        </span>
+      </template>
     </el-dialog>
 
     <!-- 台账健康检查 -->
-    <el-dialog title="台账健康检查（只报告，不自动修）" :visible.sync="healthVisible" width="1000px" top="5vh">
+    <el-dialog title="台账健康检查（只报告，不自动修）" v-model="healthVisible" width="1000px" top="5vh">
       <div v-loading="healthLoading">
         <template v-if="health">
           <div class="verify-stats">
@@ -231,17 +235,17 @@
     </el-dialog>
 
     <!-- 批次清单（与 ZIP manifest 同构） -->
-    <el-dialog :title="`批次清单 · ${manifestBatch.batchNo}（与 ZIP manifest.txt 同构）`" :visible.sync="manifestVisible" width="900px" top="5vh">
+    <el-dialog :title="`批次清单 · ${manifestBatch.batchNo}（与 ZIP manifest.txt 同构）`" v-model="manifestVisible" width="900px" top="5vh">
       <el-table v-loading="manifestLoading" :data="manifestRows" border stripe size="small">
         <el-table-column prop="relPath" label="相对路径" min-width="360" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.relPath }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.relPath }}</span></template>
         </el-table-column>
         <el-table-column prop="fileSize" label="字节数" width="90" align="right" />
         <el-table-column prop="md5" label="MD5" width="260" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="mono-text">{{ row.md5 }}</span></template>
+          <template #default="{ row }"><span class="mono-text">{{ row.md5 }}</span></template>
         </el-table-column>
         <el-table-column label="动作" width="120" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="actionTagType(row.action)" size="small">{{ row.action }}</el-tag>
           </template>
         </el-table-column>
@@ -250,15 +254,17 @@
     </el-dialog>
 
     <!-- 真校验 -->
-    <el-dialog title="前端产物真校验（读磁盘实际文件静态解析）" :visible.sync="verifyVisible" width="960px" top="4vh" :close-on-click-modal="false">
-      <el-form :inline="true" @submit.native.prevent>
+    <el-dialog title="前端产物真校验（读磁盘实际文件静态解析）" v-model="verifyVisible" width="960px" top="4vh" :close-on-click-modal="false">
+      <el-form :inline="true" @submit.prevent>
         <el-form-item label="校验对象">
           <el-select v-model="verifyIds" multiple filterable placeholder="选择要校验的表配置" style="width: 520px">
             <el-option v-for="t in tables" :key="t.id" :label="`${t.tableName}（${t.tableComment || t.className}）`" :value="t.id" />
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-finished" :loading="verifyLoading" @click="runVerify">开始校验</el-button>
+          <el-button type="primary" :loading="verifyLoading" @click="runVerify">
+            <el-icon><Finished /></el-icon>开始校验
+          </el-button>
         </el-form-item>
       </el-form>
 
@@ -274,10 +280,10 @@
         </div>
         <el-table :data="verifyResult.items" border stripe size="small" max-height="420">
           <el-table-column prop="file" label="校验对象" min-width="300" show-overflow-tooltip>
-            <template slot-scope="{ row }"><span class="mono-text">{{ row.file }}</span></template>
+            <template #default="{ row }"><span class="mono-text">{{ row.file }}</span></template>
           </el-table-column>
           <el-table-column label="结果" width="90" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag :type="severityTagType(row.severity)" size="small">{{ row.severity }}</el-tag>
             </template>
           </el-table-column>

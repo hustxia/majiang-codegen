@@ -2,14 +2,14 @@
   <div class="app-container">
     <!-- 筛选区 -->
     <el-card shadow="never" class="filter-card">
-      <el-form :inline="true" :model="query" @submit.native.prevent>
+      <el-form :inline="true" :model="query" @submit.prevent>
         <el-form-item label="文档名称">
           <el-input
             v-model="query.name"
             placeholder="支持模糊搜索"
             clearable
             style="width: 220px"
-            @keyup.enter.native="handleSearch"
+            @keyup.enter="handleSearch"
           />
         </el-form-item>
         <el-form-item label="类型">
@@ -21,32 +21,34 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="handleSearch"><el-icon><Search /></el-icon>查询</el-button>
+          <el-button @click="handleReset"><el-icon><Refresh /></el-icon>重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <!-- 列表 -->
     <el-card shadow="never">
-      <div slot="header" class="card-header">
-        <span>文档列表</span>
-        <el-upload
-          v-hasPermi="['doc:upload']"
-          action="#"
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-          :show-file-list="false"
-          :http-request="doUpload"
-          :before-upload="beforeUpload"
-          :disabled="uploading"
-        >
-          <el-button type="primary" icon="el-icon-upload2" :loading="uploading">上传文档</el-button>
-        </el-upload>
-      </div>
+      <template #header>
+        <div class="card-header">
+          <span>文档列表</span>
+          <el-upload
+            v-hasPermi="['doc:upload']"
+            action="#"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+            :show-file-list="false"
+            :http-request="doUpload"
+            :before-upload="beforeUpload"
+            :disabled="uploading"
+          >
+            <el-button type="primary" :loading="uploading"><el-icon><UploadFilled /></el-icon>上传文档</el-button>
+          </el-upload>
+        </div>
+      </template>
 
       <el-table v-loading="loading" :data="list" border stripe>
         <el-table-column label="文档名称" min-width="280">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <div class="fname">
               <span class="ficon" :class="'is-' + iconKind(row.ext)">{{ extLabel(row.ext) }}</span>
               <div class="fmain">
@@ -57,22 +59,22 @@
           </template>
         </el-table-column>
         <el-table-column label="类型" width="80">
-          <template slot-scope="{ row }">{{ typeLabel(row.ext) }}</template>
+          <template #default="{ row }">{{ typeLabel(row.ext) }}</template>
         </el-table-column>
         <el-table-column label="大小" width="100">
-          <template slot-scope="{ row }">{{ formatSize(row.fileSize) }}</template>
+          <template #default="{ row }">{{ formatSize(row.fileSize) }}</template>
         </el-table-column>
         <el-table-column label="预览方式" width="180">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span class="tag" :class="modeBadge(row).cls">{{ modeBadge(row).text }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="uploaderName" label="上传人" width="110" />
         <el-table-column label="上传时间" width="170">
-          <template slot-scope="{ row }">{{ formatTime(row.createTime) }}</template>
+          <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
         </el-table-column>
         <el-table-column label="操作" width="180" fixed="right">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button type="text" :disabled="row.previewMode === 'unsupported'" @click="openPreview(row)">
               预览
             </el-button>
@@ -91,7 +93,7 @@
         :total="total"
         :page-sizes="[10, 20, 50]"
         :page-size="query.size"
-        :current-page.sync="query.page"
+        v-model:current-page="query.page"
         @size-change="handleSizeChange"
         @current-change="fetchList"
       />
@@ -104,13 +106,15 @@
       </div>
     </el-card>
 
-    <DocPreviewDialog :visible.sync="previewVisible" :doc="currentDoc" />
+    <DocPreviewDialog v-model:visible="previewVisible" :doc="currentDoc" />
   </div>
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { getDocPage, uploadDoc, deleteDoc, fetchDocDownload } from '@/api/doc'
-import DocPreviewDialog from '@/components/DocPreviewDialog.vue'
+// DocPreviewDialog 体积较大（内嵌 pdf.js / docx-preview 引用），只在用户点「预览」时才加载
+const DocPreviewDialog = defineAsyncComponent(() => import('@/components/DocPreviewDialog.vue'))
 
 const MAX_SIZE_MB = 30
 

@@ -21,22 +21,22 @@
         规则总数 <b>{{ counts.total || 0 }}</b>
         <span class="hint">（村务 / 城管 / 种植 / 园区 各 7 条）</span>
       </div>
-      <el-button size="small" icon="el-icon-refresh" :loading="loading" @click="load">刷新</el-button>
+      <el-button size="small" :loading="loading" @click="load"><el-icon><Refresh /></el-icon>刷新</el-button>
     </el-card>
 
     <el-card shadow="never">
       <el-table :data="filtered" size="small" v-loading="loading" border>
         <el-table-column prop="ruleCode" label="编码" width="100" />
         <el-table-column label="行业" width="100">
-          <template slot-scope="s">{{ INDUSTRY[s.row.industry] || s.row.industry }}</template>
+          <template #default="s">{{ INDUSTRY[s.row.industry] || s.row.industry }}</template>
         </el-table-column>
         <el-table-column label="类别" width="104">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag size="mini" :type="categoryTag(s.row.category)">{{ CATEGORY[s.row.category] || s.row.category }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="级别" width="76">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag size="mini" :type="severityTag(s.row.severity)">{{ SEVERITY[s.row.severity] || s.row.severity }}</el-tag>
           </template>
         </el-table-column>
@@ -45,19 +45,19 @@
         <el-table-column prop="title" label="规则标题" min-width="180" show-overflow-tooltip />
         <el-table-column prop="suggestion" label="怎么做才对" min-width="220" show-overflow-tooltip />
         <el-table-column label="启用" width="70">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag size="mini" :type="s.row.enabled === 1 ? 'success' : 'info'">{{ s.row.enabled === 1 ? '启用' : '停用' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="80" fixed="right">
-          <template slot-scope="s">
+          <template #default="s">
             <el-button type="text" size="mini" @click="showDetail(s.row)">解释</el-button>
           </template>
         </el-table-column>
       </el-table>
     </el-card>
 
-    <el-dialog title="规则解释" :visible.sync="detailVisible" width="560px">
+    <el-dialog title="规则解释" v-model="detailVisible" width="560px">
       <template v-if="current">
         <p class="dtitle">{{ current.ruleCode }} · {{ current.title }}</p>
         <p class="dsec">为什么拦</p>
@@ -140,7 +140,7 @@ export default {
 .page-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .page-title { font-size: 17px; font-weight: 600; }
 .page-desc { font-size: 12px; color: var(--cg-text-secondary); }
-.filter-card >>> .el-card__body { padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-card :deep(.el-card__body) { padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .label { font-size: 12px; color: var(--cg-text-secondary); }
 .sel { width: 150px; }
 .kw { width: 220px; }

@@ -1,17 +1,18 @@
 <template>
   <el-dialog
     :title="title"
-    :visible="visible"
+    :model-value="visible"
     width="920px"
     top="5vh"
     append-to-body
     @close="close"
+    @update:model-value="$emit('update:visible', $event)"
   >
     <div v-loading="loading">
       <el-alert v-if="!exists" type="info" :closable="false" :title="emptyText" />
       <template v-else>
         <el-alert v-if="drops.length" type="warning" :closable="false" style="margin-bottom: 8px">
-          <template slot="title">AI 输出中的非法项已按白名单丢弃：{{ drops.slice(0, 6).join('；') }}{{ drops.length > 6 ? ' 等' + drops.length + ' 项' : '' }}</template>
+          <template #title>AI 输出中的非法项已按白名单丢弃：{{ drops.slice(0, 6).join('；') }}{{ drops.length > 6 ? ' 等' + drops.length + ' 项' : '' }}</template>
         </el-alert>
         <div class="rec-tip">
           勾选要应用的项后点「应用勾选项」，未勾选的保持现值（规则推断默认）。
@@ -64,16 +65,18 @@
         </el-tabs>
       </template>
     </div>
-    <div slot="footer">
-      <el-button size="small" @click="close">关 闭</el-button>
-      <el-button
-        size="small"
-        type="primary"
-        :disabled="!exists"
-        :loading="applyLoading"
-        @click="onApply"
-      >应用勾选项</el-button>
-    </div>
+    <template #footer>
+      <div>
+        <el-button size="small" @click="close">关 闭</el-button>
+        <el-button
+          size="small"
+          type="primary"
+          :disabled="!exists"
+          :loading="applyLoading"
+          @click="onApply"
+        >应用勾选项</el-button>
+      </div>
+    </template>
   </el-dialog>
 </template>
 

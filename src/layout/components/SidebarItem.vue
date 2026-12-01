@@ -6,14 +6,16 @@
       :index="resolvePath(singleChild.path)"
     >
       <i :class="singleChild.meta.icon || (item.meta && item.meta.icon)"></i>
-      <span slot="title">{{ singleChild.meta.title }}</span>
+      <template #title>
+        <span>{{ singleChild.meta.title }}</span>
+      </template>
     </el-menu-item>
 
     <!-- 多个子节点：渲染为子菜单 -->
-    <el-submenu v-else :index="resolvePath(item.path)">
-      <template slot="title">
+    <el-sub-menu v-else :index="resolvePath(item.path)">
+      <template #title>
         <i :class="item.meta && item.meta.icon"></i>
-        <span slot="title">{{ item.meta && item.meta.title }}</span>
+        <span>{{ item.meta && item.meta.title }}</span>
       </template>
       <sidebar-item
         v-for="child in visibleChildren"
@@ -21,7 +23,7 @@
         :item="child"
         :base-path="resolvePath(item.path)"
       />
-    </el-submenu>
+    </el-sub-menu>
   </div>
 </template>
 

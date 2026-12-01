@@ -2,15 +2,17 @@
   <div class="app-container">
     <!-- 列表 -->
     <el-card shadow="never">
-      <div slot="header" class="card-header">
-        <span>菜单列表</span>
-        <div>
-          <el-tag type="info" size="small" class="tip-tag">
-            动态路由下「路由路径」就是浏览器地址，「组件路径」是 src/views 下的真实文件
-          </el-tag>
-          <el-button type="primary" icon="el-icon-plus" @click="openDialog()">新增菜单</el-button>
+      <template #header>
+        <div class="card-header">
+          <span>菜单列表</span>
+          <div>
+            <el-tag type="info" size="small" class="tip-tag">
+              动态路由下「路由路径」就是浏览器地址，「组件路径」是 src/views 下的真实文件
+            </el-tag>
+            <el-button type="primary" @click="openDialog()"><el-icon><Plus /></el-icon>新增菜单</el-button>
+          </div>
         </div>
-      </div>
+      </template>
 
       <el-table
         v-loading="loading"
@@ -23,13 +25,13 @@
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="菜单标题" min-width="170" />
         <el-table-column label="类型" width="86" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="typeTagOf(row.type)" size="small">{{ typeNameOf(row.type) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="path" label="路由路径" min-width="180" show-overflow-tooltip />
         <el-table-column prop="component" label="组件路径" min-width="170" show-overflow-tooltip>
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span v-if="row.type === 1" class="muted">—</span>
             <span v-else-if="row.component" class="mono">{{ row.component }}</span>
             <el-tooltip v-else content="没有组件路径的菜单会显示「页面未实现」占位页" placement="top">
@@ -38,13 +40,13 @@
           </template>
         </el-table-column>
         <el-table-column prop="perms" label="权限码" min-width="170">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span v-if="row.perms" class="mono">{{ row.perms }}</span>
             <span v-else class="muted">—</span>
           </template>
         </el-table-column>
         <el-table-column prop="icon" label="图标" width="150" show-overflow-tooltip>
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <template v-if="row.icon">
               <i :class="row.icon" /> <span class="mono">{{ row.icon }}</span>
             </template>
@@ -53,14 +55,14 @@
         </el-table-column>
         <el-table-column prop="sort" label="排序" width="70" align="center" />
         <el-table-column label="状态" width="86" align="center">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
               {{ row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="190" fixed="right">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-button v-if="row.type !== 3" type="text" @click="openDialog(null, row)">新增子级</el-button>
             <el-button type="text" @click="openDialog(row)">编辑</el-button>
             <el-button type="text" class="danger-btn" @click="handleDelete(row)">删除</el-button>
@@ -70,7 +72,7 @@
     </el-card>
 
     <!-- 新增/编辑弹窗 -->
-    <el-dialog :title="form.id ? '编辑菜单' : '新增菜单'" :visible.sync="dialogVisible" width="600px">
+    <el-dialog :title="form.id ? '编辑菜单' : '新增菜单'" v-model="dialogVisible" width="600px">
       <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="上级菜单">
           <el-select v-model="form.parentId" filterable placeholder="不选为顶级菜单" style="width: 100%">
@@ -108,7 +110,7 @@
             </div>
           </el-form-item>
           <el-form-item label="图标">
-            <el-input v-model="form.icon" placeholder="Element 图标 class，如 el-icon-setting" />
+            <el-input v-model="form.icon" placeholder="Element Plus 图标组件名，如 Setting、Connection" />
           </el-form-item>
         </template>
         <el-form-item label="权限码" :prop="form.type === 3 ? 'perms' : undefined">
@@ -124,10 +126,10 @@
           <el-switch v-model="form.status" :active-value="1" :inactive-value="0" active-text="启用" />
         </el-form-item>
       </el-form>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submitForm">确定</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

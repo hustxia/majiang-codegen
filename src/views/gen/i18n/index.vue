@@ -12,7 +12,7 @@
     </div>
 
     <el-card shadow="never" class="filter-card">
-      <el-form inline size="small" @submit.native.prevent>
+      <el-form inline size="small" @submit.prevent>
         <el-form-item label="所属系统">
           <el-select v-model="projectId" style="width: 200px" @change="onProjectChange">
             <el-option
@@ -42,12 +42,12 @@
             clearable
             placeholder="键名 / 中文原文 / 分类"
             style="width: 220px"
-            @keyup.enter.native="loadPage(1)"
+            @keyup.enter="loadPage(1)"
           />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="loadPage(1)">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="resetFilter">重置</el-button>
+          <el-button type="primary" @click="loadPage(1)"><el-icon><Search /></el-icon>查询</el-button>
+          <el-button @click="resetFilter"><el-icon><Refresh /></el-icon>重置</el-button>
         </el-form-item>
       </el-form>
 
@@ -66,22 +66,25 @@
     </el-card>
 
     <el-card shadow="never" class="table-card">
-      <div slot="header" class="card-header">
-        <span class="card-title">{{ currentLocaleLabel }} 文案（{{ total }}）</span>
-        <div>
-          <el-button size="mini" icon="el-icon-document" @click="exportJson">导出 JSON</el-button>
-          <el-button size="mini" icon="el-icon-upload2" @click="openImport">导入 JSON</el-button>
-          <el-button size="mini" icon="el-icon-refresh-left" :disabled="!dirtyCount" @click="resetSelected">恢复内置</el-button>
-          <el-button
-            size="mini"
-            type="primary"
-            icon="el-icon-check"
-            :loading="saving"
-            :disabled="!dirtyCount"
-            @click="save"
-          >保存{{ dirtyCount ? '（' + dirtyCount + '）' : '' }}</el-button>
+      <template #header>
+        <div class="card-header">
+          <span class="card-title">{{ currentLocaleLabel }} 文案（{{ total }}）</span>
+          <div>
+            <el-button size="mini" @click="exportJson"><el-icon><Document /></el-icon>导出 JSON</el-button>
+            <el-button size="mini" @click="openImport"><el-icon><UploadFilled /></el-icon>导入 JSON</el-button>
+            <el-button size="mini" :disabled="!dirtyCount" @click="resetSelected"><el-icon><RefreshLeft /></el-icon>恢复内置</el-button>
+            <el-button
+              size="mini"
+              type="primary"
+              :loading="saving"
+              :disabled="!dirtyCount"
+              @click="save"
+            >
+              <el-icon><Check /></el-icon>保存{{ dirtyCount ? '（' + dirtyCount + '）' : '' }}
+            </el-button>
+          </div>
         </div>
-      </div>
+      </template>
 
       <el-table
         v-loading="loading"
@@ -97,12 +100,12 @@
         <el-table-column prop="category" label="分类" width="80" align="center" />
         <el-table-column prop="sourceText" label="中文原文" min-width="190" show-overflow-tooltip />
         <el-table-column prop="builtinValue" label="内置译文" min-width="180" show-overflow-tooltip>
-          <template slot-scope="s">
+          <template #default="s">
             <span :class="{ muted: !s.row.builtinValue }">{{ s.row.builtinValue || '—（占位）' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="当前译文" min-width="240">
-          <template slot-scope="s">
+          <template #default="s">
             <el-input
               v-model="s.row.value"
               size="mini"
@@ -112,7 +115,7 @@
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100" align="center">
-          <template slot-scope="s">
+          <template #default="s">
             <el-tag v-if="s.row.overridden" type="success" size="mini">已覆盖</el-tag>
             <el-tag v-else-if="s.row.builtinValue" type="info" size="mini">内置</el-tag>
             <el-tag v-else type="warning" size="mini">待补译</el-tag>
@@ -133,7 +136,7 @@
       />
     </el-card>
 
-    <el-dialog title="导入译文 JSON" :visible.sync="importVisible" width="560px">
+    <el-dialog title="导入译文 JSON" v-model="importVisible" width="560px">
       <p class="dialog-tip">
         粘贴本页导出的 JSON（含 <code>items: [{ key, value }]</code>），
         键不在词库内的条目会自动跳过。
@@ -145,10 +148,10 @@
         placeholder='{"locale":"en-US","items":[{"key":"common.add","value":"Add"}]}'
       />
       <el-checkbox v-model="overwrite" style="margin-top: 10px">覆盖已有译文</el-checkbox>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="importVisible = false">取消</el-button>
         <el-button type="primary" :loading="importing" @click="doImport">导入</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -276,7 +279,7 @@ export default {
       this.loadPage(1)
     },
     markDirty(row) {
-      this.$set(row, 'dirty', true)
+      row.dirty = true
     },
     onSelectionChange(rows) {
       this.selected = rows

@@ -42,7 +42,7 @@
             <el-table v-loading="loadingCases" :data="cases" size="mini" border>
               <el-table-column prop="name" label="用例" min-width="200" show-overflow-tooltip />
               <el-table-column label="来源" width="80" align="center">
-                <template slot-scope="{ row }">
+                <template #default="{ row }">
                   <el-tag size="mini" :type="row.source === 'generated' ? '' : 'info'">
                     {{ row.source === 'generated' ? '生成' : '手工' }}
                   </el-tag>
@@ -51,10 +51,10 @@
               <el-table-column prop="method" label="方法" width="72" align="center" />
               <el-table-column prop="path" label="路径" min-width="180" show-overflow-tooltip />
               <el-table-column label="断言" width="60" align="center">
-                <template slot-scope="{ row }">{{ assertCount(row.assertsJson) }}</template>
+                <template #default="{ row }">{{ assertCount(row.assertsJson) }}</template>
               </el-table-column>
               <el-table-column label="最近结果" width="90" align="center">
-                <template slot-scope="{ row }">
+                <template #default="{ row }">
                   <el-tag v-if="row.lastResult" size="mini" :type="resultType(row.lastResult)">
                     {{ row.lastResult }}
                   </el-tag>
@@ -62,7 +62,7 @@
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="180" align="center">
-                <template slot-scope="{ row }">
+                <template #default="{ row }">
                   <el-button type="text" size="mini" @click="openCaseDialog(row)">编辑</el-button>
                   <el-button type="text" size="mini" @click="quickTry(row)">试运行</el-button>
                   <el-button type="text" size="mini" class="danger" @click="removeCase(row)">删除</el-button>
@@ -78,23 +78,23 @@
         <el-table v-loading="loadingRuns" :data="runs" size="mini" border>
           <el-table-column prop="id" label="批次" width="90" />
           <el-table-column label="状态" width="90" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag size="mini" :type="runType(row.status)">{{ row.status }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="通过 / 失败 / 跳过" width="150" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <span class="ok">{{ row.passed }}</span> /
               <span class="bad">{{ row.failed }}</span> /
               <span class="muted">{{ row.skipped }}</span>
             </template>
           </el-table-column>
           <el-table-column label="耗时" width="90" align="center">
-            <template slot-scope="{ row }">{{ row.durationMs }}ms</template>
+            <template #default="{ row }">{{ row.durationMs }}ms</template>
           </el-table-column>
           <el-table-column prop="startedAt" label="开始时间" width="180" />
           <el-table-column label="操作" width="140" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-button type="text" size="mini" @click="openRun(row.id)">查看报告</el-button>
               <el-button v-if="row.status === 'running'" type="text" size="mini" @click="doAbort(row.id)">
                 中断
@@ -113,24 +113,24 @@
         <el-table v-loading="loadingSchedules" :data="schedules" size="mini" border>
           <el-table-column prop="name" label="任务名" min-width="150" show-overflow-tooltip />
           <el-table-column label="执行环境" width="130">
-            <template slot-scope="{ row }">{{ envName(row.envId) }}</template>
+            <template #default="{ row }">{{ envName(row.envId) }}</template>
           </el-table-column>
           <el-table-column label="套件" min-width="170" show-overflow-tooltip>
-            <template slot-scope="{ row }">{{ suiteNames(row.suiteIds) }}</template>
+            <template #default="{ row }">{{ suiteNames(row.suiteIds) }}</template>
           </el-table-column>
           <el-table-column label="触发规则" width="150">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <span v-if="row.intervalMinutes">每 {{ row.intervalMinutes }} 分钟</span>
               <span v-else class="mono">{{ row.cron }}</span>
             </template>
           </el-table-column>
           <el-table-column label="启用" width="80" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-switch :value="row.enabled === 1" @change="toggleSchedule(row, $event)" />
             </template>
           </el-table-column>
           <el-table-column label="最近执行" width="200">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <span v-if="row.lastRunAt" class="mono">{{ fmtTime(row.lastRunAt) }}</span>
               <span v-else class="muted">未执行</span>
               <el-tag v-if="row.lastRunStatus" size="mini" :type="runType(row.lastRunStatus)" style="margin-left: 6px">
@@ -139,14 +139,14 @@
             </template>
           </el-table-column>
           <el-table-column label="下次执行" width="170">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <span v-if="row.enabled !== 1" class="muted">已停用</span>
               <span v-else-if="row.nextRunAt" class="mono">{{ fmtTime(row.nextRunAt) }}</span>
               <span v-else class="muted">-</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="110" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-button type="text" size="mini" @click="openScheduleDialog(row)">编辑</el-button>
               <el-button type="text" size="mini" class="danger" @click="removeSchedule(row)">删除</el-button>
             </template>
@@ -163,16 +163,16 @@
           <el-table-column prop="name" label="环境名" width="140" />
           <el-table-column prop="baseUrl" label="baseUrl" min-width="220" show-overflow-tooltip />
           <el-table-column label="生产" width="80" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag v-if="row.isProd === 1" size="mini" type="danger">只读</el-tag>
               <span v-else class="muted">否</span>
             </template>
           </el-table-column>
           <el-table-column label="启用" width="70" align="center">
-            <template slot-scope="{ row }">{{ row.enabled === 1 ? '是' : '否' }}</template>
+            <template #default="{ row }">{{ row.enabled === 1 ? '是' : '否' }}</template>
           </el-table-column>
           <el-table-column label="操作" width="200" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-button type="text" size="mini" @click="doVerify(row)">探活</el-button>
               <el-button type="text" size="mini" @click="openEnvDialog(row)">编辑</el-button>
               <el-button type="text" size="mini" class="danger" @click="removeEnv(row)">删除</el-button>
@@ -183,7 +183,7 @@
     </el-tabs>
 
     <!-- 用例编辑 -->
-    <el-dialog :title="caseForm.id ? '编辑用例' : '新建用例'" :visible.sync="caseDialog" width="820px">
+    <el-dialog :title="caseForm.id ? '编辑用例' : '新建用例'" v-model="caseDialog" width="820px">
       <div class="editor">
         <div class="editor-form">
           <el-form label-width="76px" size="small">
@@ -258,14 +258,14 @@
           </div>
         </div>
       </div>
-      <span slot="footer">
+      <template #footer>
         <el-button size="small" @click="caseDialog = false">取消</el-button>
         <el-button size="small" type="primary" :loading="savingCase" @click="submitCase">保存</el-button>
-      </span>
+      </template>
     </el-dialog>
 
     <!-- 执行报告 -->
-    <el-dialog title="执行报告" :visible.sync="runDialog" width="880px">
+    <el-dialog title="执行报告" v-model="runDialog" width="880px">
       <template v-if="runDetail">
         <div class="run-head">
           <el-tag size="small" :type="runType(runDetail.run.status)">{{ runDetail.run.status }}</el-tag>
@@ -276,7 +276,7 @@
         </div>
         <el-table :data="runDetail.results" size="mini" border max-height="420">
           <el-table-column type="expand">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <div class="snapshot">
                 <div><b>请求</b><pre>{{ row.requestSnapshot }}</pre></div>
                 <div v-if="row.responseSnapshot"><b>响应</b><pre>{{ row.responseSnapshot }}</pre></div>
@@ -287,19 +287,19 @@
           </el-table-column>
           <el-table-column prop="caseName" label="用例" min-width="220" show-overflow-tooltip />
           <el-table-column label="结果" width="80" align="center">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag size="mini" :type="resultType(row.status)">{{ row.status }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="耗时" width="90" align="center">
-            <template slot-scope="{ row }">{{ row.durationMs }}ms</template>
+            <template #default="{ row }">{{ row.durationMs }}ms</template>
           </el-table-column>
         </el-table>
       </template>
     </el-dialog>
 
     <!-- 定时任务编辑 -->
-    <el-dialog :title="scheduleForm.id ? '编辑定时任务' : '新增定时任务'" :visible.sync="scheduleDialog" width="560px">
+    <el-dialog :title="scheduleForm.id ? '编辑定时任务' : '新增定时任务'" v-model="scheduleDialog" width="560px">
       <el-form label-width="96px" size="small">
         <el-form-item label="任务名">
           <el-input v-model="scheduleForm.name" placeholder="如：订单模块每 30 分钟回归" />
@@ -325,14 +325,14 @@
           <el-switch v-model="scheduleForm.enabledBool" />
         </el-form-item>
       </el-form>
-      <span slot="footer">
+      <template #footer>
         <el-button size="small" @click="scheduleDialog = false">取消</el-button>
         <el-button size="small" type="primary" :loading="savingSchedule" @click="submitSchedule">保存</el-button>
-      </span>
+      </template>
     </el-dialog>
 
     <!-- 套件 / 环境 -->
-    <el-dialog title="新建套件" :visible.sync="suiteDialog" width="420px">
+    <el-dialog title="新建套件" v-model="suiteDialog" width="420px">
       <el-form label-width="70px" size="small">
         <el-form-item label="名称">
           <el-input v-model="suiteForm.name" placeholder="如：订单管理" />
@@ -341,13 +341,13 @@
           <el-input v-model="suiteForm.moduleName" placeholder="如：order" />
         </el-form-item>
       </el-form>
-      <span slot="footer">
+      <template #footer>
         <el-button size="small" @click="suiteDialog = false">取消</el-button>
         <el-button size="small" type="primary" @click="submitSuite">保存</el-button>
-      </span>
+      </template>
     </el-dialog>
 
-    <el-dialog :title="envForm.id ? '编辑环境' : '新增环境'" :visible.sync="envDialog" width="560px">
+    <el-dialog :title="envForm.id ? '编辑环境' : '新增环境'" v-model="envDialog" width="560px">
       <el-form label-width="90px" size="small">
         <el-form-item label="环境名">
           <el-input v-model="envForm.name" placeholder="test / 预发" />
@@ -366,10 +366,10 @@
           <el-switch v-model="envForm.enabledBool" />
         </el-form-item>
       </el-form>
-      <span slot="footer">
+      <template #footer>
         <el-button size="small" @click="envDialog = false">取消</el-button>
         <el-button size="small" type="primary" @click="submitEnv">保存</el-button>
-      </span>
+      </template>
     </el-dialog>
   </div>
 </template>

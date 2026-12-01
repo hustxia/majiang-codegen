@@ -14,7 +14,7 @@ import { getRouters } from '@/api/user'
 const V95_AIBUILD_MENU = {
   id: 'v95_aibuild',
   title: 'V9.5 AI 建表',
-  icon: 'tool',
+  icon: 'Tools',
   type: 2,
   path: '/gen/aibuild',
   component: 'gen/aibuild/index',
@@ -26,7 +26,7 @@ const V95_AIBUILD_MENU = {
 const TEMPLATE_IMPACT_MENU = {
   id: 'gen_template_impact',
   title: '模板影响面',
-  icon: 'documentation',
+  icon: 'Document',
   type: 2,
   path: '/gen/template-impact',
   component: 'gen/templateImpact',
@@ -38,7 +38,7 @@ const TEMPLATE_IMPACT_MENU = {
 const TEMPLATE_MARKET_MENU = {
   id: 'gen_template_market',
   title: '模板市场',
-  icon: 'shopping',
+  icon: 'ShoppingCart',
   type: 2,
   path: '/gen/template-market',
   component: 'gen/templateMarket',
@@ -50,7 +50,7 @@ const TEMPLATE_MARKET_MENU = {
 const SPEC_MENU = {
   id: 'gen_spec',
   title: '规格工件链',
-  icon: 'form',
+  icon: 'EditPen',
   type: 2,
   path: '/gen/spec',
   component: 'gen/spec/index',
@@ -60,7 +60,7 @@ const SPEC_MENU = {
 const CONVERGE_MENU = {
   id: 'gen_converge',
   title: '规格对账',
-  icon: 'monitor',
+  icon: 'Monitor',
   type: 2,
   path: '/gen/converge',
   component: 'gen/converge/index',
@@ -71,7 +71,7 @@ const CONVERGE_MENU = {
 const INDUSTRY_PACK_MENU = {
   id: 'gen_industry_pack',
   title: '行业范式市场',
-  icon: 'shopping',
+  icon: 'ShoppingCart',
   type: 2,
   path: '/gen/industry-pack',
   component: 'gen/industryPack/index',
@@ -80,7 +80,7 @@ const INDUSTRY_PACK_MENU = {
 const INDUSTRY_INSTALL_MENU = {
   id: 'gen_industry_install',
   title: '范式安装',
-  icon: 'plus',
+  icon: 'Plus',
   type: 2,
   path: '/gen/industry-pack/install',
   component: 'gen/industryPack/install',
@@ -89,7 +89,7 @@ const INDUSTRY_INSTALL_MENU = {
 const INDUSTRY_INSTALLED_MENU = {
   id: 'gen_industry_installed',
   title: '我的范式安装',
-  icon: 'list',
+  icon: 'List',
   type: 2,
   path: '/gen/industry-pack/installed',
   component: 'gen/industryPack/installed',
@@ -100,7 +100,7 @@ const INDUSTRY_INSTALLED_MENU = {
 const CLARIFY_MENU = {
   id: 'gen_clarify',
   title: '澄清向导',
-  icon: 'edit-form',
+  icon: 'Edit',
   type: 2,
   path: '/gen/clarify',
   component: 'gen/clarify/index',
@@ -110,7 +110,7 @@ const CLARIFY_MENU = {
 const GUARDRAIL_MENU = {
   id: 'gen_guardrail',
   title: '护栏规则',
-  icon: 'lock',
+  icon: 'Lock',
   type: 2,
   path: '/gen/guardrail',
   component: 'gen/guardrail/index',
@@ -121,7 +121,7 @@ const GUARDRAIL_MENU = {
 const POLISH_MENU = {
   id: 'gen_polish',
   title: '后处理引擎',
-  icon: 'el-icon-connection',
+  icon: 'Connection',
   type: 2,
   path: '/gen/polish',
   component: 'gen/polish/index',
@@ -132,7 +132,7 @@ const POLISH_MENU = {
 const INSPECT_MENU = {
   id: 'gen_inspect',
   title: '截图验收',
-  icon: 'el-icon-camera',
+  icon: 'Camera',
   type: 2,
   path: '/gen/inspect',
   component: 'gen/inspect/index',
@@ -143,7 +143,7 @@ const INSPECT_MENU = {
 const RELEASE_MENU = {
   id: 'gen_release',
   title: '集成发布',
-  icon: 'el-icon-finished',
+  icon: 'Finished',
   type: 2,
   path: '/gen/release',
   component: 'gen/release/index',
@@ -154,7 +154,7 @@ const RELEASE_MENU = {
 const MEMORY_MENU = {
   id: 'gen_memory',
   title: '项目记忆',
-  icon: 'el-icon-collection',
+  icon: 'Collection',
   type: 2,
   path: '/gen/memory',
   component: 'gen/memory/index',
@@ -165,7 +165,7 @@ const MEMORY_MENU = {
 const BATCH_MENU = {
   id: 'gen_batch',
   title: '批量操作',
-  icon: 'el-icon-s-operation',
+  icon: 'Operation',
   type: 2,
   path: '/gen/batch',
   component: 'gen/batch/index',
@@ -176,7 +176,7 @@ const BATCH_MENU = {
 const MODEL_ROUTE_MENU = {
   id: 'gen_model_route',
   title: '模型路由',
-  icon: 'el-icon-connection',
+  icon: 'Connection',
   type: 2,
   path: '/gen/model-route',
   component: 'gen/model-route/index',
@@ -187,7 +187,7 @@ const MODEL_ROUTE_MENU = {
 const WORKBENCH_MENU = {
   id: 'gen_workbench',
   title: '生成工作台',
-  icon: 'el-icon-monitor',
+  icon: 'Monitor',
   type: 2,
   path: '/gen/workbench',
   component: 'gen/workbench/index',
@@ -210,13 +210,13 @@ const MCP_MENU = {
  * 目录全部为 type=1（Layout 包裹），叶子沿用绝对路径，component 解析逻辑不变。
  */
 const FUNCTION_GROUPS = [
-  { id: 'fg_project', title: '项目与数据', icon: 'el-icon-folder-opened', path: '/gen-project',
+  { id: 'fg_project', title: '项目与数据', icon: 'FolderOpened', path: '/gen-project',
     order: ['/gen/project', '/gen/table', '/gen/i18n', '/gen/api-catalog', '/gen/mcp'] },
-  { id: 'fg_spec', title: '规格与质量', icon: 'el-icon-document-checked', path: '/gen-spec',
+  { id: 'fg_spec', title: '规格与质量', icon: 'DocumentChecked', path: '/gen-spec',
     order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/polish', '/gen/inspect', '/gen/release', '/gen/memory', '/gen/model-route', '/gen/batch', '/gen/converge', '/gen/workbench'] },
-  { id: 'fg_template', title: '模板与范式', icon: 'el-icon-files', path: '/gen-template',
+  { id: 'fg_template', title: '模板与范式', icon: 'Files', path: '/gen-template',
     order: ['/gen/template', '/gen/template-market', '/gen/template-impact', '@industry'] },
-  { id: 'fg_build', title: '生成作业', icon: 'el-icon-set-up', path: '/gen-build',
+  { id: 'fg_build', title: '生成作业', icon: 'SetUp', path: '/gen-build',
     order: ['/gen/pipeline', '/gen/aibuild', '/gen/wizard', '/gen/output'] }
 ]
 
@@ -254,7 +254,7 @@ function regroupMenus(serverRouters) {
         const industryChildren = ['/gen/industry-pack', '/gen/industry-pack/install', '/gen/industry-pack/installed']
           .map(p => byPath.get(p)).filter(Boolean)
           .map(n => ({ ...n, title: TITLE_OVERRIDES[n.path] || n.title }))
-        children.push({ id: 'fg_industry', title: '行业范式', icon: 'el-icon-menu', type: 1, path: '/gen-industry', children: industryChildren })
+        children.push({ id: 'fg_industry', title: '行业范式', icon: 'Menu', type: 1, path: '/gen-industry', children: industryChildren })
       } else {
         const node = byPath.get(key)
         if (node) children.push({ ...node, title: TITLE_OVERRIDES[key] || node.title })
@@ -291,19 +291,26 @@ function regroupMenus(serverRouters) {
   return groups.concat(others)
 }
 
-// 一次性把所有页面收进 map，运行时按字符串取组件（webpack 会静态收集这里的依赖）
-const viewContext = require.context('@/views', true, /\.vue$/)
-const viewKeys = viewContext.keys()
+// 一次性把所有页面收进 map，运行时按字符串取组件（Vite import.meta.glob 静态收集依赖）
+const viewModules = import.meta.glob('@/views/**/*.vue', { eager: true })
 
 function resolveComponent(component, menuId) {
   if (!component) {
     return null
   }
   const clean = String(component).replace(/^\/+/, '').replace(/\.vue$/, '')
-  const key = `./${clean}.vue`
-  if (viewKeys.indexOf(key) !== -1) {
-    // require.context 返回的是模块对象，SFC 的组件定义在 .default 上
-    const mod = viewContext(key)
+  // Vite 的 import.meta.glob 在 dev/build 下 key 形如 "/src/views/xxx.vue"（alias @ 会被解析），
+  // 源码里按 "@/views/xxx.vue" 取永远取不到，导致所有菜单被误判为"未绑定页面"。
+  // 兼容两种形式：直接 key + 按路径后缀匹配。
+  const key = `@/views/${clean}.vue`
+  let mod = viewModules[key] || viewModules[`/src/views/${clean}.vue`]
+  if (!mod) {
+    const suffix = `/${clean}.vue`
+    const hit = Object.keys(viewModules).find(k => k.endsWith(suffix))
+    if (hit) mod = viewModules[hit]
+  }
+  if (mod) {
+    // import.meta.glob eager 返回模块对象，SFC 的组件定义在 .default 上
     return mod.default || mod
   }
   // 菜单配了不存在的组件：不白屏、不落 404，给一个能看懂原因的占位页
@@ -442,7 +449,7 @@ const actions = {
       // 兜底 404 必须最后注册；用组件而不是 redirect，让守卫有机会先把
       // "菜单里存在但无权访问"的路径导去 403
       routes.push({
-        path: '*',
+        path: '/:pathMatch(.*)*',
         component: () => import('@/views/error-page/404.vue'),
         meta: { title: '404' }
       })

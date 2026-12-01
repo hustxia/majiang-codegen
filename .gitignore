@@ -24,6 +24,9 @@ logs/
 *.sw?
 .DS_Store
 
+# 本地 UI 巡检截图（调试产物，不入库）
+ui-*.png
+
 # 文件级备份目录（本地工具产物）
 .gen-backup/
 

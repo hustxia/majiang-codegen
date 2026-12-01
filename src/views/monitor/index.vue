@@ -2,9 +2,11 @@
   <div class="monitor-page">
     <!-- 采样停滞（F-16）：超过 3 个采样周期没有新样本才出现 -->
     <el-alert v-if="stalled" type="error" :closable="false" show-icon class="stall-alert">
-      <span slot="title">
-        采样停滞：最近一次采样在 {{ lastSampleText }}，已超过 15 秒未更新。请检查后端调度线程或查看服务日志。
-      </span>
+      <template #title>
+        <span>
+          采样停滞：最近一次采样在 {{ lastSampleText }}，已超过 15 秒未更新。请检查后端调度线程或查看服务日志。
+        </span>
+      </template>
     </el-alert>
 
     <!-- 状态条 -->
@@ -19,7 +21,7 @@
       <el-tag size="mini" type="warning">仅进程内 30 分钟 · 重启归零 · 多实例不共享</el-tag>
       <div class="spacer" />
       <span class="uptime">JVM 当前进程 · UP {{ uptimeText }}</span>
-      <el-button size="mini" icon="el-icon-refresh" :loading="loading" @click="fetchAll">立即刷新</el-button>
+      <el-button size="mini" :loading="loading" @click="fetchAll"><el-icon><Refresh /></el-icon>立即刷新</el-button>
     </div>
 
     <!-- 4 张指标卡 -->
@@ -55,27 +57,31 @@
     <!-- 趋势图 -->
     <div class="chart-grid">
       <el-card shadow="never" class="chart-card">
-        <div slot="header" class="card-head">
-          <span>JVM 趋势</span>
-          <small>近 30 分钟 · {{ intervalText }}采样</small>
-          <div class="legend">
-            <span><i class="dot blue" />堆内存 (MB)</span>
-            <span><i class="dot green" />活跃线程</span>
+        <template #header>
+          <div class="card-head">
+            <span>JVM 趋势</span>
+            <small>近 30 分钟 · {{ intervalText }}采样</small>
+            <div class="legend">
+              <span><i class="dot blue" />堆内存 (MB)</span>
+              <span><i class="dot green" />活跃线程</span>
+            </div>
           </div>
-        </div>
+        </template>
         <div v-if="chartError" class="chart-fallback">图表组件加载失败，指标卡与表格仍可用</div>
         <div v-else ref="jvmChart" class="chart" />
       </el-card>
 
       <el-card shadow="never" class="chart-card">
-        <div slot="header" class="card-head">
-          <span>HTTP 趋势</span>
-          <small>近 30 分钟</small>
-          <div class="legend">
-            <span><i class="dot orange" />QPS</span>
-            <span><i class="dot red" />P95 (ms)</span>
+        <template #header>
+          <div class="card-head">
+            <span>HTTP 趋势</span>
+            <small>近 30 分钟</small>
+            <div class="legend">
+              <span><i class="dot orange" />QPS</span>
+              <span><i class="dot red" />P95 (ms)</span>
+            </div>
           </div>
-        </div>
+        </template>
         <div v-if="chartError" class="chart-fallback">图表组件加载失败，指标卡与表格仍可用</div>
         <div v-else ref="httpChart" class="chart" />
       </el-card>
@@ -83,45 +89,49 @@
 
     <!-- 慢接口 -->
     <el-card shadow="never" class="slow-card">
-      <div slot="header" class="card-head">
-        <span>慢接口 Top 10</span>
-        <small>按区间平均耗时排序 · URI 为 Micrometer 模板</small>
-        <div class="spacer" />
-        <el-tag v-if="http.warmup" size="mini" type="info">数据积累中</el-tag>
-        <el-tag size="mini" :type="http.errors5xx > 0 ? 'danger' : 'success'">
-          区间 4xx {{ http.errors4xx }} · 5xx {{ http.errors5xx }}
-        </el-tag>
-      </div>
+      <template #header>
+        <div class="card-head">
+          <span>慢接口 Top 10</span>
+          <small>按区间平均耗时排序 · URI 为 Micrometer 模板</small>
+          <div class="spacer" />
+          <el-tag v-if="http.warmup" size="mini" type="info">数据积累中</el-tag>
+          <el-tag size="mini" :type="http.errors5xx > 0 ? 'danger' : 'success'">
+            区间 4xx {{ http.errors4xx }} · 5xx {{ http.errors5xx }}
+          </el-tag>
+        </div>
+      </template>
       <el-table v-loading="loading" :data="http.topSlow" size="small" border>
         <el-table-column prop="uri" label="URI" min-width="300">
-          <template slot-scope="{ row }"><span class="mono">{{ row.uri }}</span></template>
+          <template #default="{ row }"><span class="mono">{{ row.uri }}</span></template>
         </el-table-column>
         <el-table-column prop="method" label="方法" width="90">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <el-tag size="mini" :type="methodType(row.method)">{{ row.method }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="count" label="次数" width="90" />
         <el-table-column label="平均耗时" width="130">
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <span class="num" :class="slowClass(row.avgMs)">{{ fmtMs(row.avgMs) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="最大耗时" width="130">
-          <template slot-scope="{ row }"><span class="num">{{ fmtMs(row.maxMs) }}</span></template>
+          <template #default="{ row }"><span class="num">{{ fmtMs(row.maxMs) }}</span></template>
         </el-table-column>
-        <template slot="empty">当前窗口还没有请求记录</template>
+        <template #empty>当前窗口还没有请求记录</template>
       </el-table>
     </el-card>
 
     <!-- 业务指标 -->
     <el-card shadow="never" class="biz-card">
-      <div slot="header" class="card-head">
-        <span>业务指标</span>
-        <small>近 30 分钟 · 仅统计本进程</small>
-        <div class="spacer" />
-        <el-tag v-if="business.warmup" size="mini" type="info">数据积累中</el-tag>
-      </div>
+      <template #header>
+        <div class="card-head">
+          <span>业务指标</span>
+          <small>近 30 分钟 · 仅统计本进程</small>
+          <div class="spacer" />
+          <el-tag v-if="business.warmup" size="mini" type="info">数据积累中</el-tag>
+        </div>
+      </template>
       <div class="biz-grid">
         <div class="bcard">
           <div class="t">生成批次</div>
@@ -193,10 +203,10 @@ let echartsLoader = null
 function loadEcharts() {
   if (!echartsLoader) {
     echartsLoader = Promise.all([
-      import(/* webpackChunkName: "echarts" */ 'echarts/core'),
-      import(/* webpackChunkName: "echarts" */ 'echarts/charts'),
-      import(/* webpackChunkName: "echarts" */ 'echarts/components'),
-      import(/* webpackChunkName: "echarts" */ 'echarts/renderers')
+      import('echarts/core'),
+      import('echarts/charts'),
+      import('echarts/components'),
+      import('echarts/renderers')
     ]).then(([core, charts, components, renderers]) => {
       const echarts = core.default || core
       echarts.use([
@@ -321,7 +331,7 @@ export default {
     this.fetchAll()
     this.startTimer()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.stopTimer()
     document.removeEventListener('visibilitychange', this.handleVisibility)
     window.removeEventListener('resize', this.handleResize)

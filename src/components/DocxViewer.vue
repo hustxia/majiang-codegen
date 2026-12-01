@@ -1,13 +1,13 @@
 <template>
   <div class="docx-viewer">
     <div class="dv-banner">
-      <i class="el-icon-warning-outline" />
+      <el-icon><Warning /></el-icon>
       当前为浏览器简易渲染，页眉页脚、表格合并、嵌入对象可能与原件有差异。需要高保真请由管理员安装 LibreOffice 并配置
       <code>doc.preview.engine=auto</code>。
     </div>
     <div ref="scroll" class="dv-scroll">
-      <div v-if="loading" class="dv-hint"><i class="el-icon-loading" /> 正在渲染文档…</div>
-      <div v-else-if="error" class="dv-hint dv-err"><i class="el-icon-warning-outline" /> {{ error }}</div>
+      <div v-if="loading" class="dv-hint"><el-icon class="is-loading"><Loading /></el-icon> 正在渲染文档…</div>
+      <div v-else-if="error" class="dv-hint dv-err"><el-icon><Warning /></el-icon> {{ error }}</div>
       <div ref="body" v-show="!loading && !error" class="dv-body" />
     </div>
   </div>
@@ -35,7 +35,7 @@ export default {
       this.error = ''
       try {
         // 预览器整体异步加载，不进首屏包
-        const mod = await import(/* webpackChunkName: "docx-renderer" */ 'docx-preview')
+        const mod = await import('docx-preview')
         const renderAsync = mod.renderAsync || (mod.default && mod.default.renderAsync)
         if (!renderAsync) {
           throw new Error('docx-preview 未导出 renderAsync')

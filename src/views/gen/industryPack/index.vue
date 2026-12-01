@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">行业范式市场</span>
@@ -17,12 +17,13 @@
           size="small"
           clearable
           placeholder="搜索范式包 / 业务主线"
-          prefix-icon="el-icon-search"
           class="kw-input"
-        />
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
         <div class="toolbar-right">
           <span class="stat">共 {{ paradigms.length }} 套范式包 · {{ totalTables }} 张直建表</span>
-          <el-button size="small" type="primary" icon="el-icon-box" @click="goInstalled">我的安装</el-button>
+          <el-button size="small" type="primary" @click="goInstalled"><el-icon><Box /></el-icon>我的安装</el-button>
         </div>
       </div>
     </el-card>
@@ -48,8 +49,8 @@
             <el-progress :percentage="p.hitRate" :show-text="false" :stroke-width="6" class="hit-bar" />
           </div>
           <div class="card-actions">
-            <el-button type="text" size="mini" icon="el-icon-view" @click="openDetail(p)">查看详情</el-button>
-            <el-button type="primary" size="mini" icon="el-icon-plus" @click="goInstall(p)">安装到项目</el-button>
+            <el-button type="text" size="mini" @click="openDetail(p)"><el-icon><View /></el-icon>查看详情</el-button>
+            <el-button type="primary" size="mini" @click="goInstall(p)"><el-icon><Plus /></el-icon>安装到项目</el-button>
           </div>
         </el-card>
       </div>
@@ -57,17 +58,17 @@
     </div>
 
     <!-- 详情抽屉 -->
-    <el-drawer :title="detail.name || '范式包详情'" :visible.sync="detailVisible" size="560px" direction="rtl">
+    <el-drawer :title="detail.name || '范式包详情'" v-model="detailVisible" size="560px" direction="rtl">
       <div v-if="detail.packKey" class="drawer-body">
         <div class="chain-box">{{ detail.coreChain }}</div>
         <div class="section-title">模块与表（{{ detail.moduleCount }} 模块 / {{ detail.tableCount }} 表）</div>
         <el-table :data="detail.modules || []" size="mini" border>
           <el-table-column prop="name" label="模块" min-width="130" />
           <el-table-column label="代表表" min-width="120">
-            <template slot-scope="s"><code>{{ s.row.tables && s.row.tables[0] ? s.row.tables[0].tableName : '—' }}</code></template>
+            <template #default="s"><code>{{ s.row.tables && s.row.tables[0] ? s.row.tables[0].tableName : '—' }}</code></template>
           </el-table-column>
           <el-table-column label="表数" width="62" align="center">
-            <template slot-scope="s">{{ s.row.tables ? s.row.tables.length : 0 }}</template>
+            <template #default="s">{{ s.row.tables ? s.row.tables.length : 0 }}</template>
           </el-table-column>
         </el-table>
         <div class="section-title">去重说明</div>

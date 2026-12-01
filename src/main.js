@@ -1,6 +1,7 @@
-import Vue from 'vue'
-import ElementUI from 'element-ui'
-import 'element-ui/lib/theme-chalk/index.css'
+import { createApp } from 'vue'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 import App from './App.vue'
 import router from './router'
@@ -13,10 +14,19 @@ import '@/styles/index.css'
 import { applyTheme, readThemeCache, DEFAULT_THEME } from '@/utils/theme'
 import './permission'
 
-Vue.use(ElementUI, { size: 'medium' })
-Vue.directive('hasPermi', hasPermi)
+const app = createApp(App)
 
-Vue.config.productionTip = false
+// Element Plus Icons 全局注册
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
+
+app.use(store)
+app.use(router)
+app.use(ElementPlus, { size: 'medium' })
+
+// 全局指令
+app.directive('hasPermi', hasPermi)
 
 /**
  * 主题初始化。
@@ -30,8 +40,4 @@ Vue.config.productionTip = false
 const cached = readThemeCache()
 applyTheme(cached ? cached.id : DEFAULT_THEME, { persist: false })
 
-new Vue({
-  router,
-  store,
-  render: h => h(App)
-}).$mount('#app')
+app.mount('#app')

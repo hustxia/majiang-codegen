@@ -17,7 +17,7 @@
             class="nav-item"
             :class="{ active: activeMenu === item.path }"
           >
-            <i :class="item.icon"></i>
+            <el-icon v-if="item.icon"><component :is="item.icon" /></el-icon>
             <span v-show="sidebar.opened" class="nav-label">{{ item.title }}</span>
           </router-link>
 
@@ -28,9 +28,9 @@
             :class="{ active: isGroupActive(item), open: openGroup === item.key }"
             @click.stop="toggleGroup(item)"
           >
-            <i :class="item.icon"></i>
+            <el-icon v-if="item.icon"><component :is="item.icon" /></el-icon>
             <span v-show="sidebar.opened" class="nav-label">{{ item.title }}</span>
-            <i v-show="sidebar.opened" class="el-icon-arrow-right nav-arrow"></i>
+            <el-icon v-show="sidebar.opened" class="nav-arrow"><ArrowRight /></el-icon>
           </div>
 
           <!-- 右侧滑出的二级菜单 -->
@@ -47,7 +47,7 @@
                     :to="grand.path"
                     class="flyout-item flyout-item-grand"
                     :class="{ active: activeMenu === grand.path }"
-                    @click.native="closeFlyout"
+                    @click="closeFlyout"
                   >
                     {{ grand.title }}
                   </router-link>
@@ -58,7 +58,7 @@
                   :to="child.path"
                   class="flyout-item"
                   :class="{ active: activeMenu === child.path }"
-                  @click.native="closeFlyout"
+                  @click="closeFlyout"
                 >
                   {{ child.title }}
                 </router-link>
@@ -72,11 +72,13 @@
     <el-container>
       <!-- 顶部导航 -->
       <el-header class="layout-header" height="50px">
-        <i
-          :class="sidebar.opened ? 'el-icon-s-fold' : 'el-icon-s-unfold'"
+        <el-icon
           class="hamburger"
           @click="$store.dispatch('app/toggleSideBar')"
-        ></i>
+        >
+          <Fold v-if="sidebar.opened" />
+          <Expand v-else />
+        </el-icon>
         <span class="header-divider"></span>
         <el-breadcrumb separator="/">
           <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
@@ -88,20 +90,22 @@
         <div class="right-menu">
           <el-dropdown @command="handleCommand">
             <span class="user-info">
-              <i class="el-icon-user-solid"></i>
+              <el-icon class="cg-avatar"><UserFilled /></el-icon>
               {{ name || '未登录' }}
-              <i class="el-icon-arrow-down el-icon--right"></i>
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
             </span>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item command="home">返回首页</el-dropdown-item>
-              <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
-            </el-dropdown-menu>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="home">返回首页</el-dropdown-item>
+                <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
           </el-dropdown>
         </div>
       </el-header>
 
       <!-- 主内容区 -->
-      <el-main class="layout-main" @click.native="closeFlyout">
+      <el-main class="layout-main" @click="closeFlyout">
         <router-view :key="$route.fullPath" />
       </el-main>
     </el-container>
@@ -172,7 +176,7 @@ export default {
   mounted() {
     document.addEventListener('click', this.closeFlyout)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     document.removeEventListener('click', this.closeFlyout)
   },
   methods: {
@@ -297,7 +301,7 @@ export default {
   transition: background 0.2s, color 0.2s;
 }
 
-.nav-item > i:first-child {
+.nav-item > .el-icon:first-child {
   font-size: 18px;
   margin-right: 10px;
   flex-shrink: 0;
@@ -469,7 +473,7 @@ export default {
   background: var(--cg-bg-hover);
 }
 
-.user-info .el-icon-user-solid {
+.user-info .cg-avatar {
   width: 26px;
   height: 26px;
   border-radius: 50%;

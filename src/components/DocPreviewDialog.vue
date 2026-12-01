@@ -1,32 +1,39 @@
 <template>
   <el-dialog
-    :visible="visible"
+    :model-value="visible"
     :show-close="false"
     :close-on-click-modal="false"
     width="80vw"
     top="6vh"
     custom-class="doc-preview-dialog"
+    @update:model-value="$emit('update:visible', $event)"
     @close="close"
   >
-    <div slot="title" class="dp-head">
-      <span class="dp-name">{{ doc ? doc.originalName : '文档预览' }}</span>
-      <span v-if="badge" class="dp-badge" :class="badge.cls">{{ badge.text }}</span>
-      <span class="dp-spacer" />
-      <el-button type="text" icon="el-icon-download" :loading="downloading" @click="download">下载</el-button>
-      <el-button type="text" icon="el-icon-close" class="dp-close" @click="close">关闭</el-button>
-    </div>
+    <template #header>
+      <div class="dp-head">
+        <span class="dp-name">{{ doc ? doc.originalName : '文档预览' }}</span>
+        <span v-if="badge" class="dp-badge" :class="badge.cls">{{ badge.text }}</span>
+        <span class="dp-spacer" />
+        <el-button type="text" :loading="downloading" @click="download">
+          <el-icon><Download /></el-icon>下载
+        </el-button>
+        <el-button type="text" class="dp-close" @click="close">
+          <el-icon><Close /></el-icon>关闭
+        </el-button>
+      </div>
+    </template>
 
     <div class="dp-body">
       <div v-if="state === 'loading'" class="dp-hint">
-        <i class="el-icon-loading" /> {{ loadingText }}
+        <el-icon class="is-loading"><Loading /></el-icon> {{ loadingText }}
       </div>
 
       <div v-else-if="state === 'unsupported'" class="dp-unsupported">
         <div class="dp-big">📄</div>
         <div class="dp-title">该文档暂不支持在线预览</div>
         <div class="dp-reason">{{ reason || '当前引擎不支持该格式，请下载查看。' }}</div>
-        <el-button type="primary" icon="el-icon-download" :loading="downloading" @click="download">
-          下载文档（{{ sizeText }}）
+        <el-button type="primary" :loading="downloading" @click="download">
+          <el-icon><Download /></el-icon>下载文档（{{ sizeText }}）
         </el-button>
       </div>
 
@@ -34,7 +41,9 @@
         <div class="dp-big">⚠️</div>
         <div class="dp-title">预览失败</div>
         <div class="dp-reason">{{ reason }}</div>
-        <el-button type="primary" icon="el-icon-download" :loading="downloading" @click="download">下载文档</el-button>
+        <el-button type="primary" :loading="downloading" @click="download">
+          <el-icon><Download /></el-icon>下载文档
+        </el-button>
       </div>
 
       <PdfViewer v-else-if="state === 'pdf'" :key="viewerKey" :data="buffer" class="dp-viewer" />
@@ -44,14 +53,15 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { getDocMeta, fetchDocPreview, fetchDocRaw, fetchDocDownload } from '@/api/doc'
 
 export default {
   name: 'DocPreviewDialog',
   components: {
     // 两个渲染器体积大（pdf.js / docx-preview），只在真正打开预览时才加载
-    PdfViewer: () => import(/* webpackChunkName: "pdf-renderer" */ '@/components/PdfViewer.vue'),
-    DocxViewer: () => import(/* webpackChunkName: "docx-renderer" */ '@/components/DocxViewer.vue')
+    PdfViewer: defineAsyncComponent(() => import('@/components/PdfViewer.vue')),
+    DocxViewer: defineAsyncComponent(() => import('@/components/DocxViewer.vue'))
   },
   props: {
     visible: { type: Boolean, default: false },

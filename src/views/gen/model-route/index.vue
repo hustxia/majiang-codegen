@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="app-container">
     <div class="page-head">
       <span class="page-title">本地模型路由与降本</span>
       <span class="page-desc">敏感项目全程本地 · 健康探活 · 离线降级 · Token 成本核算</span>
       <div class="spacer" />
-      <el-button size="small" icon="el-icon-plus" @click="openProvider">新增 Provider</el-button>
-      <el-button size="small" icon="el-icon-setting" type="primary" @click="openPolicy">配置策略</el-button>
+      <el-button size="small" @click="openProvider"><el-icon><Plus /></el-icon>新增 Provider</el-button>
+      <el-button size="small" type="primary" @click="openPolicy"><el-icon><Setting /></el-icon>配置策略</el-button>
     </div>
 
     <el-alert type="warning" :closable="false" show-icon class="tip">
@@ -22,19 +22,19 @@
     <el-row :gutter="12" class="split">
       <el-col :span="12">
         <el-card shadow="never">
-          <div slot="header"><span>Provider 列表</span></div>
+          <template #header><div><span>Provider 列表</span></div></template>
           <el-table :data="providers" size="small" border :row-key="r => String(r.id)">
             <el-table-column label="名称 / 类型" min-width="220" show-overflow-tooltip>
-              <template slot-scope="s">
+              <template #default="s">
                 <span class="dot" :class="healthDot(s.row.healthStatus)" />{{ s.row.providerName }}
                 <el-tag size="mini" :type="s.row.providerType === 'LOCAL' ? 'success' : ''">{{ s.row.providerType }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="modelName" label="模型" min-width="130" show-overflow-tooltip />
-            <el-table-column label="单价(入/出)" width="118"><template slot-scope="s">¥{{ s.row.priceInputPerK }}/¥{{ s.row.priceOutputPerK }}</template></el-table-column>
+            <el-table-column label="单价(入/出)" width="118"><template #default="s">¥{{ s.row.priceInputPerK }}/¥{{ s.row.priceOutputPerK }}</template></el-table-column>
             <el-table-column prop="priority" label="优先级" width="70" />
             <el-table-column label="操作" width="150" fixed="right">
-              <template slot-scope="s">
+              <template #default="s">
                 <el-button type="text" size="mini" @click="health(s.row)">探活</el-button>
                 <el-button type="text" size="mini" @click="toggle(s.row)">{{ s.row.enabled === 1 ? '停用' : '启用' }}</el-button>
               </template>
@@ -45,19 +45,19 @@
       </el-col>
       <el-col :span="12">
         <el-card shadow="never">
-          <div slot="header"><span>项目路由策略 + 决策试验台</span></div>
+          <template #header><div><span>项目路由策略 + 决策试验台</span></div></template>
           <el-table :data="policies" size="small" border>
-            <el-table-column label="项目" width="90"><template slot-scope="s">项目 {{ s.row.projectId }}</template></el-table-column>
-            <el-table-column label="模式" width="106"><template slot-scope="s"><el-tag size="mini" :type="s.row.mode === 'LOCAL_ONLY' ? 'success' : ''">{{ s.row.mode }}</el-tag></template></el-table-column>
-            <el-table-column label="敏感" width="62"><template slot-scope="s"><el-tag size="mini" :type="s.row.sensitive === 1 ? 'danger' : 'info'">{{ s.row.sensitive === 1 ? '是' : '否' }}</el-tag></template></el-table-column>
-            <el-table-column label="主 / 备" min-width="150"><template slot-scope="s">{{ s.row.primaryProvider }} / {{ s.row.fallbackProvider || '—' }}</template></el-table-column>
-            <el-table-column label="日预算" width="92"><template slot-scope="s">{{ s.row.dailyTokenBudget ? s.row.dailyTokenBudget.toLocaleString() : '不限' }}</template></el-table-column>
+            <el-table-column label="项目" width="90"><template #default="s">项目 {{ s.row.projectId }}</template></el-table-column>
+            <el-table-column label="模式" width="106"><template #default="s"><el-tag size="mini" :type="s.row.mode === 'LOCAL_ONLY' ? 'success' : ''">{{ s.row.mode }}</el-tag></template></el-table-column>
+            <el-table-column label="敏感" width="62"><template #default="s"><el-tag size="mini" :type="s.row.sensitive === 1 ? 'danger' : 'info'">{{ s.row.sensitive === 1 ? '是' : '否' }}</el-tag></template></el-table-column>
+            <el-table-column label="主 / 备" min-width="150"><template #default="s">{{ s.row.primaryProvider }} / {{ s.row.fallbackProvider || '—' }}</template></el-table-column>
+            <el-table-column label="日预算" width="92"><template #default="s">{{ s.row.dailyTokenBudget ? s.row.dailyTokenBudget.toLocaleString() : '不限' }}</template></el-table-column>
           </el-table>
           <div class="trybox">
             <span class="label">决策试验</span>
             <el-select v-model="tryProject" size="small" class="sel"><el-option v-for="p in policies" :key="p.projectId" :label="'项目 ' + p.projectId" :value="p.projectId" /></el-select>
             <el-input v-model="tryTokens" size="small" class="tk" placeholder="预估 token" />
-            <el-button size="small" type="primary" icon="el-icon-search" @click="doDecide">决策</el-button>
+            <el-button size="small" type="primary" @click="doDecide"><el-icon><Search /></el-icon>决策</el-button>
           </div>
           <pre class="reason">{{ decisionText }}</pre>
         </el-card>
@@ -65,32 +65,34 @@
     </el-row>
 
     <el-card shadow="never" class="log-card">
-      <div slot="header">
-        <span>路由决策日志</span>
-        <el-radio-group v-model="logType" size="mini" class="tabs" @change="loadLogs">
-          <el-radio-button label="">全部</el-radio-button>
-          <el-radio-button label="LOCAL">LOCAL</el-radio-button>
-          <el-radio-button label="CLOUD">CLOUD</el-radio-button>
-        </el-radio-group>
-      </div>
+      <template #header>
+        <div>
+          <span>路由决策日志</span>
+          <el-radio-group v-model="logType" size="mini" class="tabs" @change="loadLogs">
+            <el-radio-button label="">全部</el-radio-button>
+            <el-radio-button label="LOCAL">LOCAL</el-radio-button>
+            <el-radio-button label="CLOUD">CLOUD</el-radio-button>
+          </el-radio-group>
+        </div>
+      </template>
       <el-table :data="logs" size="small" border v-loading="logLoading" :row-key="r => String(r.id)">
-        <el-table-column label="ID" width="92"><template slot-scope="s">#{{ s.row.id }}</template></el-table-column>
+        <el-table-column label="ID" width="92"><template #default="s">#{{ s.row.id }}</template></el-table-column>
         <el-table-column prop="projectId" label="项目" width="62" />
         <el-table-column prop="taskType" label="任务" width="92" />
-        <el-table-column label="选中 Provider" width="130"><template slot-scope="s"><el-tag size="mini" :type="s.row.providerType === 'LOCAL' ? 'success' : 'warning'">{{ s.row.selectedProvider }}</el-tag></template></el-table-column>
-        <el-table-column label="Token" width="106"><template slot-scope="s">{{ s.row.promptTokens }}/{{ s.row.completionTokens }}</template></el-table-column>
-        <el-table-column label="成本" width="82"><template slot-scope="s">¥{{ s.row.cost }}</template></el-table-column>
-        <el-table-column label="出内网" width="78"><template slot-scope="s"><el-tag size="mini" :type="s.row.outbound === 1 ? 'warning' : 'success'">{{ s.row.outbound === 1 ? '是' : '否' }}</el-tag></template></el-table-column>
-        <el-table-column label="结果" width="78"><template slot-scope="s"><el-tag size="mini" :type="s.row.success === 1 ? 'success' : 'danger'">{{ s.row.success === 1 ? '成功' : '失败' }}</el-tag></template></el-table-column>
+        <el-table-column label="选中 Provider" width="130"><template #default="s"><el-tag size="mini" :type="s.row.providerType === 'LOCAL' ? 'success' : 'warning'">{{ s.row.selectedProvider }}</el-tag></template></el-table-column>
+        <el-table-column label="Token" width="106"><template #default="s">{{ s.row.promptTokens }}/{{ s.row.completionTokens }}</template></el-table-column>
+        <el-table-column label="成本" width="82"><template #default="s">¥{{ s.row.cost }}</template></el-table-column>
+        <el-table-column label="出内网" width="78"><template #default="s"><el-tag size="mini" :type="s.row.outbound === 1 ? 'warning' : 'success'">{{ s.row.outbound === 1 ? '是' : '否' }}</el-tag></template></el-table-column>
+        <el-table-column label="结果" width="78"><template #default="s"><el-tag size="mini" :type="s.row.success === 1 ? 'success' : 'danger'">{{ s.row.success === 1 ? '成功' : '失败' }}</el-tag></template></el-table-column>
         <el-table-column prop="latencyMs" label="耗时ms" width="86" />
-        <el-table-column label="决策理由" min-width="200" show-overflow-tooltip><template slot-scope="s"><span class="link" @click="showReason(s.row)">{{ s.row.candidates }}</span></template></el-table-column>
+        <el-table-column label="决策理由" min-width="200" show-overflow-tooltip><template #default="s"><span class="link" @click="showReason(s.row)">{{ s.row.candidates }}</span></template></el-table-column>
       </el-table>
       <el-pagination class="pager" background layout="total, prev, pager, next" :current-page="logQuery.pageNum"
         :page-size="logQuery.pageSize" :total="logTotal" @current-change="p => { logQuery.pageNum = p; loadLogs() }" />
     </el-card>
 
     <!-- Provider 弹窗 -->
-    <el-dialog :title="providerForm.id ? '修改 Provider' : '新增 Provider'" :visible.sync="providerDialog" width="540px">
+    <el-dialog :title="providerForm.id ? '修改 Provider' : '新增 Provider'" v-model="providerDialog" width="540px">
       <el-form :model="providerForm" label-width="110px" size="small">
         <el-form-item label="编码"><el-input v-model="providerForm.providerCode" :disabled="!!providerForm.id" /></el-form-item>
         <el-form-item label="名称"><el-input v-model="providerForm.providerName" /></el-form-item>
@@ -102,11 +104,11 @@
         <el-form-item label="输出单价/千"><el-input-number v-model="providerForm.priceOutputPerK" :min="0" :precision="6" :step="0.01" /></el-form-item>
         <el-form-item label="优先级"><el-input-number v-model="providerForm.priority" :min="1" /></el-form-item>
       </el-form>
-      <div slot="footer"><el-button size="small" @click="providerDialog = false">取消</el-button><el-button size="small" type="primary" @click="submitProvider">保存</el-button></div>
+      <template #footer><div><el-button size="small" @click="providerDialog = false">取消</el-button><el-button size="small" type="primary" @click="submitProvider">保存</el-button></div></template>
     </el-dialog>
 
     <!-- 策略弹窗 -->
-    <el-dialog title="配置项目路由策略" :visible.sync="policyDialog" width="520px">
+    <el-dialog title="配置项目路由策略" v-model="policyDialog" width="520px">
       <el-form :model="policyForm" label-width="110px" size="small">
         <el-form-item label="项目 ID"><el-input-number v-model="policyForm.projectId" :min="1" /></el-form-item>
         <el-form-item label="模式"><el-select v-model="policyForm.mode" style="width:100%"><el-option label="AUTO 自动" value="AUTO" /><el-option label="LOCAL_ONLY 仅本地" value="LOCAL_ONLY" /><el-option label="CLOUD_ONLY 仅云端" value="CLOUD_ONLY" /></el-select></el-form-item>
@@ -115,7 +117,7 @@
         <el-form-item label="备 Provider"><el-input v-model="policyForm.fallbackProvider" /></el-form-item>
         <el-form-item label="日 token 预算"><el-input-number v-model="policyForm.dailyTokenBudget" :min="0" :step="10000" /></el-form-item>
       </el-form>
-      <div slot="footer"><el-button size="small" @click="policyDialog = false">取消</el-button><el-button size="small" type="primary" @click="submitPolicy">保存</el-button></div>
+      <template #footer><div><el-button size="small" @click="policyDialog = false">取消</el-button><el-button size="small" type="primary" @click="submitPolicy">保存</el-button></div></template>
     </el-dialog>
   </div>
 </template>

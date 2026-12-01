@@ -24,8 +24,9 @@
           <el-input
             v-model="loginForm.username"
             placeholder="用户名"
-            prefix-icon="el-icon-user"
-          />
+          >
+            <template #prefix><el-icon><User /></el-icon></template>
+          </el-input>
         </el-form-item>
 
         <el-form-item prop="password">
@@ -33,23 +34,24 @@
             v-model="loginForm.password"
             type="password"
             placeholder="密码"
-            prefix-icon="el-icon-lock"
             show-password
-            @keyup.enter.native="handleLogin"
-          />
+            @keyup.enter="handleLogin"
+          >
+            <template #prefix><el-icon><Lock /></el-icon></template>
+          </el-input>
         </el-form-item>
 
         <el-button
           :loading="loading"
           type="primary"
           class="login-btn"
-          @click.native.prevent="handleLogin"
+          @click.prevent="handleLogin"
         >
           登 录
         </el-button>
 
         <div class="login-tip">
-          <i class="el-icon-info"></i> 默认账号：admin / admin123
+          <el-icon><InfoFilled /></el-icon> 默认账号：admin / admin123
         </div>
       </el-form>
     </div>
@@ -212,7 +214,7 @@ export default {
   color: var(--cg-text-secondary);
 }
 
-.login-form ::v-deep .el-input__inner {
+.login-form :deep(.el-input__inner) {
   height: var(--cg-control-h);
   line-height: var(--cg-control-h);
   border-radius: var(--cg-radius-input);
@@ -221,7 +223,7 @@ export default {
   color: var(--cg-text);
 }
 
-.login-form ::v-deep .el-input__inner:focus {
+.login-form :deep(.el-input__inner:focus) {
   background: var(--cg-input-bg-focus);
   border-color: var(--cg-primary);
   box-shadow: 0 0 0 3px var(--cg-primary-ring);

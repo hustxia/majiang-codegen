@@ -85,7 +85,7 @@
 <script>
 import { listParadigms, getParadigmDetail, installParadigm } from '@/api/industryPack'
 import { listProjectOptions } from '@/api/gen'
-import { Message } from 'element-ui'
+import { ElMessage } from 'element-plus'
 
 export default {
   name: 'IndustryPackInstall',
@@ -132,7 +132,7 @@ export default {
       })
     },
     finish() {
-      Message.success('安装完成：已生成建模方案，台账已记录')
+      ElMessage.success('安装完成：已生成建模方案，台账已记录')
       this.$router.push({ path: '/gen/industry-pack/installed', query: { projectId: String(this.form.projectId) } })
     }
   },

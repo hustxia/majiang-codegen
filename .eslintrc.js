@@ -30,7 +30,9 @@ module.exports = {
     'no-console': 'off',
     'vue/multi-word-component-names': 'off',
     // 模板里 <= 与 < 混排是历史写法，不影响正确性
-    'vue/no-parsing-error': ['error', { 'unexpected-character-in-attribute-name': false }]
+    'vue/no-parsing-error': ['error', { 'unexpected-character-in-attribute-name': false }],
+    // Vue3 v-model:propName 新语法，旧规则不认 → 关闭
+    'vue/no-v-model-argument': 'off'
   },
   ignorePatterns: ['dist/', 'node_modules/', 'public/', 'tests/']
 }

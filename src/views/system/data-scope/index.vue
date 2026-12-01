@@ -18,11 +18,15 @@
       <!-- 角色列表 -->
       <el-col :span="8">
         <el-card shadow="never">
-          <div slot="header" class="card-header">
-            <span>角色列表</span>
-            <el-button icon="el-icon-refresh" size="mini" @click="loadRoles">刷新</el-button>
-          </div>
-          <el-input v-model="roleKeyword" prefix-icon="el-icon-search" placeholder="筛选角色" clearable size="small" />
+          <template #header>
+            <div class="card-header">
+              <span>角色列表</span>
+              <el-button size="mini" @click="loadRoles"><el-icon><Refresh /></el-icon>刷新</el-button>
+            </div>
+          </template>
+          <el-input v-model="roleKeyword" placeholder="筛选角色" clearable size="small">
+            <template #prefix><el-icon><Search /></el-icon></template>
+          </el-input>
           <div v-loading="roleLoading" class="role-list">
             <div
               v-for="role in filteredRoles"
@@ -42,9 +46,11 @@
       <!-- 数据范围配置 -->
       <el-col :span="16">
         <el-card shadow="never">
-          <div slot="header" class="card-header">
-            <span>数据范围配置<span v-if="currentRole" class="role-badge"> · {{ currentRole.roleName || currentRole.name }}</span></span>
-          </div>
+          <template #header>
+            <div class="card-header">
+              <span>数据范围配置<span v-if="currentRole" class="role-badge"> · {{ currentRole.roleName || currentRole.name }}</span></span>
+            </div>
+          </template>
 
           <el-alert v-if="apiHint" :title="apiHint" type="warning" show-icon :closable="false" style="margin-bottom: 14px" />
 

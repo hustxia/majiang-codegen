@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="app-container">
     <el-alert
       type="info"
@@ -17,13 +17,13 @@
 
       <!-- 第①步：选表 -->
       <div v-show="step === 0">
-        <el-form :inline="true" @submit.native.prevent>
+        <el-form :inline="true" @submit.prevent>
           <el-form-item label="表名">
-            <el-input v-model="tableQuery.tableName" placeholder="表名（模糊）" clearable style="width: 180px" @keyup.enter.native="fetchTables" />
+            <el-input v-model="tableQuery.tableName" placeholder="表名（模糊）" clearable style="width: 180px" @keyup.enter="fetchTables" />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="el-icon-search" @click="fetchTables">查询</el-button>
-            <el-button type="success" icon="el-icon-document-copy" @click="ddlDialogVisible = true">从 DDL 导入</el-button>
+            <el-button type="primary" @click="fetchTables"><el-icon><Search /></el-icon>查询</el-button>
+            <el-button type="success" @click="ddlDialogVisible = true"><el-icon><CopyDocument /></el-icon>从 DDL 导入</el-button>
           </el-form-item>
         </el-form>
         <el-table
@@ -42,10 +42,10 @@
           <el-table-column prop="tableComment" label="功能名" min-width="150" />
           <el-table-column prop="moduleName" label="前端模块" width="140" />
           <el-table-column prop="targetModule" label="目标模块" width="120">
-            <template slot-scope="{ row }"><span class="mono-text">{{ row.targetModule || '默认' }}</span></template>
+            <template #default="{ row }"><span class="mono-text">{{ row.targetModule || '默认' }}</span></template>
           </el-table-column>
           <el-table-column prop="lastGenTime" label="上次生成时间" width="160">
-            <template slot-scope="{ row }">{{ row.lastGenTime || '从未' }}</template>
+            <template #default="{ row }">{{ row.lastGenTime || '从未' }}</template>
           </el-table-column>
         </el-table>
         <div v-if="selectedTables.length" class="picked-bar">
@@ -64,7 +64,7 @@
           layout="total, prev, pager, next"
           :total="tableTotal"
           :page-size="tableQuery.size"
-          :current-page.sync="tableQuery.page"
+          v-model:current-page="tableQuery.page"
           @current-change="fetchTables"
         />
       </div>
@@ -210,10 +210,10 @@
           </div>
           <el-table v-if="verifyResult" :data="verifyResult.items" border stripe size="small" max-height="360">
             <el-table-column prop="file" label="校验对象" min-width="300" show-overflow-tooltip>
-              <template slot-scope="{ row }"><span class="mono-text">{{ row.file }}</span></template>
+              <template #default="{ row }"><span class="mono-text">{{ row.file }}</span></template>
             </el-table-column>
             <el-table-column label="结果" width="90" align="center">
-              <template slot-scope="{ row }">
+              <template #default="{ row }">
                 <el-tag :type="severityTagType(row.severity)" size="small">{{ row.severity }}</el-tag>
               </template>
             </el-table-column>
@@ -250,11 +250,11 @@
               />
               <el-table :data="menuResult.menus || []" border stripe size="small" max-height="240">
                 <el-table-column prop="tableName" label="表名" width="180">
-                  <template slot-scope="{ row }"><span class="mono-text">{{ row.tableName }}</span></template>
+                  <template #default="{ row }"><span class="mono-text">{{ row.tableName }}</span></template>
                 </el-table-column>
                 <el-table-column prop="name" label="菜单名" min-width="140" />
                 <el-table-column prop="path" label="访问路径" min-width="180">
-                  <template slot-scope="{ row }">
+                  <template #default="{ row }">
                     <!-- 只有 internal 出口才写本平台 sys_menu，路径才点得动；artifact 指向的是目标系统 -->
                     <router-link v-if="isInternal && (row.status === 'REGISTERED' || row.status === 'SKIPPED')" :to="row.path" class="mono-text">
                       {{ row.path }}
@@ -263,7 +263,7 @@
                   </template>
                 </el-table-column>
                 <el-table-column label="结果" width="110" align="center">
-                  <template slot-scope="{ row }">
+                  <template #default="{ row }">
                     <el-tag :type="menuTagType(row.status)" size="small">{{ menuStatusText(row.status) }}</el-tag>
                   </template>
                 </el-table-column>
@@ -286,9 +286,9 @@
 
       <!-- 底部导航 -->
       <div class="wizard-foot">
-        <el-button v-if="step > 0" icon="el-icon-back" @click="step--">上一步</el-button>
+        <el-button v-if="step > 0" @click="step--"><el-icon><Back /></el-icon>上一步</el-button>
         <span style="flex: 1" />
-        <el-button v-if="step === 2" type="primary" icon="el-icon-upload2" :loading="writeLoading" @click="doWrite">
+        <el-button v-if="step === 2" type="primary" :loading="writeLoading" @click="doWrite"><el-icon><UploadFilled /></el-icon>
           执行写盘并进入第④步
         </el-button>
         <el-button v-else-if="step < 3" type="primary" :disabled="!canNext" @click="nextStep">
@@ -298,7 +298,7 @@
     </el-card>
 
     <!-- DDL 一键导入弹窗：粘贴建表语句 → 解析注册表配置 + 自动建字典 → 逐表校验报告 -->
-    <el-dialog title="从 DDL 导入表配置" :visible.sync="ddlDialogVisible" width="820px" top="5vh">
+    <el-dialog title="从 DDL 导入表配置" v-model="ddlDialogVisible" width="820px" top="5vh">
       <el-alert type="info" :closable="false" class="ddl-tip">
         粘贴建表语句（支持多张表），平台直接从文本解析表/列/注释并注册生成配置，自动识别字典——
         不执行 DDL，目标库里还没有这些表也能先配好。已注册过的表自动跳过。
@@ -312,7 +312,7 @@
       />
       <div style="margin: 10px 0">
         <el-checkbox v-model="ddlApplyDict">自动识别并落库字典（按列注释里的枚举说明）</el-checkbox>
-        <el-button type="primary" icon="el-icon-magic-stick" :loading="ddlLoading" :disabled="!ddlText.trim()" @click="doImportDdl">
+        <el-button type="primary" :loading="ddlLoading" :disabled="!ddlText.trim()" @click="doImportDdl"><el-icon><MagicStick /></el-icon>
           解析并导入
         </el-button>
       </div>
@@ -321,14 +321,14 @@
         <el-table :data="ddlReport" border size="mini" max-height="300">
           <el-table-column prop="tableName" label="表名" width="160" />
           <el-table-column prop="status" label="状态" width="90">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <el-tag :type="ddlStatusTag(row.status)" size="mini">{{ ddlStatusText(row.status) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column prop="columnCount" label="列数" width="60" />
           <el-table-column prop="dictCount" label="字典" width="60" />
           <el-table-column label="校验结果" min-width="280">
-            <template slot-scope="{ row }">
+            <template #default="{ row }">
               <template v-if="row.status === 'SAVED' && !row.warnings.length">
                 <span class="ddl-ok">✓ 表/列/字典全部校验通过</span>
               </template>
@@ -338,9 +338,9 @@
           </el-table-column>
         </el-table>
       </template>
-      <div slot="footer">
+      <template #footer>
         <el-button @click="ddlDialogVisible = false">关 闭</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>

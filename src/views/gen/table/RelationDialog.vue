@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     title="多对多关系识别"
-    :visible.sync="visible"
+    v-model="visible"
     width="880px"
     append-to-body
     @open="load"
@@ -24,23 +24,23 @@
       <el-table-column prop="middleTable" label="中间表" width="150" show-overflow-tooltip />
       <el-table-column prop="middleComment" label="说明" width="130" show-overflow-tooltip />
       <el-table-column label="关联两侧" min-width="240">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <span class="rel-side">{{ row.leftComment }}</span>
           <span class="rel-key">.{{ row.leftKey }}</span>
-          <i class="el-icon-sort rel-icon" />
+          <el-icon class="rel-icon"><Sort /></el-icon>
           <span class="rel-side">{{ row.rightComment }}</span>
           <span class="rel-key">.{{ row.rightKey }}</span>
         </template>
       </el-table-column>
       <el-table-column label="额外列" width="120">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <span v-if="row.extraColumns && row.extraColumns.length">{{ row.extraColumns.join(', ') }}</span>
           <span v-else class="muted">无</span>
         </template>
       </el-table-column>
       <el-table-column prop="reason" label="判定依据" min-width="200" show-overflow-tooltip />
       <el-table-column label="状态" width="90" align="center">
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <el-tag v-if="row.configured" size="mini" type="success">已标记</el-tag>
           <el-tag v-else size="mini">待标记</el-tag>
         </template>
@@ -49,7 +49,7 @@
 
     <el-empty v-if="!loading && !items.length" description="没识别到中间表" :image-size="70" />
 
-    <template slot="footer">
+    <template #footer>
       <span class="rel-foot">
         已选 {{ selected.length }} 项；中间表需先导入为表配置才会被标记
       </span>
