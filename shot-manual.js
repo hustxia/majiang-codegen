@@ -7,8 +7,8 @@ const fs = require('fs')
 const path = require('path')
 
 const TOKEN = process.argv[2]
-const BASE = 'http://127.0.0.1:9530'
-const OUT = 'D:/workspace/project/codegen-server/docs/images/manual'
+const BASE = 'http://localhost:9530'
+const OUT = 'D:/workspace/xyh-devbranch/codegen-server/docs/images/manual'
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
@@ -29,7 +29,7 @@ async function clickText(page, selector, text) {
     headless: 'new', args: ['--no-sandbox'], defaultViewport: { width: 1600, height: 1000 }
   })
   const page = await browser.newPage()
-  await page.setCookie({ name: 'Codegen-Token', value: TOKEN, domain: '127.0.0.1', path: '/' })
+  await page.setCookie({ name: 'Codegen-Token', value: TOKEN, domain: 'localhost', path: '/' })
 
   const shot = async (name) => {
     await page.screenshot({ path: path.join(OUT, name) })
@@ -43,10 +43,11 @@ async function clickText(page, selector, text) {
   await shot('01-table-list.png')
 
   // 2 字段配置弹窗
-  await clickText(page, '.el-table__fixed-right button, .el-table__body button, button', '字段配置')
-  await sleep(1200)
-  const dlg = await page.$('.el-dialog__wrapper:not([style*="display: none"]) .el-dialog')
-  if (dlg) { await shot('02-field-config.png') } else { console.log('字段配置弹窗未打开') }
+  await clickText(page, '.el-table__body button', '字段配置')
+  await sleep(1500)
+  const dlg = await page.evaluateHandle(() =>
+    Array.from(document.querySelectorAll('.el-dialog')).find(d => d.offsetParent !== null && d.clientWidth > 0))
+  if (dlg && await dlg.evaluate(d => d.clientWidth > 0)) { await shot('02-field-config.png') } else { console.log('字段配置弹窗未打开') }
   await page.keyboard.press('Escape')
   await sleep(600)
 
@@ -88,6 +89,33 @@ async function clickText(page, selector, text) {
   const text = await page.evaluate(() => document.body.innerText)
   if (text.includes('一句话建系统')) await shot('09-pipeline.png')
   else console.log('流水线页不可直达:', text.slice(0, 80).replace(/\s+/g, ' '))
+
+  // ===== V9.2x+ 新增功能页（逐页容错：单页失败不中断）=====
+  const shotPage = async (route, name, waitMs = 1800) => {
+    try {
+      await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle2', timeout: 60000 })
+      await sleep(waitMs)
+      const t = await page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '))
+      if (t.length < 60) { console.log('页面疑似空:', route); return }
+      await shot(name)
+    } catch (e) { console.log('截图失败', route, e.message) }
+  }
+
+  await shotPage('/gen/workbench', '10-workbench.png', 2500)          // AI 生成工作台
+  await shotPage('/gen/mcp', '11-mcp.png')                           // MCP Server
+  await shotPage('/gen/memory', '12-memory.png')                     // 项目记忆
+  await shotPage('/gen/model-route', '13-model-route.png')           // 模型路由
+  await shotPage('/gen/guardrail', '14-guardrail.png')               // 护栏规则
+  await shotPage('/gen/clarify', '15-clarify.png')                   // 澄清向导
+  await shotPage('/gen/spec', '16-spec.png')                         // 规格工件链
+  await shotPage('/gen/converge', '17-converge.png')                 // 规格对账
+  await shotPage('/gen/inspect', '18-inspect.png', 2500)             // 截图验收
+  await shotPage('/gen/release', '19-release.png')                   // 集成发布
+  await shotPage('/gen/batch', '20-batch.png')                       // 批量操作
+  await shotPage('/gen/template-market', '21-template-market.png')   // 模板市场
+  await shotPage('/gen/template-impact', '22-template-impact.png')   // 模板影响面
+  await shotPage('/gen/polish', '23-polish.png')                     // 后处理引擎
+  await shotPage('/gen/industry-pack', '24-industry-pack.png')       // 行业范式市场
 
   await browser.close()
 })().catch(e => { console.error(e); process.exit(1) })
