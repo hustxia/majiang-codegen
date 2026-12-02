@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="description" content="MCP Server 别只会查资料：10 个工具（本地 3 + 网关 7）跑完代码生成与验收全流程。" />
+<title>MCP Server 别只会查资料：我把代码生成器拆成 10 个工具，Claude Code 一句话跑完 8 阶段</title>
+<style>
+body { font-family: -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; line-height:1.85; color:#333; max-width:880px; margin:0 auto; padding:24px; }
+h1 { font-size:26px; border-bottom:2px solid #4f46e5; padding-bottom:10px; }
+h2 { font-size:21px; margin-top:34px; color:#2c3e50; border-left:4px solid #4f46e5; padding-left:10px; }
+h3 { font-size:17px; color:#34495e; }
+img { border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin:12px 0; max-width:100%; }
+blockquote { background:#f6f8ff; border-left:4px solid #818cf8; padding:10px 16px; color:#555; margin:16px 0; }
+code { background:#f4f4f5; padding:2px 6px; border-radius:4px; color:#c7254e; font-size:13px; }
+pre { background:#1e1e2f; color:#e8e8f0; padding:16px; border-radius:8px; overflow-x:auto; }
+pre code { background:transparent; color:inherit; padding:0; }
+table { border-collapse:collapse; width:100%; margin:16px 0; }
+th,td { border:1px solid #e2e8f0; padding:8px 12px; text-align:left; }
+th { background:#eef2ff; }
+.tip { background:#fffbeb; border:1px solid #fde68a; padding:12px 16px; border-radius:8px; font-size:13px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<div class="tip"><a href="./index.html">← 返回博文索引</a> · 本页为 GitHub Pages 可索引版本；CSDN 粘贴版见同名 Markdown 源文件。</div>
+<h1 id="mcp-server-10-claude-code-8">MCP Server 别只会查资料：我把代码生成器拆成 10 个工具，Claude Code 一句话跑完 8 阶段</h1>
+<blockquote>
+<p><strong>代码仓库</strong>：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star）
+<strong>在线演示</strong>：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装任何东西）</p>
+</blockquote>
+<p>12 月 2 日的 GitHub Trending 里，<code>Claude-BugHunter</code> 一天涨了 1,587 星，<code>superpowers</code> 涨了 1,022，<code>stitch-skills</code>、<code>last30days-skill</code>、<code>diagram-design</code> 全在榜上。信号已经很明显：<strong>MCP Server 和 Skill 包不再是「能把文档搜出来」的玩具，而是要能改仓库、跑门禁、出交付物。</strong></p>
+<p>但翻一圈现成的 MCP Server，大多数还是查资料、控浏览器、读网页——真正能写业务代码并把质量关守住的很少。于是我把自己维护的代码生成器「码匠 CodeGen」拆成了 <strong>10 个 MCP 工具</strong>，分两层：本地确定性工具 + 平台网关工具。这篇文章讲清楚它们各自干什么、怎么接、以及我在 stdio 协议上翻过的车。</p>
+<hr>
+<h2 id="3-7">一、整体架构：本地 3 个 + 网关 7 个</h2>
+<pre><code>Claude Code / Cursor / Trae
+        │  stdio JSON-RPC
+        ▼
+majiang-codegen-mcp  (v0.2.0)
+   ├── 本地工具：sql_migrate_check / table_diff / ddl_guard
+   └── 网关工具：7 个 codegen_* → Streamable HTTP → 自部署平台 /mcp
+</code></pre>
+<p>这么分是因为两类任务的可靠性要求不一样：</p>
+<ul>
+<li><strong>本地工具</strong>必须零网络、零配置、纯确定性。CI 挂掉的时候你要能立刻跑它。</li>
+<li><strong>网关工具</strong>要驱动平台里的 8 阶段编排、工件库和签名链，必须有状态和记忆，放在服务端更合适。</li>
+</ul>
+<p>卫星仓：https://github.com/hustxia/majiang-codegen-mcp ｜ npm：<code>majiang-codegen-mcp@0.2.0</code></p>
+<hr>
+<h2 id="ci">二、本地三工具：专门抓「半夜把 CI 挂掉」的错误</h2>
+<h3 id="sql_migrate_check"><code>sql_migrate_check</code></h3>
+<p>静态检查一个目录里的迁移脚本，6 条规则全部来自我们自己踩过的真实事故：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>抓什么</th>
+<th>症状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bare-add-column</code></td>
+<td><code>ALTER TABLE ... ADD COLUMN</code> 没有 <code>information_schema</code> 守卫</td>
+<td>重跑报 <code>ERROR 1060 Duplicate column</code></td>
+</tr>
+<tr>
+<td><code>lexicographic-order-trap</code></td>
+<td>补丁脚本 <code>V9.21.1</code> 排在基线 <code>V9.21</code> 前面</td>
+<td><code>ERROR 1146 Table doesn't exist</code></td>
+</tr>
+<tr>
+<td><code>create-table-no-if-not-exists</code></td>
+<td>非幂等建表</td>
+<td><code>ERROR 1050 Table already exists</code></td>
+</tr>
+<tr>
+<td><code>db-statement-in-migration</code></td>
+<td>迁移文件里写 <code>CREATE DATABASE</code> / <code>USE</code></td>
+<td>空库 CI 直接中止</td>
+</tr>
+<tr>
+<td><code>delimiter-statement</code></td>
+<td><code>DELIMITER</code> 块</td>
+<td>JDBC / Spring SQL 解析器卡死</td>
+</tr>
+<tr>
+<td><code>duplicate-version</code></td>
+<td>两个文件共用版本号</td>
+<td>执行顺序不稳定</td>
+</tr>
+</tbody>
+</table>
+<p>第一条是我最想安利给所有 Java 团队的：MySQL 没有 <code>ADD COLUMN IF NOT EXISTS</code>，正确写法得查 <code>information_schema</code>：</p>
+<pre><code class="language-sql">SET @col_exists := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'gen_project'
+    AND COLUMN_NAME = 'owner_id'
+);
+SET @sql := IF(@col_exists = 0,
+  'ALTER TABLE gen_project ADD COLUMN owner_id BIGINT NULL',
+  'SELECT 1');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+</code></pre>
+<p>注意 H2 用来跑单测时语法不同，要用 <code>ALTER TABLE ... ADD COLUMN IF NOT EXISTS</code>。我们在 V9.37 里把两套 DDL 分开写，就是为了这个。</p>
+<h3 id="table_diff"><code>table_diff</code></h3>
+<p>对比两份 schema DDL（文件路径或内联文本），输出新增/删除表、新增/删除列、列类型变化。生成前后各跑一次，就是一份契约检查。</p>
+<h3 id="ddl_guard"><code>ddl_guard</code></h3>
+<p>双输入护栏体检：</p>
+<ul>
+<li>传需求文本 + 行业（村务 / 城管 / 种植 / 园区），套用 28 条行业规则：基础黑名单关键词、敏感数据红线、事件中心前置条件、外部边界项、澄清问题。</li>
+<li>传完整 DDL，做静态契约检查：审计列是否显式声明（平台 BaseEntity 已提供 <code>create_time</code> 等）、状态/备注列覆盖率 ≥85%、每表至少 8 列、snake_case 命名。</li>
+</ul>
+<p>比如给 <code>industry: "cm_city"</code> 喂一句「渣土车 GPS 轨迹入库」，它会同时报出黑名单模式、缺失的事件中心前置条件，并抛出 <code>Q_DEVICE</code> 澄清问题。</p>
+<hr>
+<h2 id="_1">三、网关七工具：真正驱动生成的那层</h2>
+<p>卫星仓的 <code>codegen-proxy.ts</code> 用了一个最小 Streamable HTTP 客户端：<code>initialize → notifications/initialized → tools/call</code>，兼容 JSON 与 SSE 两种返回，透传 <code>mcp-session-id</code>。平台侧 7 个工具是：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codegen_spec_save</code></td>
+<td>保存 SDD 规格工件的新版本</td>
+</tr>
+<tr>
+<td><code>codegen_spec_confirm</code></td>
+<td>显式确认 SDD 规格（不确认不能进 Plan）</td>
+</tr>
+<tr>
+<td><code>codegen_converge_run</code></td>
+<td>跑 Converge 对账</td>
+</tr>
+<tr>
+<td><code>codegen_pipeline_run</code></td>
+<td>启动生成流水线</td>
+</tr>
+<tr>
+<td><code>codegen_pipeline_status</code></td>
+<td>查流水线状态</td>
+</tr>
+<tr>
+<td><strong><code>codegen_workbench_run</code></strong></td>
+<td>V9.37 新增：启动 8 阶段编排，护栏/门禁卡点带 AI 建议</td>
+</tr>
+<tr>
+<td><strong><code>codegen_workbench_status</code></strong></td>
+<td>V9.37 新增：查工作台阶段状态与卡点信息</td>
+</tr>
+</tbody>
+</table>
+<p>一次典型调用：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;codegen_workbench_run&quot;,
+  &quot;arguments&quot;: { &quot;projectId&quot;: 1024, &quot;requirement&quot;: &quot;校园社团活动管理系统&quot; }
+}
+</code></pre>
+<p>返回里会带当前阶段、下一个人工卡点和工件位置；人确认后再用 <code>codegen_workbench_status</code> 推进或查看证据包。</p>
+<hr>
+<h2 id="_2">四、客户端怎么接</h2>
+<p>Claude Code / Cursor 的 MCP 配置（stdio）：</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;majiang-codegen&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;majiang-codegen-mcp@0.2.0&quot;],
+      &quot;env&quot;: {
+        &quot;CODEGEN_URL&quot;: &quot;http://你的平台地址&quot;,
+        &quot;CODEGEN_TOKEN&quot;: &quot;你的平台令牌&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p>不配 <code>CODEGEN_URL</code> 也能用，本地三个工具照常工作；只是网关七 tool 会提示需要自部署平台。</p>
+<blockquote>
+<p>小坑：如果你机器上 <code>npx</code> 不在 PATH 或行为异常，直接把卫星仓 clone 下来用 <code>node dist/index.js</code> 的绝对路径替代，效果一样。</p>
+</blockquote>
+<hr>
+<h2 id="stdio">五、stdio 协议上翻的两个车</h2>
+<p><strong>第一个：CLI 首屏日志污染了 JSON-RPC。</strong> stdio 模式下 stdout 是协议通道，任何 <code>console.log</code> 都会破坏帧。我们把首次运行的回链提示改写到 <code>process.stderr</code>，stdout 只留 MCP 消息。</p>
+<p><strong>第二个：入参校验太松。</strong> 早期 <code>longArg()</code> 遇到缺失参数直接 NPE，LLM 随便传个 <code>{}</code> 就能把 server 打挂。V9.37 按 tool schema 动态校验：</p>
+<ul>
+<li><code>required</code>：缺字段直接返回可读错误</li>
+<li><code>types</code>：类型不符拒绝</li>
+<li><code>additionalProperties</code>：多传字段拒绝</li>
+</ul>
+<p>对 MCP Server 来说，这类防御性校验就是 Harness 的一部分——<strong>模型会乱传参数是常态，不是异常</strong>。</p>
+<hr>
+<h2 id="_3">六、想看完整调用序列</h2>
+<p>仓库里有专门的调用示范文档：<a href="https://github.com/hustxia/majiang-codegen/blob/main/docs/MCP调用示范.md">MCP调用示范.md</a>，包含客户端配置、JSON-RPC 请求样例、全部工具 schema 和排错清单。</p>
+<ul>
+<li>npm 包：https://www.npmjs.com/package/majiang-codegen-mcp （0.2.0）</li>
+<li>MCP 卫星仓：https://github.com/hustxia/majiang-codegen-mcp</li>
+<li>主仓 Release 9.37：https://github.com/hustxia/majiang-codegen/releases/tag/9.37</li>
+<li>在线演示：https://hustxia.github.io/majiang-codegen/</li>
+</ul>
+<hr>
+<h2 id="_4">如果这个项目帮到了你</h2>
+<ul>
+<li><strong>点个 Star</strong>：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD</li>
+<li><strong>MCP 卫星仓也欢迎 Star</strong>：https://github.com/hustxia/majiang-codegen-mcp</li>
+<li><strong>先看效果再决定</strong>：<a href="https://hustxia.github.io/majiang-codegen/">在线演示</a></li>
+<li><strong>遇到问题</strong>：提 <a href="https://github.com/hustxia/majiang-codegen/discussions">Discussions</a> 或 Issue，我会回复</li>
+</ul>
+</body>
+</html>

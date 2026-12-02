@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CodeGen · 代码生成器项目首页实景（V9.39）</title>
-<meta name="description" content="CodeGen 代码生成器：DDL 到可运行的 Spring Boot 3 + Vue3 全栈系统，真实生成系统首页实景与 V9.39 最新能力包。" />
+<title>码匠 CodeGen — Harness for AI-generated code：8 阶段 + 3 个人工卡点</title>
+<meta name="description" content="码匠 CodeGen：给 AI 生成的代码装 Harness——8 阶段编排、3 个人工卡点、确定性门禁与可回放证据链；MCP Server 驱动 DDL 到 Spring Boot 3 + Vue3 全栈系统。" />
 <style>
   :root {
     --primary:#2563eb; --primary-2:#60a5fa; --primary-soft:#eff6ff;
@@ -117,9 +117,12 @@
 
 <div class="hero">
   <div class="hero-in">
-    <h1>代码生成器 · 项目首页实景</h1>
-    <p>打开即见生成系统的真实首页——四套工程、一张页面看遍。全部为实际运行截图，非示意图。</p>
+    <h1>码匠 CodeGen · 给 AI 代码装 Harness</h1>
+    <p>8 阶段编排 + 3 个人工卡点 + 可回放证据链。打开即见真实生成系统首页与 MCP Server 入口。</p>
     <div class="tags">
+      <span class="tag">Harness · 8 阶段</span>
+      <span class="tag">MCP Server</span>
+      <span class="tag">3 个人工卡点</span>
       <span class="tag">当前版本 V9.39</span>
       <span class="tag">693/693 单测</span>
       <span class="tag">4 套演示工程</span>
@@ -128,7 +131,7 @@
     </div>
     <a class="link" href="演示中心.html">进入完整演示中心 →</a>
     <a class="link" href="https://github.com/hustxia/majiang-codegen" target="_blank" rel="noopener" style="margin-left:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);">View source on GitHub →</a>
-    <a class="link" href="https://github.com/hustxia/majiang-codegen/releases/tag/9.33" target="_blank" rel="noopener" style="margin-left:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);">Release 9.33 →</a>
+    <a class="link" href="https://github.com/hustxia/majiang-codegen/releases/tag/9.37" target="_blank" rel="noopener" style="margin-left:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);">Release 9.37 →</a>
   </div>
 </div>
 
@@ -291,10 +294,33 @@
       <div class="pack-card"><div class="stage" data-src="design/ui/V9.32-跨会话记忆看板-实机验证.png"><img src="design/ui/V9.32-跨会话记忆看板-实机验证.png" alt="跨会话记忆看板实机" loading="lazy"/><span class="zoom">点击放大</span></div><h4>V9.32 · 跨会话生成记忆<small>WORKING / FACT / EPISODE 三层 + 本地向量召回</small></h4></div>
       <div class="pack-card"><div class="stage" data-src="design/ui/V9.39-批量操作看板-实机验证.png"><img src="design/ui/V9.39-批量操作看板-实机验证.png" alt="批量操作看板实机" loading="lazy"/><span class="zoom">点击放大</span></div><h4>V9.39 · 数据批量操作<small>批量增改删 / CSV 导入 / 四层设防 / 失败明细</small></h4></div>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-top:12px">质量基线：693 单测全绿 · 冒烟 30/30 · CI 三条工作流全绿。<a href="https://github.com/hustxia/majiang-codegen/releases/tag/9.33" target="_blank" rel="noopener">查看 Release 9.33 →</a></p>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">质量基线：693 单测全绿 · 冒烟 30/30 · CI 三条工作流全绿。<a href="https://github.com/hustxia/majiang-codegen/releases/tag/9.37" target="_blank" rel="noopener">查看 Release 9.37 →</a></p>
   </section>
 
-  <div class="foot">代码生成器 V9.39 · 本页为零依赖静态文件（标签切换/灯箱为内联 JS），双击即可打开 · 主题色 #2563eb</div>
+    <section id="blog">
+    <h2><span class="num">06</span>实战博文 · Harness / MCP Server / 代码审查</h2>
+    <p class="sub">从真实翻车与护栏落地写起，每篇都可复现；CSDN 同步发布清单在文末。</p>
+    <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+      <div style="border:1px solid var(--line);border-radius:10px;padding:16px;background:#f8fafc;">
+        <h3 style="margin:0 0 6px;font-size:15px;">01 · Harness 落地实录</h3>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">8 阶段状态机 + 3 个人工卡点，让 AI 生成的 Spring Boot 代码敢进主干。</p>
+        <a href="blog/2026-12-02/01.html">阅读全文 →</a>
+      </div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:16px;background:#f8fafc;">
+        <h3 style="margin:0 0 6px;font-size:15px;">02 · MCP Server 十工具实战</h3>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">本地 3 个确定性工具 + 网关 7 个平台工具，Claude Code 一句话跑完 8 阶段。</p>
+        <a href="blog/2026-12-02/02.html">阅读全文 →</a>
+      </div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:16px;background:#f8fafc;">
+        <h3 style="margin:0 0 6px;font-size:15px;">03 · AI 代码审查 10 条红线</h3>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">把「注意质量」写成可执行门禁：异常口径、凭证脱敏、DDL 幂等、N+1。</p>
+        <a href="blog/2026-12-02/03.html">阅读全文 →</a>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px;">CSDN 发布与归因清单：<a href="blog/2026-12-02/index.html">打开博文索引 →</a></p>
+  </section>
+
+<div class="foot">代码生成器 V9.39 · 本页为零依赖静态文件（标签切换/灯箱为内联 JS），双击即可打开 · 主题色 #2563eb</div>
 </div>
 
 <div class="lb" id="lb"><img id="lbimg" src="" alt="放大预览" loading="lazy"/><span class="hint">点击任意处或按 Esc 关闭</span></div>

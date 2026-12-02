@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="description" content="AI 生成代码的 10 条审查红线：异常口径、凭证 AES-GCM 脱敏、DDL 幂等与 N+1 的机器判据。" />
+<title>AI 生成代码的 10 条审查红线：我把它们写成了可执行门禁，而不是「注意质量」</title>
+<style>
+body { font-family: -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; line-height:1.85; color:#333; max-width:880px; margin:0 auto; padding:24px; }
+h1 { font-size:26px; border-bottom:2px solid #4f46e5; padding-bottom:10px; }
+h2 { font-size:21px; margin-top:34px; color:#2c3e50; border-left:4px solid #4f46e5; padding-left:10px; }
+h3 { font-size:17px; color:#34495e; }
+img { border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin:12px 0; max-width:100%; }
+blockquote { background:#f6f8ff; border-left:4px solid #818cf8; padding:10px 16px; color:#555; margin:16px 0; }
+code { background:#f4f4f5; padding:2px 6px; border-radius:4px; color:#c7254e; font-size:13px; }
+pre { background:#1e1e2f; color:#e8e8f0; padding:16px; border-radius:8px; overflow-x:auto; }
+pre code { background:transparent; color:inherit; padding:0; }
+table { border-collapse:collapse; width:100%; margin:16px 0; }
+th,td { border:1px solid #e2e8f0; padding:8px 12px; text-align:left; }
+th { background:#eef2ff; }
+.tip { background:#fffbeb; border:1px solid #fde68a; padding:12px 16px; border-radius:8px; font-size:13px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<div class="tip"><a href="./index.html">← 返回博文索引</a> · 本页为 GitHub Pages 可索引版本；CSDN 粘贴版见同名 Markdown 源文件。</div>
+<h1 id="ai-10">AI 生成代码的 10 条审查红线：我把它们写成了可执行门禁，而不是「注意质量」</h1>
+<blockquote>
+<p><strong>代码仓库</strong>：Gitee https://gitee.com/hustxiayuhong/CodeGen ｜ GitHub https://github.com/hustxia/majiang-codegen （觉得有用请点个 Star）
+<strong>在线演示</strong>：https://hustxia.github.io/majiang-codegen/ （浏览器直接看真实生成效果，无需安装任何东西）</p>
+</blockquote>
+<p>12 月 2 日 GitHub Trending 上，<code>Claude-BugHunter</code> 一天涨了 1,587 星——它本质上是 85 个 skill + 16 个 slash command + 681 个真实漏洞模式。同一天 <code>app-store-compliance</code> 涨了 571 星，卖点是 128 条拒审模式和 pre-submission guard；<code>opensre</code> 涨了 314 星，做的是 CI/CD reliability。</p>
+<p>把这些项目的共同点抽出来，只有一句话：<strong>2026 年的代码审查，正在从「列一堆建议」变成「给机器可执行的判据」。</strong></p>
+<p>我维护的开源项目「码匠 CodeGen」做了一年多代码生成。最近一轮只读审查，外部审查者给了 10 项问题。我没有把它们写进「注意事项」文档，而是逐条改成代码里能拦住写盘的判据。这篇把 10 条红线和其中 4 条的 错误→正确 改法摊开讲。</p>
+<hr>
+<h2 id="10">一、10 条红线总表</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>红线</th>
+<th>症状</th>
+<th>Guard 判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>业务异常口径混乱</td>
+<td>到处 <code>RuntimeException</code> / <code>IllegalStateException</code>，前端拿到 500</td>
+<td>Service 层禁止裸抛非业务异常；统一 <code>BusinessException(ResultCode)</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>凭证明文落库</td>
+<td><code>inspectJson</code> 里 token/cookie 原样存，详情接口直接回显</td>
+<td>入库必须 <code>enc:</code> 前缀的 AES-GCM 密文；回显必须 <code>***</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>DDL 不幂等</td>
+<td>重跑迁移报 <code>ERROR 1060 / 1050 / 1146</code></td>
+<td><code>information_schema</code> 守卫；H2 用 <code>ADD COLUMN IF NOT EXISTS</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>watcher 生命周期泄漏</td>
+<td>服务重启后孤儿任务一直跑；线程池无人关</td>
+<td>持有 <code>ScheduledFuture</code>，<code>stop()</code> 取消，<code>@PreDestroy</code> 关池</td>
+</tr>
+<tr>
+<td>5</td>
+<td>事务自调用失效</td>
+<td>同类中调 <code>@Transactional</code> 方法不生效</td>
+<td><code>@Lazy</code> 自注入代理后调用</td>
+</tr>
+<tr>
+<td>6</td>
+<td>状态更新无 CAS</td>
+<td>两个 worker 同时推进同一阶段</td>
+<td>UPDATE 带 <code>status='RUNNING'</code> 条件，影响行数=0 即放弃</td>
+</tr>
+<tr>
+<td>7</td>
+<td>MCP 入参不校验</td>
+<td>传 <code>{}</code> 直接 NPE，server 被打挂</td>
+<td>按 schema 校验 <code>required</code> / <code>types</code> / <code>additionalProperties</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>dashboard N+1</td>
+<td>每个 run 查一次 stages，列表页几十次往返</td>
+<td>先收集 runId，IN 批量查后内存分组</td>
+</tr>
+<tr>
+<td>9</td>
+<td>模板与产物契约错位</td>
+<td><code>vuePage.ftl</code> 读 <code>records</code>，<code>toPageData</code> 输出 <code>list</code></td>
+<td>兜底 <code>list || records</code>，并在门禁里加契约规则</td>
+</tr>
+<tr>
+<td>10</td>
+<td>肥 jar classpath 误判</td>
+<td>自检排除 test scope 后误报缺依赖</td>
+<td><code>GEN_SELFCHECK_CLASSPATH</code> + test scope 手工装配</td>
+</tr>
+</tbody>
+</table>
+<p>这 10 条里，真正让我改代码改得最难受的是第 2 条和第 8 条。一个涉及安全，一个涉及「看起来能跑但其实撑不住」。</p>
+<hr>
+<h2 id="1-illegalstateexception">二、红线 1：异常口径统一，别让 <code>IllegalStateException</code> 漏到前端</h2>
+<p>之前 Service 里混着 <code>IllegalStateException</code>、裸 <code>RuntimeException</code> 和自定义异常。结果同一个业务错误，有的接口返回 400，有的返回 500，前端只能按字符串匹配。</p>
+<p>统一改成：</p>
+<pre><code class="language-java">// 错误写法
+if (run == null) {
+    throw new IllegalStateException(&quot;任务不存在&quot;);
+}
+
+// 修复写法
+if (run == null) {
+    throw new BusinessException(ResultCode.NOT_FOUND, &quot;任务不存在&quot;);
+}
+</code></pre>
+<p>同时在 <code>GlobalExceptionHandler</code> 加一条兜底：漏网的 <code>IllegalStateException</code> 也按 400 处理，不允许以 500 形态出去。<strong>兜底不是纵容，是防止新写的业务代码把系统错误暴露成内部栈。</strong></p>
+<hr>
+<h2 id="2">三、红线 2：凭证加密入库 + 详情脱敏</h2>
+<p>巡检任务要把 token/cookie 存进 <code>inspect_json</code>，但详情接口又要把这个 JSON 原样返回给前端——这等于把凭证复制了一份到浏览器。</p>
+<p>修法是两步，缺一不可：</p>
+<pre><code class="language-java">// 错误写法：原样入库、原样回显
+inspect.setInspectJson(json);
+return inspect;
+
+// 修复写法：入库加密，回显脱敏
+inspect.setInspectJson(maskInspectJson(sealInspectJson(json)));
+
+private String sealInspectJson(String json) {
+    // 命中 token/cookie 字段 → AES-GCM 加密，写 &quot;enc:&quot; + ciphertext
+    return encryptSensitiveFields(json);
+}
+
+private String maskInspectJson(String json) {
+    // 详情回显：enc:... → &quot;***&quot;
+    return replaceEncWithMask(json);
+}
+</code></pre>
+<p>注入的 <code>ObjectMapper</code> 要用容器里的那个，不要 <code>new</code> 一个——否则你项目里配的序列化规则（比如日期格式、null 处理）在这条链上全部失效。</p>
+<hr>
+<h2 id="3ddl-mysql-h2">四、红线 3：DDL 幂等守卫，MySQL 和 H2 两套写法</h2>
+<p>这条在 <code>sql_migrate_check</code> 里是第一种规则，来自真实 CI 事故：</p>
+<pre><code class="language-sql">-- 错误写法：重跑直接 ERROR 1060
+ALTER TABLE gen_project ADD COLUMN owner_id BIGINT NULL;
+
+-- MySQL 修复写法：先查 information_schema，再 PREPARE/EXECUTE
+SET @col_exists := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'gen_project'
+    AND COLUMN_NAME = 'owner_id'
+);
+SET @sql := IF(@col_exists = 0,
+  'ALTER TABLE gen_project ADD COLUMN owner_id BIGINT NULL',
+  'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+</code></pre>
+<p>H2 单测环境不支持这套 PREPARE 语法，得单独写：</p>
+<pre><code class="language-sql">ALTER TABLE gen_project ADD COLUMN IF NOT EXISTS owner_id BIGINT NULL;
+</code></pre>
+<p>两套 DDL 必须同时维护，否则本地全绿、CI 全红。这也是我把规则写成静态检查工具而不是文档的原因——文档不会在你提交时报警。</p>
+<hr>
+<h2 id="8dashboard-n1">五、红线 8：dashboard 的 N+1</h2>
+<p>列表页先查 20 个 run，再对每个 run 查一次 stages，就是 21 次数据库往返。数据一多，首页直接拖垮。</p>
+<pre><code class="language-java">// 错误写法：循环里查库
+for (Run r : runs) {
+    r.setStages(stageMapper.selectByRunId(r.getId()));
+}
+
+// 修复写法：IN 批量查 + 内存分组
+List&lt;Long&gt; runIds = runs.stream().map(Run::getId).toList();
+Map&lt;Long, List&lt;Stage&gt;&gt; grouped = stageMapper.selectByRunIds(runIds)
+        .stream()
+        .collect(Collectors.groupingBy(Stage::getRunId));
+runs.forEach(r -&gt; r.setStages(grouped.getOrDefault(r.getId(), List.of())));
+</code></pre>
+<p>改完 dashboard 从 21 次查询降到 2 次。这类问题单测测不出来，只有把数据铺到真实量级才暴露。</p>
+<hr>
+<h2 id="_1">六、怎么让红线不沦为文档</h2>
+<p>三条机制，比写一份《开发规范》有用得多：</p>
+<ol>
+<li><strong>能写进 QualityGate 的，就别写进 Wiki。</strong> 52 条门禁规则是可执行代码，命中 BLOCKER 阻断写盘。</li>
+<li><strong>能写进 tool schema 的，就别靠调用方自觉。</strong> MCP 七个工具都有 schema 校验，LLM 乱传参数当场报错。</li>
+<li><strong>能留痕的，就别口头承诺。</strong> 签名写 <code>gen_inspect_signature</code>，<code>SIGNED</code> / <code>REJECTED</code> 是终态，不可回写。</li>
+</ol>
+<p>验证数据：本轮针对性测试 WorkbenchServiceTest 9/9 + GenMcpServiceTest 6/6 全绿；全量 758 用例 0 errors（11 个失败是既有模板基线问题，与本版本无关）。前端 <code>npm run build:prod</code> 通过。</p>
+<hr>
+<h2 id="_2">七、入口</h2>
+<ul>
+<li>在线演示（免安装）：https://hustxia.github.io/majiang-codegen/</li>
+<li>Release 9.37：https://github.com/hustxia/majiang-codegen/releases/tag/9.37</li>
+<li>全流程演示文档：https://github.com/hustxia/majiang-codegen/blob/main/docs/operations/%E5%85%A8%E6%B5%81%E7%A8%8B%E6%BC%94%E7%A4%BA-%E6%93%8D%E4%BD%9C%E6%96%87%E6%A1%A3.md</li>
+<li>Roadmap 与讨论：https://github.com/hustxia/majiang-codegen/issues</li>
+</ul>
+<p>如果你也在给 AI 生成代码搭护栏，建议从第一条开始：<strong>把「注意质量」四个字删掉，换成一条会让提交失败的判据。</strong></p>
+<hr>
+<h2 id="_3">如果这个项目帮到了你</h2>
+<ul>
+<li><strong>点个 Star</strong>：Gitee https://gitee.com/hustxiayuhong/CodeGen （无需登录代理，顺手一点）｜ GitHub https://github.com/hustxia/majiang-codegen —— 让更多开发者少写一天 CRUD</li>
+<li><strong>国内克隆</strong>：<code>git clone https://gitee.com/hustxiayuhong/CodeGen.git</code></li>
+<li><strong>先看效果再决定</strong>：<a href="https://hustxia.github.io/majiang-codegen/">在线演示</a></li>
+<li><strong>遇到问题</strong>：提 <a href="https://github.com/hustxia/majiang-codegen/discussions">Discussions</a> 或 Issue，我会回复</li>
+</ul>
+</body>
+</html>
