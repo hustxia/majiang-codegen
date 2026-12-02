@@ -319,9 +319,9 @@ Thanks again for your contribution!
 
 ---
 
-## 12. Good first issues — 从这里开始
+## 12. First-time contributor tasks — 从这里开始
 
-第一次贡献建议先认领下面两个小任务，评论「我来做」即可，维护者会把 issue 分配给你：
+第一次贡献建议先认领下面两个小任务，评论「我来做」即可，维护者会补上 `good first issue` 标签并分配给你：
 
 - [#8 docs: 给 Pages 首页补一段 30 秒 GIF 与 Harness 首屏说明](https://github.com/hustxia/majiang-codegen/issues/8) — 只改 `docs/index.html`，不涉及后端。
 - [#9 test: 为 sql_migrate_check 补一条 H2 方言规则与测试用例](https://github.com/hustxia/majiang-codegen-mcp/issues/9) — 卫星仓单文件改动，`npm test` 验证。
