@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="docs/assets/majiang-logo-light.svg" alt="码匠 CodeGen — Harness for AI-generated code" width="480" />
+</div>
+
 # 码匠 CodeGen — 给 AI 写代码装 Harness：8 阶段 + 3 个人工卡点 + 可回放证据链
 
 **[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**

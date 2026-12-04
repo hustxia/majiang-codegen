@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>码匠 CodeGen — Harness for AI-generated code：8 阶段 + 3 个人工卡点</title>
 <meta name="description" content="码匠 CodeGen：给 AI 生成的代码装 Harness——8 阶段编排、3 个人工卡点、确定性门禁与可回放证据链；MCP Server 驱动 DDL 到 Spring Boot 3 + Vue3 全栈系统。" />
+<link rel="icon" type="image/svg+xml" href="assets/majiang-mark.svg" />
 <style>
   :root {
     --primary:#2563eb; --primary-2:#60a5fa; --primary-soft:#eff6ff;
@@ -16,8 +17,11 @@
   a { color:var(--primary); text-decoration:none; }
   .wrap { max-width:1120px; margin:0 auto; padding:0 22px 60px; }
 
-  .hero { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; padding:36px 22px 30px; }
+  .hero { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; padding:30px 22px 28px; }
   .hero-in { max-width:1120px; margin:0 auto; }
+  .hero-brand { display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  .hero-brand img { width:330px; max-width:100%; height:auto; display:block; }
+  .hero-copy { flex:1; min-width:260px; }
   .hero h1 { margin:0 0 8px; font-size:27px; }
   .hero p { margin:0; opacity:.92; font-size:14px; }
   .hero .tags { margin-top:15px; display:flex; gap:8px; flex-wrap:wrap; }
@@ -110,15 +114,20 @@
   .pack-card h4{margin:0;padding:10px 12px;font-size:13px}
   .pack-card h4 small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:3px}
   .foot { text-align:center; color:var(--muted); font-size:12px; margin-top:30px; }
-  @media(max-width:760px){ .kpis{grid-template-columns:repeat(2,1fr);} .grid{grid-template-columns:1fr;} }
+  @media(max-width:760px){ .kpis{grid-template-columns:repeat(2,1fr);} .grid{grid-template-columns:1fr;} .hero-brand{gap:12px;} .hero-brand img{width:260px;} .hero-copy{min-width:0;} .hero h1{font-size:22px;} }
 </style>
 </head>
 <body>
 
 <div class="hero">
   <div class="hero-in">
-    <h1>码匠 CodeGen · 给 AI 代码装 Harness</h1>
-    <p>8 阶段编排 + 3 个人工卡点 + 可回放证据链。打开即见真实生成系统首页与 MCP Server 入口。</p>
+    <div class="hero-brand">
+      <img src="assets/majiang-logo.svg" alt="码匠 CodeGen — Harness for AI-generated code" width="330" />
+      <div class="hero-copy">
+        <h1>给 AI 生成的代码装 Harness</h1>
+        <p>8 阶段编排 + 3 个人工卡点 + 可回放证据链。打开即见真实生成系统首页与 MCP Server 入口。</p>
+      </div>
+    </div>
     <div class="tags">
       <span class="tag">Harness · 8 阶段</span>
       <span class="tag">MCP Server</span>

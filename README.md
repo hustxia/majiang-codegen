@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="docs/assets/majiang-logo-light.svg" alt="码匠 CodeGen — Harness for AI-generated code" width="480" />
+</div>
+
 # 码匠 CodeGen — Harness for AI-generated code: 8 stages + 3 human gates + a replayable evidence bundle
 
 **[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
