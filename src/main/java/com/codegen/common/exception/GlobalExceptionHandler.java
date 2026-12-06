@@ -145,6 +145,17 @@ public class GlobalExceptionHandler {
                 .body(Result.fail(ResultCode.NOT_FOUND));
     }
 
+    /**
+     * 状态校验/资源不存在兜底：WorkbenchServiceImpl 等处历史遗留的
+     * IllegalStateException 属于调用方用错或资源缺失，不该被记成系统故障
+     * （审查 A-1；新代码统一改用 BusinessException 400/404）。
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public Result<Void> handleIllegalState(IllegalStateException ex) {
+        log.warn("业务状态异常: {}", ex.getMessage());
+        return Result.fail(ResultCode.PARAM_ERROR.getCode(), ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception ex) {
         log.error("系统异常", ex);

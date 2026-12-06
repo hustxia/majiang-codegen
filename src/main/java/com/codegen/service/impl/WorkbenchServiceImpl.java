@@ -30,17 +30,32 @@ import com.codegen.vo.WorkbenchVO.RunDetailVO;
 import com.codegen.vo.WorkbenchVO.SendBackVO;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 /**
@@ -73,7 +88,15 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     @Autowired private MemoryService memoryService;
     @Autowired private GuardrailService guardrailService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    /** 复用容器 ObjectMapper：继承 application.yml 的时区/日期格式配置（审查 A-2） */
+    @Autowired private ObjectMapper objectMapper;
+
+    /** 自注入代理：watcher 线程经代理调用以获得事务边界（审查 B-5） */
+    @Autowired @Lazy private WorkbenchServiceImpl self;
+
+    /** 巡检凭证加密密钥；生产环境务必通过环境变量覆盖（审查 C-9） */
+    @Value("${workbench.inspect.secret-key:codegen-workbench-dev-secret-key-32b!}")
+    private String inspectSecretKey;
 
     /** 流水线异步观察线程池（daemon，不阻塞停机） */
     private final java.util.concurrent.ScheduledExecutorService watcher =
@@ -82,6 +105,12 @@ public class WorkbenchServiceImpl implements WorkbenchService {
                 t.setDaemon(true);
                 return t;
             });
+
+    /** runId -> 该运行的观察任务 Future（stop() 时取消，审查 B-4） */
+    private final Map<Long, List<ScheduledFuture<?>>> watchFutures = new ConcurrentHashMap<>();
+
+    /** 运行中运行的观察终止标志，stop() 时置位让回调自行退出 */
+    private final Map<Long, AtomicBoolean> watchDone = new ConcurrentHashMap<>();
 
     // ==================== F-01 创建 ====================
 
@@ -95,7 +124,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
         run.setPipelineId(dto.getPipelineId());
         run.setSpecId(dto.getSpecId());
         run.setTableIds(joinIds(dto.getTableIds()));
-        run.setInspectJson(dto.getInspectJson() == null ? "" : dto.getInspectJson());
+        run.setInspectJson(sealInspectJson(dto.getInspectJson()));
         run.setCurrentStage("");
         run.setStatus(GenWorkbenchRun.ST_INIT);
         run.setGuardrailHits(0);
@@ -170,7 +199,8 @@ public class WorkbenchServiceImpl implements WorkbenchService {
         vo.setPipelineId(run.getPipelineId());
         vo.setSpecId(run.getSpecId());
         vo.setTableIds(run.getTableIds());
-        vo.setInspectJson(run.getInspectJson());
+        // 审查 C-9：凭证即使加密入库也不回显前端
+        vo.setInspectJson(maskInspectJson(run.getInspectJson()));
         vo.setCurrentStage(run.getCurrentStage());
         vo.setStatus(run.getStatus());
         vo.setGuardrailStatus(run.getGuardrailStatus());
@@ -202,7 +232,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public RunDetailVO start(Long id) {
         GenWorkbenchRun run = mustGet(id);
         if (!GenWorkbenchRun.ST_INIT.equals(run.getStatus())) {
-            throw new IllegalStateException("仅 INIT 态可启动，当前 " + run.getStatus());
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "仅 INIT 态可启动，当前 " + run.getStatus());
         }
         run.setStatus(GenWorkbenchRun.ST_RUNNING);
         run.setLastMsg("编排启动");
@@ -297,7 +327,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
                 case GenWorkbenchStage.KEY_GATE -> execGate(run, stage);
                 case GenWorkbenchStage.KEY_INSPECT -> execInspect(run, stage);
                 case GenWorkbenchStage.KEY_CONVERGE -> execConverge(run, stage);
-                default -> throw new IllegalStateException("非自动阶段：" + stage.getStageKey());
+                default -> throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "非自动阶段：" + stage.getStageKey());
             }
         } catch (Exception e) {
             log.warn("工作台阶段 {} 执行异常 runId={}", stage.getStageKey(), run.getId(), e);
@@ -409,10 +439,12 @@ public class WorkbenchServiceImpl implements WorkbenchService {
 
     /** 流水线异步观察：5s 轮询终态，最长 20 分钟；成功则续推编排，失败/超时置 FAIL */
     private void watchPipeline(Long runId, Long stageId, Long pipelineId) {
-        final java.util.concurrent.atomic.AtomicBoolean[] done = {new java.util.concurrent.atomic.AtomicBoolean(false)};
-        watcher.scheduleWithFixedDelay(() -> {
-            if (done[0].get()) {
-                throw new java.util.concurrent.CancellationException();
+        AtomicBoolean done = new AtomicBoolean(false);
+        watchDone.put(runId, done);
+        List<ScheduledFuture<?>> futures = watchFutures.computeIfAbsent(runId, k -> new CopyOnWriteArrayList<>());
+        futures.add(watcher.scheduleWithFixedDelay(() -> {
+            if (done.get()) {
+                return;
             }
             try {
                 GenPipelineVO vo = genPipelineService.detail(pipelineId);
@@ -420,44 +452,100 @@ public class WorkbenchServiceImpl implements WorkbenchService {
                 if (!"success".equals(status) && !"failed".equals(status) && !"stopped".equals(status)) {
                     return;
                 }
-                done[0].getAndSet(true);
-                GenWorkbenchStage stage = stageMapper.selectById(stageId);
-                GenWorkbenchRun run = runMapper.selectById(runId);
-                if (stage == null || run == null
-                        || !GenWorkbenchStage.S_RUNNING.equals(stage.getStatus())) {
-                    return; // 阶段已被别的观察者/人工动作处理
-                }
-                if ("success".equals(status)) {
-                    stage.setRefDesc(vo.getPipelineNo());
-                    finishStage(stage, GenWorkbenchStage.S_PASS, "流水线 12 步全绿（" + vo.getPipelineNo() + "）", 0);
-                } else {
-                    finishStage(stage, GenWorkbenchStage.S_FAIL,
-                            "流水线失败：" + (vo.getFailReason() == null ? status : vo.getFailReason()), 0);
-                    failRun(run, "GENERATE 失败：" + vo.getFailReason());
-                }
-                run.setLastMsg("GENERATE：" + stage.getMessage());
-                runMapper.updateById(run);
-                if ("success".equals(status)) {
-                    advance(runId);
-                }
-            } catch (java.util.concurrent.CancellationException ce) {
-                throw ce;
+                done.set(true);
+                // 审查 B-4/B-5：经自注入代理调用，获得事务边界；stop() 可取消在途任务
+                self.onPipelineTerminal(runId, stageId, status, vo.getPipelineNo(), vo.getFailReason());
             } catch (Exception e) {
                 log.warn("流水线观察异常 runId={} pipelineId={}", runId, pipelineId, e);
             }
-        }, 10, 5, java.util.concurrent.TimeUnit.SECONDS);
+        }, 10, 5, TimeUnit.SECONDS));
         // 20 分钟超时兜底
-        watcher.schedule(() -> {
-            if (!done[0].getAndSet(true)) {
-                GenWorkbenchStage stage = stageMapper.selectById(stageId);
-                GenWorkbenchRun run = runMapper.selectById(runId);
-                if (stage != null && run != null && GenWorkbenchStage.S_RUNNING.equals(stage.getStatus())) {
-                    finishStage(stage, GenWorkbenchStage.S_FAIL, "流水线生成超时（>20 分钟）", 0);
-                    failRun(run, "GENERATE 超时：流水线 20 分钟未到终态");
-                    runMapper.updateById(run);
+        futures.add(watcher.schedule(() -> {
+            if (!done.getAndSet(true)) {
+                try {
+                    self.onPipelineTimeout(runId, stageId);
+                } catch (Exception e) {
+                    log.warn("流水线超时处理异常 runId={}", runId, e);
                 }
             }
-        }, 20, java.util.concurrent.TimeUnit.MINUTES);
+        }, 20, TimeUnit.MINUTES));
+    }
+
+    /**
+     * 审查 B-5/B-6：观察者回调整段走事务；阶段更新带 status=RUNNING 条件 CAS，
+     * 人工 stop/approve 抢先时影响行数为 0，直接放弃以免覆盖人工结果。
+     */
+    @Transactional
+    public void onPipelineTerminal(Long runId, Long stageId, String status, String pipelineNo, String failReason) {
+        GenWorkbenchStage stage = stageMapper.selectById(stageId);
+        GenWorkbenchRun run = runMapper.selectById(runId);
+        if (stage == null || run == null || !GenWorkbenchStage.S_RUNNING.equals(stage.getStatus())) {
+            return; // 阶段已被别的观察者/人工动作处理
+        }
+        boolean success = "success".equals(status);
+        GenWorkbenchStage patch = new GenWorkbenchStage();
+        patch.setId(stageId);
+        patch.setStatus(success ? GenWorkbenchStage.S_PASS : GenWorkbenchStage.S_FAIL);
+        patch.setMessage(success ? "流水线 12 步全绿（" + pipelineNo + "）"
+                : "流水线失败：" + (failReason == null ? status : failReason));
+        patch.setRefDesc(success ? pipelineNo : stage.getRefDesc());
+        patch.setFinishedAt(LocalDateTime.now());
+        int changed = stageMapper.update(patch, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<GenWorkbenchStage>()
+                .eq(GenWorkbenchStage::getId, stageId)
+                .eq(GenWorkbenchStage::getStatus, GenWorkbenchStage.S_RUNNING));
+        if (changed == 0) {
+            log.info("流水线观察结果被丢弃：阶段状态已被人工变更 runId={} stageId={}", runId, stageId);
+            return;
+        }
+        if (success) {
+            run.setLastMsg("GENERATE：" + patch.getMessage());
+            runMapper.updateById(run);
+            advance(runId); // 同事务内续推，人工路径的 advance 也在各自事务中
+        } else {
+            failRun(run, "GENERATE 失败：" + (failReason == null ? status : failReason));
+        }
+        clearWatch(runId);
+    }
+
+    /** 观察者超时收尾：同样带 CAS，避免覆盖人工 stop */
+    @Transactional
+    public void onPipelineTimeout(Long runId, Long stageId) {
+        GenWorkbenchStage stage = stageMapper.selectById(stageId);
+        GenWorkbenchRun run = runMapper.selectById(runId);
+        if (stage == null || run == null || !GenWorkbenchStage.S_RUNNING.equals(stage.getStatus())) {
+            return;
+        }
+        GenWorkbenchStage patch = new GenWorkbenchStage();
+        patch.setId(stageId);
+        patch.setStatus(GenWorkbenchStage.S_FAIL);
+        patch.setMessage("流水线生成超时（>20 分钟）");
+        patch.setFinishedAt(LocalDateTime.now());
+        int changed = stageMapper.update(patch, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<GenWorkbenchStage>()
+                .eq(GenWorkbenchStage::getId, stageId)
+                .eq(GenWorkbenchStage::getStatus, GenWorkbenchStage.S_RUNNING));
+        if (changed > 0) {
+            failRun(run, "GENERATE 超时：流水线 20 分钟未到终态");
+        }
+        clearWatch(runId);
+    }
+
+    /** 取消并清理某次运行的观察任务 */
+    private void clearWatch(Long runId) {
+        AtomicBoolean done = watchDone.remove(runId);
+        if (done != null) {
+            done.set(true);
+        }
+        List<ScheduledFuture<?>> futures = watchFutures.remove(runId);
+        if (futures != null) {
+            futures.forEach(f -> f.cancel(false));
+        }
+    }
+
+    /** 审查 B-4：停机时取消在途观察任务并关闭线程池 */
+    @PreDestroy
+    public void shutdownWatcher() {
+        watchFutures.keySet().forEach(this::clearWatch);
+        watcher.shutdownNow();
     }
 
     /** POLISH：后处理规则命中摘要（规则引擎明细见 /gen/polish） */
@@ -530,7 +618,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
 
     /** INSPECT：按 inspectJson 建任务并触发巡检 */
     private void execInspect(GenWorkbenchRun run, GenWorkbenchStage stage) {
-        String json = run.getInspectJson();
+        String json = unsealInspectJson(run.getInspectJson());
         if (!notBlank(json)) {
             run.setInspectStatus("SKIPPED");
             finishStage(stage, GenWorkbenchStage.S_SKIPPED, "未配置巡检参数，跳过", 0);
@@ -576,15 +664,28 @@ public class WorkbenchServiceImpl implements WorkbenchService {
                         "巡检 FAIL（pass " + runVo.getPagePass() + " / fail " + runVo.getPageFail() + "）", 0);
                 failRun(run, "INSPECT 失败：巡检未全绿（任务 #" + taskId + "）");
             }
-        } catch (IllegalStateException e) {
+        } catch (BusinessException e) {
             throw e;
         } catch (Exception e) {
-            throw new IllegalStateException("巡检参数解析或执行失败：" + e.getMessage(), e);
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "巡检参数解析或执行失败：" + e.getMessage());
         }
     }
 
     /** CONVERGE：规格对账（无 SPEC 工件则 SKIPPED） */
     private void execConverge(GenWorkbenchRun run, GenWorkbenchStage stage) {
+        // 审查 B-7：先用显式查询判定「无 SPEC」，不再依赖捕获业务异常做控制流
+        // （GenConvergeServiceImpl 实际抛 BusinessException(400)，原 catch IllegalStateException 永远不命中）
+        GenSpecArtifact spec = specArtifactMapper.selectOne(new LambdaQueryWrapper<GenSpecArtifact>()
+                .eq(GenSpecArtifact::getProjectId, run.getProjectId())
+                .eq(GenSpecArtifact::getStatus, GenSpecArtifact.STATUS_CONFIRMED)
+                .orderByDesc(GenSpecArtifact::getId)
+                .last("LIMIT 1"));
+        if (spec == null) {
+            run.setConvergeStatus(GenWorkbenchRun.CONVERGE_SKIPPED);
+            runMapper.updateById(run);
+            finishStage(stage, GenWorkbenchStage.S_SKIPPED, "项目无 CONFIRMED SPEC 工件，对账跳过", 0);
+            return;
+        }
         try {
             GenConvergeReport report = genConvergeService.run(run.getProjectId());
             run.setConvergeReportId(report.getId());
@@ -603,10 +704,9 @@ public class WorkbenchServiceImpl implements WorkbenchService {
                 failRun(run, "CONVERGE 冲突：missing=" + report.getMissingCount()
                         + " extra=" + report.getExtraCount() + "（报告 #" + report.getId() + "）");
             }
-        } catch (IllegalStateException e) {
-            run.setConvergeStatus(GenWorkbenchRun.CONVERGE_SKIPPED);
-            finishStage(stage, GenWorkbenchStage.S_SKIPPED, "无可用 SPEC 工件，对账跳过", 0);
-            runMapper.updateById(run);
+        } catch (Exception e) {
+            // 对账自身失败不再伪装成 SKIPPED，由 execStage 统一标记 FAILED
+            throw new BusinessException(ResultCode.FAIL.getCode(), "Converge 对账失败：" + e.getMessage());
         }
     }
 
@@ -630,7 +730,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public RunDetailVO confirmGuardrail(Long id, String remark) {
         GenWorkbenchRun run = mustGet(id);
         if (!GenWorkbenchRun.ST_WAIT_GUARD.equals(run.getStatus())) {
-            throw new IllegalStateException("仅 WAIT_GUARD 态可确认护栏，当前 " + run.getStatus());
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "仅 WAIT_GUARD 态可确认护栏，当前 " + run.getStatus());
         }
         GenWorkbenchStage stage = stageOf(id, GenWorkbenchStage.KEY_GUARDRAIL);
         finishStage(stage, GenWorkbenchStage.S_PASS,
@@ -650,7 +750,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public RunDetailVO approveGate(Long id, WorkbenchDTO.GateApproveDTO dto) {
         GenWorkbenchRun run = mustGet(id);
         if (!GenWorkbenchRun.ST_WAIT_GATE.equals(run.getStatus())) {
-            throw new IllegalStateException("仅 WAIT_GATE 态可复核门禁，当前 " + run.getStatus());
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "仅 WAIT_GATE 态可复核门禁，当前 " + run.getStatus());
         }
         GenWorkbenchStage stage = stageOf(id, GenWorkbenchStage.KEY_GATE);
         if ("APPROVE".equalsIgnoreCase(dto.getAction())) {
@@ -676,7 +776,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public RunDetailVO sign(Long id, WorkbenchDTO.SignDTO dto) {
         GenWorkbenchRun run = mustGet(id);
         if (!GenWorkbenchRun.ST_WAIT_SIGN.equals(run.getStatus())) {
-            throw new IllegalStateException("仅 WAIT_SIGN 态可签名，当前 " + run.getStatus());
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "仅 WAIT_SIGN 态可签名，当前 " + run.getStatus());
         }
         GenWorkbenchStage stage = stageOf(id, GenWorkbenchStage.KEY_SIGN);
         finishStage(stage, GenWorkbenchStage.S_PASS,
@@ -698,8 +798,9 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public void stop(Long id) {
         GenWorkbenchRun run = mustGet(id);
         if (GenWorkbenchRun.ST_SUCCESS.equals(run.getStatus()) || GenWorkbenchRun.ST_FAILED.equals(run.getStatus())) {
-            throw new IllegalStateException("终态不可停止，当前 " + run.getStatus());
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "终态不可停止，当前 " + run.getStatus());
         }
+        clearWatch(id); // 人工停止时取消在途流水线观察，防止后续回调覆盖人工结果
         failRunPending(run);
         run.setStatus(GenWorkbenchRun.ST_STOPPED);
         run.setLastMsg("人工停止编排");
@@ -752,7 +853,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public SendBackVO sendBack(Long commentId) {
         GenReviewComment c = commentMapper.selectById(commentId);
         if (c == null) {
-            throw new IllegalStateException("评论不存在：" + commentId);
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "评论不存在：" + commentId);
         }
         // 组织回发摘要：本条 + 同 run 未解决评论一起回发
         List<GenReviewComment> open = commentMapper.selectList(new LambdaQueryWrapper<GenReviewComment>()
@@ -777,7 +878,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public void resolveComment(Long commentId) {
         GenReviewComment c = commentMapper.selectById(commentId);
         if (c == null) {
-            throw new IllegalStateException("评论不存在：" + commentId);
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "评论不存在：" + commentId);
         }
         c.setStatus(GenReviewComment.C_RESOLVED);
         commentMapper.updateById(c);
@@ -803,12 +904,20 @@ public class WorkbenchServiceImpl implements WorkbenchService {
         vo.setRunWaiting(runs.stream().filter(r -> r.getStatus() != null && r.getStatus().startsWith("WAIT")).count());
         vo.setRunFailed(runs.stream().filter(r -> GenWorkbenchRun.ST_FAILED.equals(r.getStatus())).count());
         // 人工卡点触发数 = 护栏确认 + 门禁放行/驳回 + 签名（近似：三卡点已 PASS 的阶段计数）
+        // 审查 D-12：一次 IN 查询 + 内存分组，替代每条 run 一次 stagesOf 的 N+1
         long gateHits = 0;
-        for (GenWorkbenchRun r : runs) {
-            List<GenWorkbenchStage> stages = stagesOf(r.getId());
-            gateHits += stages.stream()
-                    .filter(s -> s.getIsHumanGate() == 1 && GenWorkbenchStage.S_PASS.equals(s.getStatus()))
-                    .count();
+        if (!runs.isEmpty()) {
+            List<Long> runIds = runs.stream().map(GenWorkbenchRun::getId).collect(Collectors.toList());
+            Map<Long, List<GenWorkbenchStage>> stagesByRun = stageMapper.selectList(
+                            new LambdaQueryWrapper<GenWorkbenchStage>()
+                                    .in(GenWorkbenchStage::getRunId, runIds)
+                                    .orderByAsc(GenWorkbenchStage::getStageOrder))
+                    .stream().collect(Collectors.groupingBy(GenWorkbenchStage::getRunId));
+            for (GenWorkbenchRun r : runs) {
+                gateHits += stagesByRun.getOrDefault(r.getId(), List.of()).stream()
+                        .filter(s -> s.getIsHumanGate() == 1 && GenWorkbenchStage.S_PASS.equals(s.getStatus()))
+                        .count();
+            }
         }
         vo.setHumanGateHits(gateHits);
         vo.setBaselineManDay(BASELINE_MAN_DAY);
@@ -850,7 +959,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     public void updateLicense(Long id, WorkbenchDTO.LicenseDTO dto) {
         GenLicense lic = licenseMapper.selectById(id);
         if (lic == null) {
-            throw new IllegalStateException("授权不存在：" + id);
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "授权不存在：" + id);
         }
         if (notBlank(dto.getHolder())) {
             lic.setHolder(dto.getHolder());
@@ -872,7 +981,7 @@ public class WorkbenchServiceImpl implements WorkbenchService {
     private GenWorkbenchRun mustGet(Long id) {
         GenWorkbenchRun run = runMapper.selectById(id);
         if (run == null) {
-            throw new IllegalStateException("运行不存在：" + id);
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "运行不存在：" + id);
         }
         return run;
     }
@@ -883,13 +992,123 @@ public class WorkbenchServiceImpl implements WorkbenchService {
                 .eq(GenWorkbenchStage::getStageKey, stageKey)
                 .last("LIMIT 1"));
         if (stage == null) {
-            throw new IllegalStateException("阶段缺失：" + stageKey);
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "阶段缺失：" + stageKey);
         }
         return stage;
     }
 
     private boolean notBlank(String s) {
         return s != null && !s.isBlank();
+    }
+
+    // ==================== 审查 C-9：巡检凭证加密入库 + 回显脱敏 ====================
+
+    /** 入库前把 token/cookie 加密为 enc:xxx，其余字段原样保留；对历史明文数据幂等 */
+    private String sealInspectJson(String json) {
+        if (!notBlank(json)) {
+            return "";
+        }
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            if (!(root instanceof ObjectNode obj)) {
+                return json;
+            }
+            sealField(obj, "token");
+            sealField(obj, "cookie");
+            return objectMapper.writeValueAsString(obj);
+        } catch (Exception e) {
+            log.warn("巡检凭证加密失败，改为脱敏入库: {}", e.getMessage());
+            return maskInspectJson(json);
+        }
+    }
+
+    private void sealField(ObjectNode obj, String field) {
+        JsonNode node = obj.get(field);
+        if (node == null || node.isNull() || node.asText().isEmpty() || node.asText().startsWith("enc:")) {
+            return;
+        }
+        obj.put(field, "enc:" + encryptSecret(node.asText()));
+    }
+
+    /** 执行巡检前解密；非 enc: 前缀的历史明文原样返回，兼容老数据 */
+    private String unsealInspectJson(String json) {
+        if (!notBlank(json)) {
+            return json;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            if (!(root instanceof ObjectNode obj)) {
+                return json;
+            }
+            unsealField(obj, "token");
+            unsealField(obj, "cookie");
+            return objectMapper.writeValueAsString(obj);
+        } catch (Exception e) {
+            log.warn("巡检凭证解密失败，将按原文处理: {}", e.getMessage());
+            return json;
+        }
+    }
+
+    private void unsealField(ObjectNode obj, String field) {
+        JsonNode node = obj.get(field);
+        if (node != null && node.isTextual() && node.asText().startsWith("enc:")) {
+            obj.put(field, decryptSecret(node.asText().substring(4)));
+        }
+    }
+
+    /** 详情接口回显：token/cookie 一律 ***，不泄露任何密文或明文 */
+    private String maskInspectJson(String json) {
+        if (!notBlank(json)) {
+            return json;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            if (!(root instanceof ObjectNode obj)) {
+                return json;
+            }
+            if (obj.has("token")) {
+                obj.put("token", "***");
+            }
+            if (obj.has("cookie")) {
+                obj.put("cookie", "***");
+            }
+            return objectMapper.writeValueAsString(obj);
+        } catch (Exception e) {
+            return json;
+        }
+    }
+
+    /** AES-GCM：IV(12B) + 密文，URL Base64；密钥支持环境变量覆盖 */
+    private String encryptSecret(String plain) {
+        try {
+            byte[] iv = new byte[12];
+            new java.security.SecureRandom().nextBytes(iv);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey(), new GCMParameterSpec(128, iv));
+            byte[] encrypted = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(iv) + "."
+                    + Base64.getUrlEncoder().withoutPadding().encodeToString(encrypted);
+        } catch (Exception e) {
+            throw new IllegalStateException("巡检凭证加密失败", e);
+        }
+    }
+
+    private String decryptSecret(String payload) {
+        try {
+            String[] parts = payload.split("\\.", 2);
+            byte[] iv = Base64.getUrlDecoder().decode(parts[0]);
+            byte[] encrypted = Base64.getUrlDecoder().decode(parts[1]);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, secretKey(), new GCMParameterSpec(128, iv));
+            return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new IllegalStateException("巡检凭证解密失败（密钥可能已变更）", e);
+        }
+    }
+
+    private SecretKeySpec secretKey() {
+        byte[] raw = inspectSecretKey.getBytes(StandardCharsets.UTF_8);
+        return new SecretKeySpec(Arrays.copyOf(raw, 32), "AES");
     }
 
     // ==================== V9.37 AI 辅助与导出 ====================
