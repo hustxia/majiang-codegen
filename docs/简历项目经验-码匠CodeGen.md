@@ -2,8 +2,8 @@
 
 > 时间：2026.10 – 2026.12　｜　角色：核心开发（独立主导）
 
-**项目名称**：码匠 CodeGen · 智能代码生成器平台（开源 majiang-codegen）
-**技术栈**：Java 21、Spring Boot 3.2.5、MyBatis-Plus、FreeMarker、Vue 3、Element Plus、Vite、Spring Cloud（Nacos / Gateway / OpenFeign / Seata）、Micrometer Tracing、MCP、Ollama
+**项目名称**：码匠 CodeGen · 智能代码生成器平台（开源 majiang-codegen）  
+**技术栈**：Java 21、Spring Boot 3.2.5、MyBatis-Plus、FreeMarker、Vue 3、Element Plus、Vite、Spring Cloud（Nacos / Gateway / OpenFeign / Seata）、Micrometer Tracing、MCP、Ollama  
 **项目描述**：以数据库表结构为源，通过自然语言「一句话需求」自动生成可编译、可运行的 Spring Boot + Vue 全栈管理系统，覆盖建模、写盘、备份、回滚完整闭环。42 天迭代 67 个版本、255 次提交，源码约 7.3 万行，落地 5 个行业真实系统。
 
 **核心工作**：
