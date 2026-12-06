@@ -385,7 +385,7 @@ export default {
   right: 0;
   padding: 12px 20px;
   border-top: 1px solid var(--cg-border-light);
-  background: #fff;
+  background: var(--cg-bg-container);
   text-align: right;
 }
 </style>

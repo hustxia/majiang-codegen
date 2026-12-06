@@ -225,7 +225,7 @@ export default {
 .proj-select { width: 240px; }
 .run-btn { margin-left: auto; }
 .stat-strip { display: flex; gap: 12px; margin-bottom: 14px; }
-.stat { flex: 1; background: #fff; border: 1px solid var(--cg-border); border-radius: 6px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.stat { flex: 1; background: var(--cg-bg-container); border: 1px solid var(--cg-border); border-radius: 6px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .stat .num { font-size: 24px; font-weight: 700; }
 .stat .lbl { font-size: 12.5px; color: var(--cg-text-secondary); line-height: 1.6; }
 .stat.ok .num { color: var(--cg-success); }
@@ -240,6 +240,6 @@ export default {
 .mono { font-family: Consolas, Monaco, monospace; font-size: 12.5px; }
 .callout { border-radius: 0 4px 4px 0; padding: 10px 14px; font-size: 12.5px; margin-bottom: 14px; }
 .callout i { margin-right: 6px; }
-.callout.warn { border-left: 3px solid var(--cg-warning); background: var(--cg-warning-bg); color: #6b4a15; }
-.callout.ok { border-left: 3px solid var(--cg-success); background: var(--cg-success-bg); color: #1d5c3d; }
+.callout.warn { border-left: 3px solid var(--cg-warning); background: var(--cg-warning-bg); color: var(--cg-warning); }
+.callout.ok { border-left: 3px solid var(--cg-success); background: var(--cg-success-bg); color: var(--cg-success); }
 </style>

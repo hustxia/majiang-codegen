@@ -563,26 +563,26 @@ export default {
 .verification-page { padding: 14px; }
 .scope-alert { margin-bottom: 12px; }
 .metric-cards { display: flex; gap: 12px; margin-bottom: 12px; }
-.mcard { flex: 1; border: 1px solid #ebeef5; border-radius: 6px; padding: 12px 14px; background: #fff; min-width: 0; }
-.mcard .label { color: #909399; font-size: 12px; }
+.mcard { flex: 1; border: 1px solid var(--cg-border-light); border-radius: 6px; padding: 12px 14px; background: var(--cg-bg-container); min-width: 0; }
+.mcard .label { color: var(--cg-text-secondary); font-size: 12px; }
 .mcard .val { font-size: 24px; font-weight: 600; margin: 6px 0 4px; height: 32px; line-height: 32px; }
 .mcard .val small { font-size: 12px; font-weight: 400; margin-left: 2px; }
-.mcard .val.bad { color: #f56c6c; }
-.mcard .sub { color: #909399; font-size: 12px; }
+.mcard .val.bad { color: var(--cg-danger); }
+.mcard .sub { color: var(--cg-text-secondary); font-size: 12px; }
 .action-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .spacer { flex: 1; }
 .panel { margin-bottom: 14px; }
 .card-head { display: flex; align-items: center; gap: 10px; }
-.card-head small { color: #909399; font-weight: 400; }
+.card-head small { color: var(--cg-text-secondary); font-weight: 400; }
 .suite-list { width: 100%; }
-.suite-row { border-bottom: 1px solid #f2f3f5; padding: 9px 4px; }
+.suite-row { border-bottom: 1px solid var(--cg-bg-hover); padding: 9px 4px; }
 .suite-row:last-child { border-bottom: none; }
-.suite-id { font-family: Consolas, monospace; color: #409eff; font-weight: 600; }
+.suite-id { font-family: Consolas, monospace; color: var(--cg-primary); font-weight: 600; }
 .suite-meta { margin: 4px 0 2px 24px; display: flex; gap: 6px; align-items: center; }
-.suite-baseline { margin-left: 24px; color: #606266; font-size: 12px; }
-.suite-dep { margin-left: 24px; color: #e6a23c; font-size: 12px; }
+.suite-baseline { margin-left: 24px; color: var(--cg-text-regular); font-size: 12px; }
+.suite-dep { margin-left: 24px; color: var(--cg-warning); font-size: 12px; }
 .panel-foot { margin-top: 10px; font-size: 12px; line-height: 1.6; }
-.muted { color: #909399; }
+.muted { color: var(--cg-text-secondary); }
 .mono { font-family: Consolas, monospace; }
 .pager { margin-top: 12px; text-align: right; }
 .trend-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 12px; }
@@ -593,17 +593,17 @@ export default {
 .detail-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .detail-body h4 { margin: 18px 0 8px; font-size: 14px; }
 .detail-body h4 small { font-weight: 400; margin-left: 8px; }
-.log-box :deep(textarea) { font-family: Consolas, monospace; font-size: 12px; background: #1f2937; color: #e5e7eb; border: none; }
-.summary-box { background: #f8fafc; border: 1px solid #ebeef5; border-radius: 4px; padding: 10px; max-height: 220px; overflow: auto; font-size: 12px; }
-.err { color: #f56c6c; font-size: 12px; }
+.log-box :deep(textarea) { font-family: Consolas, monospace; font-size: 12px; background: var(--cg-text); color: var(--cg-border-light); border: none; }
+.summary-box { background: var(--cg-bg-hover); border: 1px solid var(--cg-border-light); border-radius: 4px; padding: 10px; max-height: 220px; overflow: auto; font-size: 12px; }
+.err { color: var(--cg-danger); font-size: 12px; }
 .artifact-btn { margin: 0 6px 6px 0; }
 code { font-size: 11px; }
 .case-expand { padding: 6px 12px 10px; }
 .expand-block { margin-bottom: 10px; }
-.expand-title { font-size: 12px; color: #606266; margin-bottom: 6px; }
+.expand-title { font-size: 12px; color: var(--cg-text-regular); margin-bottom: 6px; }
 .shot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-.shot-thumb { width: 128px; height: 80px; object-fit: cover; border: 1px solid #ebeef5; border-radius: 4px; cursor: zoom-in; background: #fafafa; }
+.shot-thumb { width: 128px; height: 80px; object-fit: cover; border: 1px solid var(--cg-border-light); border-radius: 4px; cursor: zoom-in; background: var(--cg-bg-hover); }
 .diff-group { margin-bottom: 8px; }
-.diff-file { font-size: 12px; color: #303133; padding: 1px 0 1px 6px; word-break: break-all; }
+.diff-file { font-size: 12px; color: var(--cg-text); padding: 1px 0 1px 6px; word-break: break-all; }
 .preview-img { display: block; width: 100%; }
 </style>

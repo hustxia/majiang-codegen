@@ -96,5 +96,5 @@ export default {
 <style scoped>
 .toolbar-card { margin-bottom: 14px; }
 .toolbar { display: flex; gap: 10px; }
-.danger { color: #e05252; }
+.danger { color: var(--cg-danger); }
 </style>

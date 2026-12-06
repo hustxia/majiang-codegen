@@ -196,11 +196,11 @@ export default {
   border: 1px solid transparent;
 }
 .tpl-item:hover {
-  background: var(--cg-bg-hover, #f5f7fa);
+  background: var(--cg-bg-hover, var(--cg-bg-hover));
 }
 .tpl-item.active {
-  border-color: #409eff;
-  background: #ecf5ff;
+  border-color: var(--cg-primary);
+  background: var(--cg-primary-soft);
 }
 .tpl-item.all {
   margin-top: 8px;
@@ -228,12 +228,12 @@ export default {
 }
 .output-line {
   line-height: 20px;
-  color: var(--cg-text-regular, #303133);
+  color: var(--cg-text-regular, var(--cg-text));
 }
 .error {
   margin-top: 4px;
   font-size: 12px;
-  color: #f56c6c;
+  color: var(--cg-danger);
 }
 .hint {
   margin-right: 4px;
@@ -243,7 +243,7 @@ export default {
   font-size: 12px;
 }
 .muted {
-  color: var(--cg-text-placeholder, #909399);
+  color: var(--cg-text-placeholder, var(--cg-text-secondary));
 }
 .empty {
   padding: 12px;

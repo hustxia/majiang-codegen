@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全站统一精修规范 · 克制专业工程感 · 码匠 CodeGen</title>
+<style>
+:root{
+  --cg-primary:#3d6df5;--cg-primary-solid:#3b6aef;--cg-primary-active:#345ed3;--cg-primary-soft:#ecf0fe;--cg-primary-light-7:#c5d3fc;--cg-primary-ring:rgba(61,109,245,.15);--cg-primary-hover:#5c84f7;
+  --cg-text:#1f2d50;--cg-text-regular:#3b4867;--cg-text-secondary:#7c87a3;--cg-text-placeholder:#9fa8bd;
+  --cg-bg-page:#f3f5fa;--cg-bg-container:#ffffff;--cg-bg-hover:#f5f8fe;--cg-bg-active:#eef3fc;
+  --cg-border:#dde5f2;--cg-border-light:#e9eef8;--cg-border-lighter:#f0f4fb;
+  --cg-success:#0f9d58;--cg-success-bg:rgba(15,157,88,.1);
+  --cg-warning:#d97706;--cg-warning-bg:rgba(217,119,6,.12);
+  --cg-danger:#e5484d;--cg-danger-bg:rgba(229,72,77,.09);
+  --cg-radius-sm:6px;--cg-radius:10px;--cg-radius-lg:16px;--cg-radius-tag:4px;
+  --cg-shadow-card:0 1px 3px rgba(16,30,75,.05),0 4px 16px rgba(16,30,75,.06);
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--cg-text);background:var(--cg-bg-page);-webkit-font-smoothing:antialiased;padding-bottom:60px}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 32px}
+
+.hero{border-bottom:1px solid var(--cg-border);padding-bottom:26px;margin-bottom:28px}
+.hero .k{font-family:var(--mono);font-size:11px;color:var(--cg-primary);letter-spacing:2px}
+.hero h1{font-size:30px;font-weight:750;margin-top:10px;letter-spacing:-.5px}
+.hero p{font-size:13px;color:var(--cg-text-secondary);line-height:1.8;margin-top:10px;max-width:700px}
+.hero .meta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hero .meta span{font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary);border:1px solid var(--cg-border);border-radius:var(--cg-radius-tag);padding:5px 9px;background:var(--cg-bg-container)}
+
+.sec{margin-top:32px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-h .n{font-family:var(--mono);font-size:11px;color:var(--cg-primary)}
+.sec-h h2{font-size:18px;font-weight:700}
+.sec-h .d{font-size:11px;color:var(--cg-text-placeholder);margin-left:auto}
+
+.card{border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);padding:22px 24px}
+
+/* 原则四宫格 */
+.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);overflow:hidden}
+.pr{padding:20px 22px;display:grid;grid-template-columns:34px 1fr;gap:14px}
+.pr:nth-child(odd){border-right:1px solid var(--cg-border-light)}
+.pr:nth-child(-n+2){border-bottom:1px solid var(--cg-border-light)}
+.pr .i{width:34px;height:34px;border-radius:8px;background:var(--cg-primary-soft);color:var(--cg-primary);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700}
+.pr h3{font-size:13px;font-weight:700}
+.pr p{font-size:11px;color:var(--cg-text-secondary);line-height:1.75;margin-top:6px}
+
+/* token 表 */
+table.tok{width:100%;border-collapse:collapse;font-size:11px}
+table.tok th{text-align:left;padding:9px 12px;background:var(--cg-bg-hover);color:var(--cg-text-secondary);font-weight:600;font-size:10px;border-bottom:1px solid var(--cg-border-light)}
+table.tok td{padding:9px 12px;border-bottom:1px solid var(--cg-border-lighter);color:var(--cg-text-regular)}
+table.tok tr:last-child td{border-bottom:none}
+code{font-family:var(--mono);font-size:10px;color:var(--cg-primary);background:var(--cg-primary-soft);border-radius:3px;padding:2px 6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--cg-border);vertical-align:middle;margin-right:7px}
+
+/* 排版比例 */
+.type-row{display:grid;grid-template-columns:120px 1fr 130px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--cg-border-lighter);gap:16px}
+.type-row:last-child{border-bottom:none}
+.type-row .lbl{font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary)}
+.type-row .sample{color:var(--cg-text)}
+.type-row .spec{font-family:var(--mono);font-size:10px;color:var(--cg-text-placeholder);text-align:right}
+
+/* 组件状态 */
+.states{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.st{border:1px solid var(--cg-border);border-radius:var(--cg-radius-sm);padding:14px;background:var(--cg-bg-container)}
+.st .lbl{font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary);margin-bottom:10px}
+.st .badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;border-radius:var(--cg-radius-tag);padding:5px 9px}
+.st .badge .d{width:6px;height:6px;border-radius:50%}
+.st .b1{color:var(--cg-primary);background:var(--cg-primary-soft)}.st .b1 .d{background:var(--cg-primary)}
+.st .b2{color:var(--cg-success);background:var(--cg-success-bg)}.st .b2 .d{background:var(--cg-success)}
+.st .b3{color:var(--cg-warning);background:var(--cg-warning-bg)}.st .b3 .d{background:var(--cg-warning)}
+.st .b4{color:var(--cg-danger);background:var(--cg-danger-bg)}.st .b4 .d{background:var(--cg-danger)}
+.st .note{font-size:10px;color:var(--cg-text-placeholder);margin-top:10px;line-height:1.6}
+
+/* 动效 */
+.motion{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mo{border:1px solid var(--cg-border);border-radius:var(--cg-radius-sm);padding:16px;background:var(--cg-bg-container)}
+.mo .name{font-size:12px;font-weight:650}
+.mo .val{font-family:var(--mono);font-size:10px;color:var(--cg-primary);margin-top:8px}
+.mo .desc{font-size:10px;color:var(--cg-text-secondary);line-height:1.7;margin-top:8px}
+
+/* 反模式 */
+.anti{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.a{border:1px solid rgba(229,72,77,.25);border-radius:var(--cg-radius-sm);padding:14px 16px;background:var(--cg-danger-bg)}
+.a .t{font-size:11px;font-weight:650;color:var(--cg-danger)}
+.a .x{font-size:10px;color:var(--cg-text-secondary);line-height:1.7;margin-top:6px}
+
+/* 落地清单 */
+.checklist{border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);padding:8px 24px}
+.cl{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--cg-border-lighter);font-size:11px;line-height:1.6}
+.cl:last-child{border-bottom:none}
+.cl .box{width:15px;height:15px;border:1px solid var(--cg-border);border-radius:3px;flex:none;margin-top:1px}
+.cl b{color:var(--cg-text);font-weight:650}
+.cl span{color:var(--cg-text-secondary)}
+
+.footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--cg-border);font-family:var(--mono);font-size:10px;color:var(--cg-text-placeholder);display:flex;justify-content:space-between}
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2d50;color:#fff;border-radius:8px;padding:9px 15px;font-size:11px;box-shadow:0 8px 24px rgba(6,14,40,.25);z-index:10;white-space:nowrap}
+.note b{color:#8fb0ff}
+@media(max-width:900px){.principles,.anti{grid-template-columns:1fr}.pr:nth-child(odd){border-right:none}.pr:nth-child(2){border-bottom:1px solid var(--cg-border-light)}.states,.motion{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="k">DESIGN SYSTEM / v1.0</div>
+    <h1>全站统一精修规范</h1>
+    <p>这套规范不新增色值、不推翻现有主题系统。所有改动落在 <code>src/styles/theme.css</code> 的语义 token 与组件覆盖层，以及各页面的排版 / 间距 / 状态表达上。目标：45 个页面共享一套「克制专业·工程感」的语言。</p>
+    <div class="meta"><span>IMPECCABLE · DIRECTION</span><span>UI/UX PRO MAX · SELECTION</span><span>WEB DESIGN LAYOUT · SKELETON</span><span>LIGHT + DARK</span></div>
+  </div>
+
+  <!-- 1 原则 -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">01</span><h2>六条设计原则</h2><span class="d">来自 .impeccable.md · 所有决策的依据</span></div>
+    <div class="principles">
+      <div class="pr"><div class="i">01</div><div><h3>状态优先于装饰</h3><p>一屏先回答「现在什么状态、下一步做什么」，再谈好不好看。卡点 / 阻塞主动浮现，正常流程不打扰。</p></div></div>
+      <div class="pr"><div class="i">02</div><div><h3>Token 是硬约束</h3><p>颜色 / 圆角 / 阴影 / 字号一律走 <code>var(--cg-*)</code>。设计技能给的新色值先映射到已有 token，确需新增先说明并征得同意。</p></div></div>
+      <div class="pr"><div class="i">03</div><div><h3>数据等宽，文案比例</h3><p>编号、表名、字段数、状态、数字用等宽字体对齐；说明性文字用比例字体，保证中文可读性与行高。</p></div></div>
+      <div class="pr"><div class="i">04</div><div><h3>一节一段，不堆卡片</h3><p>靠分隔线、留白、网格建立层级。卡片只用于真正独立的容器；禁止卡片套卡片、万物皆卡片。</p></div></div>
+      <div class="pr"><div class="i">05</div><div><h3>渐进披露</h3><p>高频操作常驻，低频收进「更多」；长 alert 改编号路径；详情放抽屉 / 时间线，不在列表里堆信息。</p></div></div>
+      <div class="pr"><div class="i">06</div><div><h3>可访问性底线</h3><p>正文对比度 ≥ 4.5:1，焦点环可见，触控 ≥ 44px，状态不只用颜色（色点 + 文字 + 图标并用）。</p></div></div>
+    </div>
+  </div>
+
+  <!-- 2 token -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">02</span><h2>Token 映射</h2><span class="d">设计意图 → 项目变量 · 不硬编码</span></div>
+    <div class="card">
+      <table class="tok">
+        <thead><tr><th style="width:180px">用途</th><th style="width:280px">Token</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sw" style="background:#3d6df5"></span>品牌主色</td><td><code>--cg-primary</code> <code>--cg-primary-solid</code></td><td>按钮 / 焦点 / 当前态；solid 用于需要 AA 对比的实底</td></tr>
+          <tr><td><span class="sw" style="background:#f3f5fa"></span>页面底色</td><td><code>--cg-bg-page</code></td><td>所有页面统一底色，不再出现局部灰块</td></tr>
+          <tr><td><span class="sw" style="background:#ffffff"></span>容器底色</td><td><code>--cg-bg-container</code> <code>--cg-bg-elevated</code></td><td>面板 / 弹窗 / 抽屉</td></tr>
+          <tr><td><span class="sw" style="background:#1f2d50"></span>文字</td><td><code>--cg-text</code> <code>--cg-text-secondary</code> <code>--cg-text-placeholder</code></td><td>三级层次；标题 / 正文 / 辅助</td></tr>
+          <tr><td><span class="sw" style="background:#dde5f2"></span>分隔</td><td><code>--cg-border</code> <code>--cg-border-light</code> <code>--cg-border-lighter</code></td><td>替代阴影与卡片嵌套的主要层级手段</td></tr>
+          <tr><td><span class="sw" style="background:#152346"></span>深色面板</td><td><code>--cg-aside-from</code> → <code>--cg-aside-to</code></td><td>侧栏 / 登录左栏；已有变量，零新增</td></tr>
+          <tr><td><span class="sw" style="background:#0f9d58"></span>状态色</td><td><code>--cg-success</code> <code>--cg-warning</code> <code>--cg-danger</code></td><td>成功 / 卡点 / 阻塞；必须配文字，不只靠颜色</td></tr>
+          <tr><td>圆角</td><td><code>--cg-radius-sm</code> / <code>--cg-radius</code> / <code>--cg-radius-lg</code></td><td>控件 6px · 面板 10px · 弹窗 16px</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3 排版 -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">03</span><h2>排版比例</h2><span class="d">等宽只给数据 · 正文保持中文行高</span></div>
+    <div class="card">
+      <div class="type-row"><span class="lbl">PAGE TITLE</span><span class="sample" style="font-size:21px;font-weight:750">AI 生成工作台</span><span class="spec">21px / 750 / -0.3px</span></div>
+      <div class="type-row"><span class="lbl">SECTION</span><span class="sample" style="font-size:13px;font-weight:650">运行记录 · 表配置列表</span><span class="spec">13px / 650</span></div>
+      <div class="type-row"><span class="lbl">BODY</span><span class="sample" style="font-size:12px">输入数据库表结构，一键生成可编译的系统</span><span class="spec">12px / 400 / 1.7</span></div>
+      <div class="type-row"><span class="lbl">AUX</span><span class="sample" style="font-size:11px;color:var(--cg-text-secondary)">最近生成 12-06 09:12 · 等待复核</span><span class="spec">11px / secondary</span></div>
+      <div class="type-row"><span class="lbl">MONO / ID</span><span class="sample" style="font-family:var(--mono);font-size:12px;font-weight:600">RUN-2026-1206-031 · sys_order</span><span class="spec">12px / mono / 600</span></div>
+      <div class="type-row"><span class="lbl">MONO / TAG</span><span class="sample" style="font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary)">18 fields · GUARDRAIL · v9.39</span><span class="spec">10px / mono / 400</span></div>
+    </div>
+  </div>
+
+  <!-- 4 状态 -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">04</span><h2>状态表达</h2><span class="d">色点 + 文字 + 形状，三重编码</span></div>
+    <div class="states">
+      <div class="st"><div class="lbl">RUNNING</div><span class="badge b1"><span class="d"></span>生成中</span><div class="note">主色 · 进行中；配阶段进度条</div></div>
+      <div class="st"><div class="lbl">SUCCESS</div><span class="badge b2"><span class="d"></span>已完成</span><div class="note">绿 · 通过；✓ 图标可加</div></div>
+      <div class="st"><div class="lbl">WAIT_HUMAN</div><span class="badge b3"><span class="d"></span>等人工</span><div class="note">橙 · 卡点；必须配操作卡</div></div>
+      <div class="st"><div class="lbl">BLOCKED</div><span class="badge b4"><span class="d"></span>阻塞</span><div class="note">红 · 失败；必须给原因</div></div>
+    </div>
+  </div>
+
+  <!-- 5 动效 -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">05</span><h2>动效口径</h2><span class="d">只表达状态变化 · 尊重 reduced-motion</span></div>
+    <div class="motion">
+      <div class="mo"><div class="name">交互动效</div><div class="val">150–220ms ease-out</div><div class="desc">hover / focus / 按钮按压。指数缓动，不要回弹与弹性。</div></div>
+      <div class="mo"><div class="name">状态入场</div><div class="val">300–450ms stagger</div><div class="desc">列表 / 卡片首次出现，逐项 60ms 延迟，有节奏但不炫技。</div></div>
+      <div class="mo"><div class="name">阻塞与卡点</div><div class="val">pulse 2s · 低幅度</div><div class="desc">仅 WAIT_* / BLOCKER 状态用呼吸提示；完成即停。</div></div>
+    </div>
+  </div>
+
+  <!-- 6 反模式 -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">06</span><h2>六条反模式</h2><span class="d">看到自己在做，立刻停</span></div>
+    <div class="anti">
+      <div class="a"><div class="t">✕ 泛 AI 审美</div><div class="x">紫蓝渐变 + 发光球 + 居中白卡 + 毛玻璃。登录页原状即为反面教材。</div></div>
+      <div class="a"><div class="t">✕ 硬编码色值</div><div class="x">新增色值绕过 token，导致亮 / 暗主题切换后单页割裂。</div></div>
+      <div class="a"><div class="t">✕ 卡片套卡片</div><div class="x">6 个指标卡平铺加大阴影；改用数字带 + 分隔线。</div></div>
+      <div class="a"><div class="t">✕ 长 alert 说流程</div><div class="x">80 字堆一行没人读；改成编号 + 箭头的可扫读路径。</div></div>
+      <div class="a"><div class="t">✕ 按钮平铺</div><div class="x">10 个按钮横排必换行；按入口 / 高频 / 更多分组。</div></div>
+      <div class="a"><div class="t">✕ 状态只靠颜色</div><div class="x">红绿盲无法区分；色点 + 文字 + 图标三重编码。</div></div>
+    </div>
+  </div>
+
+  <!-- 7 落地清单 -->
+  <div class="sec">
+    <div class="sec-h"><span class="n">07</span><h2>落地清单</h2><span class="d">效果图确认后逐项执行</span></div>
+    <div class="checklist">
+      <div class="cl"><span class="box"></span><div><b>全局</b> <span>— 核对 theme.css 三层结构，确认无新增硬编码色值；设计技能给的色值必须映射到已有 token。</span></div></div>
+      <div class="cl"><span class="box"></span><div><b>登录页</b> <span>— 分屏布局；左品牌面板用 aside token + 工程网格；右侧表单去发光球，标签在输入框上方。</span></div></div>
+      <div class="cl"><span class="box"></span><div><b>工作台</b> <span>— 长 alert → 状态链；6 指标卡 → 数字带；状态三色点双编码；卡点操作卡自动浮现。</span></div></div>
+      <div class="cl"><span class="box"></span><div><b>主表页</b> <span>— 大横幅 → 细带；按钮三组；路径三步化；表名 / 字段数等宽对齐。</span></div></div>
+      <div class="cl"><span class="box"></span><div><b>其余 41 页</b> <span>— 按本规范统一排版比例、分隔线层级、状态表达；逐页截前后对比图。</span></div></div>
+      <div class="cl"><span class="box"></span><div><b>验证</b> <span>— 亮 / 暗双主题各截一轮；console 零 error；对比度抽查 ≥ 4.5:1；reduced-motion 下动效关闭。</span></div></div>
+    </div>
+  </div>
+
+  <div class="footer"><span>CODEGEN CONSOLE · DESIGN SYSTEM v1.0</span><span>APPROVED BY USER · PENDING IMPLEMENTATION</span></div>
+</div>
+<div class="note">这是<b>执行规范</b>：三份页面效果图确认后，按此逐页落地到 Vue 代码</div>
+</body>
+</html>

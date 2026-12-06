@@ -376,17 +376,17 @@ export default {
 .i18n-page { padding: 18px; }
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 .page-head h2 { margin: 0 0 4px; font-size: 20px; }
-.page-desc { margin: 0; color: #8492a6; font-size: 13px; }
-.head-tag { color: #409EFF; background: #ecf5ff; border: 1px solid #d9ecff; padding: 5px 10px; border-radius: 4px; font-size: 12px; }
+.page-desc { margin: 0; color: var(--cg-text-secondary); font-size: 13px; }
+.head-tag { color: var(--cg-primary); background: var(--cg-primary-soft); border: 1px solid var(--cg-primary-soft); padding: 5px 10px; border-radius: 4px; font-size: 12px; }
 .filter-card, .table-card { margin-bottom: 14px; }
 .coverage { display: flex; align-items: center; gap: 12px; padding: 4px 0 0; font-size: 13px; }
-.coverage-label { color: #606266; }
-.coverage-text { color: #409EFF; font-weight: 600; }
-.coverage-hint { color: #a0a6b0; font-size: 12px; }
-.opt-native { float: right; color: #8492a6; font-size: 12px; }
+.coverage-label { color: var(--cg-text-regular); }
+.coverage-text { color: var(--cg-primary); font-weight: 600; }
+.coverage-hint { color: var(--cg-text-placeholder); font-size: 12px; }
+.opt-native { float: right; color: var(--cg-text-secondary); font-size: 12px; }
 .card-header { display: flex; align-items: center; justify-content: space-between; }
 .card-title { font-weight: 600; }
-.muted { color: #c0c4cc; }
-.dialog-tip { margin: 0 0 10px; color: #606266; font-size: 13px; line-height: 1.6; }
+.muted { color: var(--cg-text-placeholder); }
+.dialog-tip { margin: 0 0 10px; color: var(--cg-text-regular); font-size: 13px; line-height: 1.6; }
 .pager { margin-top: 12px; text-align: right; }
 </style>

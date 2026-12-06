@@ -236,15 +236,15 @@ export default {
 
 <style scoped>
 .card-header { display: flex; align-items: center; justify-content: space-between; }
-.role-badge { color: #409eff; font-weight: normal; }
+.role-badge { color: var(--cg-primary); font-weight: normal; }
 .role-list { margin-top: 10px; max-height: 560px; overflow-y: auto; }
 .role-item {
   display: flex; align-items: center; justify-content: space-between;
   padding: 9px 10px; cursor: pointer; border-radius: 4px; font-size: 14px;
 }
-.role-item:hover { background: #f5f7fa; }
-.role-item.active { background: #ecf5ff; color: #409eff; }
-.scope-help { color: #909399; font-size: 12px; line-height: 1.6; margin-top: 4px; }
-.empty-tip { color: #909399; font-size: 13px; padding: 18px 4px; text-align: center; }
+.role-item:hover { background: var(--cg-bg-hover); }
+.role-item.active { background: var(--cg-primary-soft); color: var(--cg-primary); }
+.scope-help { color: var(--cg-text-secondary); font-size: 12px; line-height: 1.6; margin-top: 4px; }
+.empty-tip { color: var(--cg-text-secondary); font-size: 13px; padding: 18px 4px; text-align: center; }
 .empty-tip.large { padding: 80px 0; font-size: 14px; }
 </style>

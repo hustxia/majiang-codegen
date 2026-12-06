@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代码生成主表页改造 · 操作动线与去噪 · 码匠 CodeGen</title>
+<style>
+:root{
+  --cg-primary:#3d6df5;--cg-primary-solid:#3b6aef;--cg-primary-active:#345ed3;--cg-primary-soft:#ecf0fe;--cg-primary-light-7:#c5d3fc;--cg-primary-ring:rgba(61,109,245,.15);
+  --cg-text:#1f2d50;--cg-text-regular:#3b4867;--cg-text-secondary:#7c87a3;--cg-text-placeholder:#9fa8bd;
+  --cg-bg-page:#f3f5fa;--cg-bg-container:#ffffff;--cg-bg-hover:#f5f8fe;
+  --cg-border:#dde5f2;--cg-border-light:#e9eef8;--cg-border-lighter:#f0f4fb;
+  --cg-success:#0f9d58;--cg-success-bg:rgba(15,157,88,.1);
+  --cg-warning:#d97706;--cg-warning-bg:rgba(217,119,6,.12);
+  --cg-danger:#e5484d;--cg-danger-bg:rgba(229,72,77,.09);
+  --cg-radius-sm:6px;--cg-radius:10px;--cg-radius-lg:16px;--cg-radius-tag:4px;
+  --cg-shadow-card:0 1px 3px rgba(16,30,75,.05),0 4px 16px rgba(16,30,75,.06);
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--cg-text);background:var(--cg-bg-page);-webkit-font-smoothing:antialiased;padding-bottom:70px}
+
+.shell{display:grid;grid-template-columns:212px 1fr;min-height:100vh}
+.side{background:linear-gradient(160deg,#152346,#0a1226);color:#a7b1c8;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side .logo{display:flex;align-items:center;gap:10px;padding:0 10px 22px;color:#fff;font-weight:700;font-size:14px}
+.side .logo .m{width:28px;height:28px;border-radius:7px;background:var(--cg-primary-solid);display:grid;place-items:center;font-size:14px}
+.side .grp{font-family:var(--mono);font-size:9px;color:#5d6e8f;letter-spacing:1.5px;padding:16px 10px 6px}
+.side a{padding:10px 12px;border-radius:6px;font-size:13px;color:#a7b1c8;text-decoration:none;display:flex;align-items:center;gap:10px}
+.side a.active{background:rgba(61,109,245,.2);color:#fff;box-shadow:inset 2px 0 0 var(--cg-primary-hover)}
+.main{min-width:0}
+.topbar{height:56px;background:var(--cg-bg-container);border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 28px;gap:14px}
+.crumb{font-size:12px;color:var(--cg-text-secondary)}.crumb b{color:var(--cg-text);font-weight:600}
+.topbar .spacer{flex:1}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--cg-primary-soft);color:var(--cg-primary);display:grid;place-items:center;font-size:12px;font-weight:700}
+.content{padding:24px 28px;max-width:1560px}
+
+/* ---------- 品牌带：收敛为一条细带，不再大渐变横幅 ---------- */
+.brandline{display:flex;align-items:center;gap:11px;padding:0 0 18px;border-bottom:1px solid var(--cg-border)}
+.brandline .m{width:30px;height:30px;border-radius:7px;background:var(--cg-primary-solid);display:grid;place-items:center;color:#fff;font-size:14px}
+.brandline .name{font-size:15px;font-weight:750;letter-spacing:.3px}
+.brandline .name span{font-family:var(--mono);font-size:11px;color:var(--cg-primary);font-weight:600;margin-left:6px;letter-spacing:0}
+.brandline .divider{width:1px;height:18px;background:var(--cg-border);margin:0 4px}
+.brandline .slogan{font-size:11px;color:var(--cg-text-secondary)}
+.brandline .spacer{flex:1}
+.star{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--cg-text-regular);text-decoration:none;border:1px solid var(--cg-border);border-radius:var(--cg-radius-sm);padding:7px 11px;background:var(--cg-bg-container)}
+.star .s{color:var(--cg-warning);font-size:13px}
+.tag{font-family:var(--mono);font-size:10px;color:var(--cg-text-placeholder);border:1px solid var(--cg-border-light);border-radius:var(--cg-radius-tag);padding:5px 8px}
+
+/* ---------- 步骤提示：从长 alert 变成三步路径 ---------- */
+.pathbar{margin-top:18px;display:flex;align-items:center;gap:0;border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);padding:11px 16px;overflow:hidden}
+.pathbar .lbl{font-size:11px;font-weight:650;color:var(--cg-text);margin-right:18px;white-space:nowrap}
+.pathbar .p{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--cg-text-secondary);white-space:nowrap}
+.pathbar .p b{font-family:var(--mono);font-size:10px;color:var(--cg-primary);border:1px solid var(--cg-primary-light-7);background:var(--cg-primary-soft);width:18px;height:18px;border-radius:4px;display:grid;place-items:center}
+.pathbar .arrow{color:var(--cg-text-placeholder);margin:0 14px;font-size:12px}
+.pathbar .tip{margin-left:auto;font-size:10px;color:var(--cg-text-placeholder);font-family:var(--mono)}
+
+/* ---------- 筛选：紧凑行 ---------- */
+.filter{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fi{display:flex;align-items:center;gap:8px}
+.fi label{font-size:11px;color:var(--cg-text-secondary)}
+.fi .box{border:1px solid var(--cg-border);border-radius:var(--cg-radius-sm);background:var(--cg-bg-container);height:34px;min-width:130px;display:flex;align-items:center;padding:0 11px;font-size:12px;color:var(--cg-text-regular)}
+.fi .box.ph{color:var(--cg-text-placeholder)}
+.fi .box .caret{margin-left:auto;color:var(--cg-text-placeholder);font-size:10px}
+.btn{border:1px solid var(--cg-border);background:var(--cg-bg-container);color:var(--cg-text-regular);border-radius:var(--cg-radius-sm);height:34px;padding:0 14px;font-size:12px;font-family:var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--cg-primary-solid);border-color:var(--cg-primary-solid);color:#fff;font-weight:600}
+.btn .ic{opacity:.85}
+
+/* ---------- 表区域 ---------- */
+.panel{margin-top:16px;border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);overflow:hidden}
+.panel-head{padding:13px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--cg-border-light)}
+.panel-head .title{font-size:13px;font-weight:650;white-space:nowrap}
+.panel-head .divider{width:1px;height:18px;background:var(--cg-border)}
+.group{display:flex;align-items:center;gap:7px}
+.group .gl{font-size:10px;color:var(--cg-text-placeholder);font-family:var(--mono);letter-spacing:.5px}
+.panel-head .spacer{flex:1}
+/* 主操作突出，低频收进“更多” */
+.btn.sm{height:32px;padding:0 11px;font-size:11px}
+.btn.more{border-style:dashed}
+
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{text-align:left;padding:10px 16px;background:var(--cg-bg-hover);color:var(--cg-text-secondary);font-weight:600;font-size:11px;border-bottom:1px solid var(--cg-border-light)}
+.table td{padding:12px 16px;border-bottom:1px solid var(--cg-border-lighter);color:var(--cg-text-regular);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tbody tr:hover{background:var(--cg-bg-hover)}
+.tname{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cg-text)}
+.tcomment{font-size:11px;color:var(--cg-text-secondary);margin-top:4px}
+.code-chip{font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary);background:var(--cg-bg-hover);border:1px solid var(--cg-border-light);border-radius:4px;padding:3px 6px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.status .d{width:6px;height:6px;border-radius:50%}
+.status.gen{color:var(--cg-success)}.status.gen .d{background:var(--cg-success)}
+.status.un{color:var(--cg-text-secondary)}.status.un .d{background:var(--cg-text-placeholder)}
+.status.drift{color:var(--cg-warning)}.status.drift .d{background:var(--cg-warning)}
+.status.menu{color:var(--cg-primary)}.status.menu .d{background:var(--cg-primary)}
+.op{font-size:11px;color:var(--cg-primary);cursor:pointer;text-decoration:none}
+.op + .op{margin-left:11px}
+.op.danger{color:var(--cg-danger)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:13px 16px;border-top:1px solid var(--cg-border-light);font-size:11px;color:var(--cg-text-secondary)}
+.pager .pg{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;background:var(--cg-bg-container);font-family:var(--mono);font-size:10px}
+.pager .pg.active{background:var(--cg-primary-solid);border-color:var(--cg-primary-solid);color:#fff}
+
+/* ---------- 底部：三个改造对照 ---------- */
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.cc{border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);padding:15px 17px}
+.cc .k{font-family:var(--mono);font-size:10px;color:var(--cg-primary);letter-spacing:.5px}
+.cc h4{font-size:12px;font-weight:650;margin-top:8px}
+.cc p{font-size:11px;color:var(--cg-text-secondary);line-height:1.7;margin-top:7px}
+.cc .before{color:var(--cg-danger)}
+
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2d50;color:#fff;border-radius:8px;padding:9px 15px;font-size:11px;box-shadow:0 8px 24px rgba(6,14,40,.25);z-index:10;white-space:nowrap}
+.note b{color:#8fb0ff}
+@media(max-width:1200px){.compare{grid-template-columns:1fr}.group .gl{display:none}}
+@media(max-width:820px){.shell{grid-template-columns:1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><span class="m">⌘</span> 码匠 CodeGen</div>
+    <div class="grp">WORKSPACE</div>
+    <a href="#" class="active">▤ 代码生成</a>
+    <a href="#">▦ AI 生成工作台</a>
+    <a href="#">◈ 流水线编排</a>
+    <a href="#">◇ 模板市场</a>
+    <div class="grp">GEN</div>
+    <a href="#">◉ 生成台账</a>
+    <a href="#">⚙ 系统设置</a>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb">工作台 / <b>代码生成</b></span><span class="spacer"></span>
+      <span class="crumb" style="font-family:var(--mono)">prod · admin</span><span class="avatar">AD</span>
+    </div>
+
+    <div class="content">
+      <!-- 品牌带：从大渐变横幅收敛为细带 -->
+      <div class="brandline">
+        <span class="m">⌘</span>
+        <span class="name">码匠 <span>CodeGen</span></span>
+        <span class="divider"></span>
+        <span class="slogan">输入数据库表结构，一键生成可编译、可运行的 Spring Boot 3 + Vue3 全栈系统</span>
+        <span class="spacer"></span>
+        <span class="tag">v9.39</span>
+        <a class="star" href="#"><span class="s">★</span> Star · 让更多开发者少写一天 CRUD</a>
+      </div>
+
+      <!-- 操作路径：从长 alert 变成三步 -->
+      <div class="pathbar">
+        <span class="lbl">操作路径</span>
+        <span class="p"><b>1</b>导入表 / 粘贴 DDL</span><span class="arrow">→</span>
+        <span class="p"><b>2</b>配置字段与开关</span><span class="arrow">→</span>
+        <span class="p"><b>3</b>一键生成 · 自检 → 编译 → 菜单</span>
+        <span class="tip">单步操作见「更多」</span>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="filter">
+        <div class="fi"><label>表名</label><div class="box ph">搜索表名…</div></div>
+        <div class="fi"><label>功能名</label><div class="box ph">搜索功能…</div></div>
+        <div class="fi"><label>生成状态</label><div class="box">全部 <span class="caret">▾</span></div></div>
+        <div class="fi"><label>所属系统</label><div class="box">全部 <span class="caret">▾</span></div></div>
+        <button class="btn primary">查询</button>
+        <button class="btn">重置</button>
+      </div>
+
+      <!-- 表格 + 分组操作 -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="title">表配置列表</span>
+          <span class="divider"></span>
+          <div class="group">
+            <span class="gl">入口</span>
+            <button class="btn sm">从数据库导入</button>
+            <button class="btn sm">粘贴 DDL</button>
+          </div>
+          <span class="divider"></span>
+          <div class="group">
+            <span class="gl">高频</span>
+            <button class="btn sm primary">一键生成</button>
+            <button class="btn sm">自检</button>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn sm more">更多 ▾</button>
+        </div>
+        <table class="table">
+          <thead><tr>
+            <th style="width:210px">表名 / 功能</th>
+            <th style="width:110px">所属系统</th>
+            <th style="width:120px">字段数</th>
+            <th style="width:130px">生成状态</th>
+            <th>说明</th>
+            <th style="width:180px">操作</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><div class="tname">sys_order</div><div class="tcomment">订单主表</div></td><td>订单中心</td><td><span class="code-chip">18 fields</span></td><td><span class="status gen"><span class="d"></span>已生成</span></td><td>含金额精度校验 · 最近生成 12-06 09:12</td><td><span class="op">预览</span><span class="op">差异</span><span class="op danger">重生成</span></td></tr>
+            <tr><td><div class="tname">sys_order_item</div><div class="tcomment">订单明细</div></td><td>订单中心</td><td><span class="code-chip">9 fields</span></td><td><span class="status gen"><span class="d"></span>已生成</span></td><td>外键 → sys_order.id</td><td><span class="op">预览</span><span class="op">差异</span><span class="op danger">重生成</span></td></tr>
+            <tr><td><div class="tname">member_user</div><div class="tcomment">会员用户</div></td><td>会员体系</td><td><span class="code-chip">24 fields</span></td><td><span class="status drift"><span class="d"></span>结构漂移</span></td><td>数据库新增 2 字段，配置未同步</td><td><span class="op">同步字段</span><span class="op">预览</span></td></tr>
+            <tr><td><div class="tname">wms_stock</div><div class="tcomment">库存台账</div></td><td>仓储 WMS</td><td><span class="code-chip">15 fields</span></td><td><span class="status un"><span class="d"></span>未生成</span></td><td>已接入元数据，等待首次生成</td><td><span class="op">一键生成</span><span class="op">配置</span></td></tr>
+            <tr><td><div class="tname">pay_gateway_log</div><div class="tcomment">支付网关日志</div></td><td>支付网关</td><td><span class="code-chip">11 fields</span></td><td><span class="status menu"><span class="d"></span>已注册菜单</span></td><td>编译门禁通过 · 零 diff</td><td><span class="op">预览</span><span class="op">菜单</span></td></tr>
+          </tbody>
+        </table>
+        <div class="pager"><span>共 42 条 · 每页 10</span><span class="pg">‹</span><span class="pg active">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">4</span><span class="pg">›</span></div>
+      </div>
+
+      <div class="compare">
+        <div class="cc"><div class="k">CHANGE 01</div><h4>品牌横幅 → 细带</h4><p><span class="before">原来：</span>大渐变横幅占首屏 90px，信息量只有 logo + 口号。<br><b>现在：</b>收敛为 30px 细带，Star CTA 保留但不再喧宾夺主。</p></div>
+        <div class="cc"><div class="k">CHANGE 02</div><h4>操作按钮 → 按动线分三组</h4><p><span class="before">原来：</span>10 个按钮平铺，1366 宽屏换行挤掉「下载 ZIP」。<br><b>现在：</b>入口 / 高频 / 更多三组，主操作唯一突出。</p></div>
+        <div class="cc"><div class="k">CHANGE 03</div><h4>长提示 → 三步路径</h4><p><span class="before">原来：</span>一段 80 字 alert 挤在一行。<br><b>现在：</b>编号 + 箭头路径，扫一眼就知道下一步在哪。</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note">改造要点：<b>横幅收敛</b> · <b>按钮按动线分组</b> · <b>状态色点+文字双编码</b> · <b>等宽只用于表名/字段数/编号</b></div>
+</body>
+</html>

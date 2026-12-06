@@ -1,72 +1,77 @@
-<template>
+﻿<template>
   <div class="login-container">
-    <!-- 装饰光斑 -->
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
-    <div class="glow glow-3"></div>
-
-    <div class="login-card">
-      <div class="brand">
-        <BrandLogo :size="64" class="brand-logo" />
+    <!-- 左：品牌工程面板。文案沿用原登录页 tagline，一字不改 -->
+    <aside class="brand-panel">
+      <div class="brand-top">
+        <BrandLogo :size="38" class="brand-mark" />
+        <span class="brand-name">码匠 <span class="brand-name-en">CodeGen</span></span>
       </div>
-      <h3 class="title">码匠 <span class="title-en">CodeGen</span></h3>
-      <p class="tagline">输入数据库表结构，一键生成可编译、可运行的<br>Spring Boot 3 + Vue3 全栈业务系统</p>
-      <p class="subtitle">多项目代码生成 · 模板管理 · 生成台账</p>
+      <div class="brand-body">
+        <p class="tagline">输入数据库表结构，一键生成可编译、可运行的<br><span class="tagline-line"><span class="tagline-en">Spring Boot 3 + Vue3</span> <span class="tagline-accent">全栈业务系统</span></span></p>
+        <div class="brand-rule"></div>
+      </div>
+    </aside>
 
-      <el-form
-        ref="loginForm"
-        :model="loginForm"
-        :rules="loginRules"
-        class="login-form"
-        label-position="left"
-      >
-        <el-form-item prop="username">
-          <el-input
-            v-model="loginForm.username"
-            placeholder="用户名"
-          >
-            <template #prefix><el-icon><User /></el-icon></template>
-          </el-input>
-        </el-form-item>
+    <!-- 右：表单区。所有文案沿用原登录页 -->
+    <main class="form-panel">
+      <div class="form-center">
+        <p class="lead">多项目代码生成 · 模板管理 · 生成台账</p>
 
-        <el-form-item prop="password">
-          <el-input
-            v-model="loginForm.password"
-            type="password"
-            placeholder="密码"
-            show-password
-            @keyup.enter="handleLogin"
-          >
-            <template #prefix><el-icon><Lock /></el-icon></template>
-          </el-input>
-        </el-form-item>
-
-        <el-button
-          :loading="loading"
-          type="primary"
-          class="login-btn"
-          @click.prevent="handleLogin"
+        <el-form
+          ref="loginForm"
+          :model="loginForm"
+          :rules="loginRules"
+          class="login-form"
+          label-position="left"
         >
-          登 录
-        </el-button>
+          <el-form-item prop="username">
+            <el-input
+              v-model="loginForm.username"
+              placeholder="用户名"
+            >
+              <template #prefix><el-icon><User /></el-icon></template>
+            </el-input>
+          </el-form-item>
 
-        <div class="login-tip">
-          <el-icon><InfoFilled /></el-icon> 默认账号：admin / admin123
-        </div>
-      </el-form>
-    </div>
+          <el-form-item prop="password">
+            <el-input
+              v-model="loginForm.password"
+              type="password"
+              placeholder="密码"
+              show-password
+              @keyup.enter="handleLogin"
+            >
+              <template #prefix><el-icon><Lock /></el-icon></template>
+            </el-input>
+          </el-form-item>
 
-    <a
-      class="star-note"
-      href="https://github.com/hustxia/majiang-codegen"
-      target="_blank"
-      rel="noopener"
-    >
-      <span class="star-icon">★</span>
-      帮你省下了写 CRUD 的时间？点个 Star，让更多开发者少写一天 CRUD
-    </a>
+          <el-button
+            :loading="loading"
+            type="primary"
+            class="login-btn"
+            @click.prevent="handleLogin"
+          >
+            登 录
+          </el-button>
 
-    <div class="footer-note">码匠 CodeGen Platform · Spring Boot 3 + Vue3</div>
+          <div class="login-tip">
+            <el-icon><InfoFilled /></el-icon> 默认账号：admin / admin123
+          </div>
+        </el-form>
+
+        <a
+          class="star-note"
+          href="https://github.com/hustxia/majiang-codegen"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="star-icon">★</span>
+          帮你省下了写 CRUD 的时间？点个 Star，让更多开发者少写一天 CRUD
+        </a>
+
+        <div class="footer-note">码匠 CodeGen Platform · Spring Boot 3 + Vue3</div>
+      </div>
+    </main>
   </div>
 </template>
 
@@ -111,142 +116,148 @@ export default {
 </script>
 
 <style scoped>
-/* 登录页不提供任何主题切换入口：它的皮肤来自「已保存的主题偏好」，
-   由 public/index.html 的内联脚本在首帧注入，或由登录成功后 applyTheme 更新。 */
+/* 登录页不提供主题切换入口：皮肤来自「已保存的主题偏好」，
+   由 public/index.html 内联脚本首帧注入，或登录成功后 applyTheme 更新。
+   全部颜色走 --cg-* token，禁止硬编码覆盖亮/暗双主题。 */
 .login-container {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  min-height: 100%;
+  background: var(--cg-bg-page);
+}
+
+/* ===== 左：品牌工程面板 ===== */
+.brand-panel {
   position: relative;
-  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--cg-aside-from) 0%, var(--cg-aside-to) 100%);
+  color: var(--cg-aside-text);
+  padding: 52px 60px 44px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(
-    135deg,
-    var(--cg-hero-from) 0%,
-    var(--cg-hero-via) 45%,
-    var(--cg-hero-to) 100%
-  );
-  overflow: hidden;
 }
-
-/* 装饰光斑 */
-.glow {
+/* 工程图纸细网格：装饰但克制，低对比 */
+.brand-panel::before {
+  content: '';
   position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.45;
+  inset: 0;
   pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: linear-gradient(120deg, #000 0%, transparent 78%);
+  mask-image: linear-gradient(120deg, #000 0%, transparent 78%);
 }
-.glow-1 {
-  width: 420px;
-  height: 420px;
-  background: var(--cg-glow-1);
-  top: -120px;
-  left: -100px;
-}
-.glow-2 {
-  width: 360px;
-  height: 360px;
-  background: var(--cg-glow-2);
-  bottom: -140px;
-  right: -80px;
-}
-.glow-3 {
-  width: 220px;
-  height: 220px;
-  background: var(--cg-glow-3);
-  top: 40%;
-  left: 62%;
-}
-
-.login-card {
+.brand-top {
   position: relative;
-  z-index: 1;
-  width: 400px;
-  padding: 40px 40px 28px;
-  background: var(--cg-bg-elevated);
-  border-radius: var(--cg-radius-lg);
-  border: 1px solid var(--cg-border-light);
-  box-shadow: var(--cg-shadow-login);
-  backdrop-filter: blur(8px);
-}
-
-.brand {
   display: flex;
-  justify-content: center;
-  margin-bottom: 14px;
+  align-items: center;
+  gap: 12px;
 }
-
-.brand-logo {
-  border-radius: 14px;
-  box-shadow: 0 10px 24px var(--cg-primary-glow);
+.brand-mark {
+  border-radius: 9px;
+  flex: none;
 }
-
-.title {
-  margin: 0;
-  text-align: center;
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--cg-text);
-  letter-spacing: 2px;
+.brand-name {
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--cg-text-inverse);
+  letter-spacing: 1px;
 }
-
-.title-en {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--cg-primary);
+.brand-name-en {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
   letter-spacing: 0;
 }
-
+.brand-body {
+  position: relative;
+  margin: auto 0;
+  max-width: 560px;
+}
 .tagline {
-  margin: 10px 0 4px;
-  text-align: center;
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.45;
+  font-weight: 680;
+  color: var(--cg-text-inverse);
+  letter-spacing: -0.4px;
+}
+.tagline-en {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.tagline-line {
+  display: inline-block;
+  white-space: nowrap;
+}
+.tagline-accent {
+  color: var(--cg-primary-hover);
+}
+.brand-rule {
+  margin-top: 34px;
+  width: 56px;
+  height: 2px;
+  background: var(--cg-primary-hover);
+  opacity: 0.8;
+}
+
+/* ===== 右：表单区 ===== */
+.form-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 52px 64px 40px;
+  background: var(--cg-bg-page);
+}
+.form-center {
+  margin: auto 0;
+  width: 100%;
+  max-width: 388px;
+}
+.lead {
+  margin: 0;
   font-size: 13px;
-  line-height: 1.6;
-  color: var(--cg-text);
-  font-weight: 500;
-}
-
-.subtitle {
-  margin: 4px 0 22px;
-  text-align: center;
-  font-size: 12px;
   color: var(--cg-text-secondary);
+  line-height: 1.7;
+  letter-spacing: 0.3px;
 }
-
-.login-form :deep(.el-input__inner) {
+.login-form {
+  margin-top: 30px;
+}
+.login-form :deep(.el-form-item) {
+  margin-bottom: 18px;
+}
+.login-form :deep(.el-input__wrapper) {
   height: var(--cg-control-h);
-  line-height: var(--cg-control-h);
-  border-radius: var(--cg-radius-input);
-  background: var(--cg-input-bg);
-  border-color: var(--cg-border);
+  border-radius: var(--cg-radius-sm);
+  background: var(--cg-bg-container);
+  box-shadow: 0 0 0 1px var(--cg-border) inset;
+}
+.login-form :deep(.el-input__wrapper:focus-within) {
+  box-shadow: 0 0 0 1px var(--cg-primary-solid) inset, 0 0 0 3px var(--cg-primary-ring);
+}
+.login-form :deep(.el-input__inner) {
   color: var(--cg-text);
 }
-
-.login-form :deep(.el-input__inner:focus) {
-  background: var(--cg-input-bg-focus);
-  border-color: var(--cg-primary);
-  box-shadow: 0 0 0 3px var(--cg-primary-ring);
-}
-
 .login-btn {
   width: 100%;
   height: var(--cg-control-h);
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 16px;
+  font-weight: 650;
   letter-spacing: 4px;
   border: none;
-  border-radius: var(--cg-radius-btn);
-  background: linear-gradient(90deg, var(--cg-primary-solid), var(--cg-primary-active));
-  box-shadow: var(--cg-shadow-btn);
+  border-radius: var(--cg-radius-sm);
+  background: var(--cg-primary-solid);
 }
-
 .login-btn:hover,
 .login-btn:focus {
-  background: linear-gradient(90deg, var(--cg-primary-solid), var(--cg-primary-active));
-  box-shadow: 0 10px 26px var(--cg-primary-glow);
+  background: var(--cg-primary-active);
 }
 
+/* 原文案：默认账号：admin / admin123 */
 .login-tip {
   margin-top: 16px;
   text-align: center;
@@ -254,41 +265,47 @@ export default {
   color: var(--cg-text-placeholder);
 }
 
-.footer-note {
-  position: relative;
-  z-index: 1;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--cg-hero-footer);
-  letter-spacing: 1px;
-}
-
+/* 原文案：Star CTA。整页唯一转化点，视觉加强但文案一字不改 */
 .star-note {
-  position: relative;
-  z-index: 1;
-  margin-top: 18px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 16px;
-  border-radius: 999px;
+  margin-top: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px 16px;
+  border-radius: var(--cg-radius-sm);
   font-size: 13px;
-  font-weight: 600;
-  color: #ffd35c;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 211, 92, 0.35);
+  font-weight: 650;
+  line-height: 1.6;
+  color: #6b5200;
+  background: linear-gradient(90deg, #fff6d8 0%, #fffbea 100%);
+  border: 1px solid #e8cf7a;
+  border-left: 3px solid #d9a800;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
-
 .star-note:hover {
-  background: rgba(0, 0, 0, 0.42);
-  color: #ffe08a;
+  background: #ffefc4;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 16px rgba(180, 140, 0, 0.16);
+}
+.star-icon {
+  font-size: 16px;
+  color: #c79100;
+  flex: none;
 }
 
-.star-icon {
-  font-size: 15px;
+/* 原文案：码匠 CodeGen Platform · Spring Boot 3 + Vue3 */
+.footer-note {
+  margin-top: 22px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  color: var(--cg-text-placeholder);
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 960px) {
+  .login-container { grid-template-columns: 1fr; }
+  .brand-panel { display: none; }
+  .form-panel { padding: 40px 24px; min-height: 100vh; }
 }
 </style>
