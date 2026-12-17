@@ -135,7 +135,7 @@ cp src/main/resources/application-local.yml.example src/main/resources/applicati
 mvn package -DskipTests && java -jar target/codegen-server.jar
 
 # 3. 前端（平台控制台 Vue 2.7；生成的项目是 Vue 3 + Element Plus + Vite）
-cd ../codegen-web && npm install && npm run serve
+cd ../codegen-web && npm install && npm run dev
 # 打开 http://localhost:9530 → admin / admin123
 ```
 

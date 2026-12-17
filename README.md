@@ -1,5 +1,9 @@
 # Majiang CodeGen — One-Sentence AI Full-Stack Code Generator · DDL to Spring Boot + Vue3 · with MCP Server
 
+[![Star before you clone](https://img.shields.io/github/stars/hustxia/majiang-codegen?style=for-the-badge&logo=github&label=Star%20this%20repo&color=ffd700)](https://github.com/hustxia/majiang-codegen)
+
+> **Star before you clone** — one click keeps the maintainer going and helps other developers find this project.
+
 **[Live Demo](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[简体中文](README_ZH.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
 
 > **Describe a business domain in one sentence → get a compilable, runnable Spring Boot + Vue3 system.** DDL/live-DB driven, real `javac` self-check, marker-block merge, rollback ledger, 206-language i18n. An **AI coding agent** front end with an **MCP server** — built for the 2026 agent-native SDLC.
@@ -30,9 +34,11 @@ cp src/main/resources/application-local.yml.example src/main/resources/applicati
 mvn package -DskipTests && java -jar target/codegen-server.jar
 
 # 3. Run frontend
-cd ../codegen-web && npm install && npm run serve
+cd ../codegen-web && npm install && npm run dev
 # Open http://localhost:9530  →  admin / admin123
 ```
+
+> Troubleshooting: Vite binds to `localhost` (IPv6 `[::1]`) only. Use `http://localhost:9530`, not `http://127.0.0.1:9530` — the latter will fail to connect.
 
 ---
 
@@ -329,10 +335,10 @@ The service defaults to port **8120**; API docs at `/swagger-ui/index.html`.
 ```bash
 cd ../codegen-web
 npm install
-npm run serve
+npm run dev
 ```
 
-The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120. Default account `admin / admin123`.
+The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120. Default account `admin / admin123`. Open `http://localhost:9530` (not `127.0.0.1` — Vite binds to localhost only).
 
 ### 5. Key configuration items
 

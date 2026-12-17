@@ -44,7 +44,7 @@ DDL / 数据库表
 
 ## 三个真正区别于普通生成器的点
 
-**1. 真实编译自检。** 生成后跑真实 `javac`，不是模板渲染成功就算完成。486 个后端测试覆盖流水线、合并、回滚、i18n 与图表能力包。
+**1. 真实编译自检。** 生成后跑真实 `javac`，不是模板渲染成功就算完成。693 个后端测试覆盖流水线、合并、回滚、i18n 与图表能力包。
 
 **2. 标记块合并 + 四态账本。** 手写代码放在标记块里，重新生成不会覆盖；每次写盘前自动备份，可按批回滚。这是"敢在已有工程上反复生成"的前提。
 
@@ -60,7 +60,7 @@ mvn package -DskipTests
 java -jar target/codegen-server.jar
 ```
 
-前端：`cd ../codegen-web && npm install && npm run serve`，打开 `http://localhost:9530`，`admin / admin123`。
+前端：`cd ../codegen-web && npm install && npm run dev`，打开 `http://localhost:9530`（用 localhost，别用 127.0.0.1），`admin / admin123`。
 
 ## 适合谁
 

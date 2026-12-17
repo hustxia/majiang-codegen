@@ -1,5 +1,9 @@
 # 码匠 CodeGen — 一句话 AI 全栈代码生成器 · DDL 变 Spring Boot + Vue3 · 带 MCP Server
 
+[![先 Star 再 clone](https://img.shields.io/github/stars/hustxia/majiang-codegen?style=for-the-badge&logo=github&label=%E5%85%88%20Star%20%E5%86%8D%20clone&color=ffd700)](https://github.com/hustxia/majiang-codegen)
+
+> **先 Star 再 clone** —— 一个点击就能让作者有动力继续维护，也能帮更多开发者找到这个项目。
+
 **[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
 
 > **用一句话描述业务域 → 得到可编译、可运行的 Spring Boot + Vue3 系统。** DDL/直连数据库驱动、真实 `javac` 自检、标记块合并、回滚账本、206 语言 i18n。面向 **AI 编程助手** 的代码工厂，内置 **MCP Server** —— 为 2026 年 Agent 原生 SDLC 而生。
@@ -30,9 +34,11 @@ cp src/main/resources/application-local.yml.example src/main/resources/applicati
 mvn package -DskipTests && java -jar target/codegen-server.jar
 
 # 3. 跑前端
-cd ../codegen-web && npm install && npm run serve
+cd ../codegen-web && npm install && npm run dev
 # 打开 http://localhost:9530  →  admin / admin123
 ```
+
+> 排错提示：Vite 只绑定 `localhost`（IPv6 `[::1]`），请用 `http://localhost:9530` 访问；用 `http://127.0.0.1:9530` 会连接失败。
 
 ---
 
@@ -327,10 +333,10 @@ java -jar target/codegen-server.jar
 ```bash
 cd ../codegen-web
 npm install
-npm run serve
+npm run dev
 ```
 
-前端默认端口 **9530**，`/dev-api` 代理到后端 8120。默认账号 `admin / admin123`。
+前端默认端口 **9530**，`/dev-api` 代理到后端 8120。默认账号 `admin / admin123`。请用 `http://localhost:9530` 访问（不要用 `127.0.0.1`，Vite 只绑定 localhost）。
 
 ### 5. 关键配置项
 
