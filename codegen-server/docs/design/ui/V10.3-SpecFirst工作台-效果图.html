@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V10.3 Spec-First 工作台 · 效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:800px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.alert{display:flex;gap:8px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0ff;color:#3a63c7;border-radius:5px;padding:9px 12px;font-size:11px;margin-bottom:13px}
+.alert b{white-space:nowrap}
+.card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;margin-bottom:14px;overflow:hidden}
+.card .hd{background:#f8fafc;border-bottom:1px solid var(--cg-border-light);padding:9px 13px;font-size:12px;font-weight:600;color:var(--cg-text-regular);display:flex;justify-content:space-between;align-items:center}
+.card .bd{padding:13px}
+.verdict{display:flex;gap:12px;align-items:center;padding:10px 13px;border-radius:5px;margin-bottom:12px;font-size:12px}
+.verdict.blocked{background:#fdeaea;border:1px solid #f3c9c9;color:var(--cg-danger)}
+.verdict.ok{background:#e8f7ef;border:1px solid #bfe6ce;color:var(--cg-success)}
+.verdict .vl{font-weight:700;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px}
+th{background:#fbfcfe;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+tr:hover td{background:#fafbfe}
+.mono{font-family:Consolas,Monaco,monospace;font-size:11px}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.gray{background:#f0f2f6;color:#79839b}
+.cfg-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;font-size:11.5px}
+.cfg-row .lbl{width:110px;color:var(--cg-text-secondary)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--cg-primary-soft);color:var(--cg-primary);border:1px solid #cfe0ff;border-radius:4px;padding:3px 9px;font-size:10.5px}
+.chip.off{background:#f0f2f6;color:#79839b;border-color:var(--cg-border)}
+.switch{width:38px;height:20px;background:var(--cg-primary);border-radius:10px;position:relative;display:inline-block}
+.switch i{position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%}
+.flow{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--cg-text-secondary);margin-top:6px;flex-wrap:wrap}
+.flow .step{background:#f3f6fd;border:1px solid var(--cg-border);border-radius:4px;padding:3px 8px}.flow .step.danger{background:#fdeaea;color:var(--cg-danger);border-color:#f3c9c9}.flow .step.ok{background:#e8f7ef;color:var(--cg-success);border-color:#bfe6ce}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="browser">
+  <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="url">http://localhost:9531/#/gen/spec/gate　项目：默认项目 (id=1)</span></div>
+  <div class="app">
+    <div class="side">
+      <div class="logo">码匠代码生成器<small>CODEGEN PLATFORM</small></div>
+      <div class="grp">规格与质量</div><a href="#">澄清向导</a><a href="#">规格工件链</a><a href="#" class="on">Spec-First 工作台</a><a href="#">质量门禁</a><a href="#">截图验收</a>
+      <div class="grp">项目与数据</div><a href="#">项目管理</a><a href="#">MCP 服务</a><a href="#">MCP 权限治理</a>
+      <div class="grp">模板与范式</div><a href="#">行业模板</a><a href="#">技能分发</a>
+      <div class="grp">生成作业</div><a href="#">流水线</a><a href="#">AI 智能建表</a>
+    </div>
+    <div class="main">
+      <div class="crumb">规格与质量 / Spec-First 工作台</div>
+      <div class="page-head">
+        <div><div class="page-title">Spec-First 工作台</div><div class="page-desc">先写规格再生成：五类工件全部 CONFIRMED 才放行；看板可视化工件状态与阻断项。</div></div>
+        <div><select style="border:1px solid var(--cg-border);border-radius:4px;padding:6px 9px;font-size:12px"><option>默认项目 (id=1)</option></select> <button class="btn pri">查询</button></div>
+      </div>
+      <div class="alert"><b>ℹ 说明</b><span>规格是人与 AI 的契约（SDD）。未配置卡点时默认五类工件全必需（fail-closed）；取「最新 CONFIRMED 版本」判定，后续 DRAFT 不影响已确认状态。</span></div>
+
+      <div class="card">
+        <div class="hd"><span>项目放行看板</span><span style="font-weight:400;color:var(--cg-text-secondary)">IDEA：CONSTITUTION → SPEC → PLAN → TABLES → TASKS</span></div>
+        <div class="bd">
+          <div class="verdict ok"><span class="vl">✓ 允许进入生成</span><span>所有必需工件已 CONFIRMED，允许进入生成</span></div>
+          <table>
+            <thead><tr><th>工件类型</th><th>必需</th><th>最新版本</th><th>最新状态</th><th>已确认版本</th><th>放行判定</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">CONSTITUTION</td><td><span class="tag b">是</span></td><td>v1</td><td><span class="tag g">CONFIRMED</span></td><td>v1</td><td><span class="tag g">已满足</span></td></tr>
+              <tr><td class="mono">SPEC</td><td><span class="tag b">是</span></td><td>v6 <span style="color:var(--cg-warning)">(DRAFT)</span></td><td><span class="tag o">DRAFT</span></td><td>v3</td><td><span class="tag g">已满足（取 v3 CONFIRMED）</span></td></tr>
+              <tr><td class="mono">PLAN</td><td><span class="tag b">是</span></td><td>v1</td><td><span class="tag g">CONFIRMED</span></td><td>v1</td><td><span class="tag g">已满足</span></td></tr>
+              <tr><td class="mono">TABLES</td><td><span class="tag b">是</span></td><td>v1</td><td><span class="tag g">CONFIRMED</span></td><td>v1</td><td><span class="tag g">已满足</span></td></tr>
+              <tr><td class="mono">TASKS</td><td><span class="tag b">是</span></td><td>v4</td><td><span class="tag g">CONFIRMED</span></td><td>v4</td><td><span class="tag g">已满足</span></td></tr>
+            </tbody>
+          </table>
+          <div class="flow"><span class="step ok">工件链齐备</span>→<span class="step ok">全部 CONFIRMED</span>→<span class="step ok">放行 gen</span>→<span class="step">12 步流水线</span></div>
+          <div style="margin-top:8px;font-size:10.5px;color:var(--cg-text-secondary)">对照：若缺 SPEC（无 CONFIRMED）→ <span class="tag r">阻断</span> blocking=[SPEC]，allowed=false</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span>卡点配置</span><span style="font-weight:400;color:var(--cg-text-secondary)">按项目保存，幂等覆盖</span></div>
+        <div class="bd">
+          <div class="cfg-row"><span class="lbl">必需工件类型</span><div class="chips"><span class="chip">CONSTITUTION</span><span class="chip">SPEC</span><span class="chip">PLAN</span><span class="chip">TABLES</span><span class="chip">TASKS</span></div></div>
+          <div class="cfg-row"><span class="lbl">启用卡点</span><span class="switch"><i></i></span></div>
+          <div class="cfg-row"><span class="lbl">备注</span><span style="color:var(--cg-text-secondary)">（可选）</span></div>
+          <button class="btn pri">保存配置（幂等覆盖）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
