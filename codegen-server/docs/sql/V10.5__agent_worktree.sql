@@ -1,0 +1,55 @@
+-- V10.5 隔离式多 Agent 编排：运行台账 + Writer 独立 worktree 台账
+-- 只记录编排层元数据，不落 Writer 产物正文（产物在 {base}/{runNo}/wt-{code} 与 main 目录）
+
+CREATE TABLE IF NOT EXISTS `gen_agent_run` (
+  `id`                     bigint       NOT NULL COMMENT '雪花ID',
+  `run_no`                 varchar(40)  NOT NULL COMMENT '运行编号 W + 时间戳',
+  `project_id`             bigint       NOT NULL DEFAULT '0' COMMENT '项目ID(0=演练)',
+  `purpose`                varchar(16)  NOT NULL DEFAULT 'RUN' COMMENT '用途: RUN(编排运行)/ZERO_DIFF(零diff验证)',
+  `mode`                   varchar(16)  NOT NULL DEFAULT 'ISOLATED' COMMENT '模式: ISOLATED(worktree隔离)/SHARED(开关OFF直写)',
+  `pkg`                    varchar(120) NOT NULL DEFAULT 'com.demo' COMMENT '包名(收口时域校验用)',
+  `status`                 varchar(24)  NOT NULL DEFAULT 'ISOLATED_READY' COMMENT '状态: ISOLATED_READY/MERGED/SHARED_DONE/VERIFIED_ZERO_DIFF/VERIFIED_DIFF/FAILED',
+  `writer_total`           int          NOT NULL DEFAULT '0' COMMENT 'Writer 数',
+  `file_total`             int          NOT NULL DEFAULT '0' COMMENT '各 Writer 产出文件总数',
+  `merged_total`           int          NOT NULL DEFAULT '0' COMMENT '单点收口已合并文件数',
+  `conflict_total`         int          NOT NULL DEFAULT '0' COMMENT '跨 Writer 同路径冲突数',
+  `domain_violation_total` int          NOT NULL DEFAULT '0' COMMENT '越域被拒路径数',
+  `tree_digest`            varchar(64)  NOT NULL DEFAULT '' COMMENT '产物树摘要 sha256(路径+文件sha256 排序拼接)',
+  `diff_verdict`           varchar(16)  NOT NULL DEFAULT '' COMMENT '零diff结论: ZERO_DIFF/DIFF',
+  `duration_ms`            bigint       NOT NULL DEFAULT '0' COMMENT '总耗时 ms',
+  `base_dir`               varchar(500) NOT NULL DEFAULT '' COMMENT '工作根目录',
+  `target_dir`             varchar(500) NOT NULL DEFAULT '' COMMENT '主目录(收口落盘/直写落盘)',
+  `summary`                varchar(500) NOT NULL DEFAULT '' COMMENT '结论摘要',
+  `create_time`            datetime     DEFAULT CURRENT_TIMESTAMP,
+  `update_time`            datetime     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `create_by`              bigint       DEFAULT NULL,
+  `update_by`              bigint       DEFAULT NULL,
+  `deleted`                tinyint      NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_agent_run_no` (`run_no`),
+  KEY `idx_agent_run_status` (`status`),
+  KEY `idx_agent_run_purpose` (`purpose`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='隔离式多Agent编排运行台账 (V10.5)';
+
+CREATE TABLE IF NOT EXISTS `gen_agent_worktree` (
+  `id`             bigint       NOT NULL COMMENT '雪花ID',
+  `run_id`         bigint       NOT NULL COMMENT 'gen_agent_run.id',
+  `writer_code`    varchar(32)  NOT NULL COMMENT 'Writer 编码: W_OPS/W_OBS/W_CLOUD/W_FRONT',
+  `writer_name`    varchar(64)  NOT NULL DEFAULT '' COMMENT 'Writer 名称',
+  `domain`         varchar(500) NOT NULL DEFAULT '' COMMENT '文件域前缀(逗号分隔)',
+  `worktree_path`  varchar(500) NOT NULL DEFAULT '' COMMENT '独立工作区目录',
+  `status`         varchar(20)  NOT NULL DEFAULT 'PENDING' COMMENT '状态: DONE/MERGED/FAILED',
+  `file_count`     int          NOT NULL DEFAULT '0' COMMENT '写出的文件数',
+  `digest`         varchar(64)  NOT NULL DEFAULT '' COMMENT '本 Writer 产出清单 sha256',
+  `conflict_count` int          NOT NULL DEFAULT '0' COMMENT '收口时冲突数',
+  `duration_ms`    bigint       NOT NULL DEFAULT '0' COMMENT 'Writer 耗时 ms',
+  `error_msg`      varchar(500) NOT NULL DEFAULT '' COMMENT '失败原因/越域明细',
+  `create_time`    datetime     DEFAULT CURRENT_TIMESTAMP,
+  `update_time`    datetime     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `create_by`      bigint       DEFAULT NULL,
+  `update_by`      bigint       DEFAULT NULL,
+  `deleted`        tinyint      NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `idx_agent_worktree_run` (`run_id`),
+  KEY `idx_agent_worktree_writer` (`writer_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Writer 独立 worktree 台账 (V10.5)';
