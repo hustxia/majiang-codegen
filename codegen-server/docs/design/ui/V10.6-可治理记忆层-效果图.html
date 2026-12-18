@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V10.6 可治理记忆层 · 效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:1080px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.btn.dan{background:var(--cg-danger);color:#fff;border-color:var(--cg-danger)}
+.alert{display:flex;gap:8px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0ff;color:#3a63c7;border-radius:5px;padding:9px 12px;font-size:11px;margin-bottom:13px}
+.alert b{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.blue{color:var(--cg-primary)}.stat .v.warn{color:var(--cg-warning)}.stat .v.dan{color:var(--cg-danger)}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;margin-bottom:14px;overflow:hidden}
+.card .hd{background:#f8fafc;border-bottom:1px solid var(--cg-border-light);padding:9px 13px;font-size:12px;font-weight:600;color:var(--cg-text-regular);display:flex;justify-content:space-between;align-items:center}
+.card .hd small{font-weight:400;color:var(--cg-text-secondary);margin-left:6px}
+.card .bd{padding:13px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px;vertical-align:top}
+th{background:#fbfcfe;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+tr:hover td{background:#fafbfe}
+.mono{font-family:Consolas,Monaco,monospace;font-size:11px}
+.cn{font-size:10.5px;color:var(--cg-text-secondary);margin-left:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px;display:inline-block}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.gray{background:#f0f2f6;color:#79839b}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:12px;margin-bottom:14px}
+.two .card{margin-bottom:0}
+.op-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;flex-wrap:wrap}
+.op-bar .lbl{color:var(--cg-text-secondary)}
+.sel{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:11px;color:var(--cg-text-regular);background:#fff}
+.inp{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:11px;color:var(--cg-text-secondary);min-width:250px;background:#fff}
+.inp.focus{border-color:var(--cg-primary);color:var(--cg-text)}
+.box{border:1px solid var(--cg-border-light);border-radius:6px;padding:9px 11px;background:#fbfcff;margin-top:10px}
+.box .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px}
+.box .meta{color:var(--cg-text-secondary);font-size:10.5px}
+.box .line{font-size:11px;color:var(--cg-text-regular);margin-top:5px}
+.box .line b{color:var(--cg-text-secondary);font-weight:400;display:inline-block;width:62px}
+.tip{font-size:10.5px;color:var(--cg-text-secondary);line-height:1.7;margin-top:9px}
+.ops a{color:var(--cg-primary);text-decoration:none;margin-right:8px;font-size:11px}
+.ops a.d{color:var(--cg-danger)}
+.ops a.off{color:#b8c1d4}
+.filters{display:flex;gap:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="browser">
+  <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="url">http://localhost:9531/#/gen/memory/governance　项目：默认系统</span></div>
+  <div class="app">
+    <div class="side">
+      <div class="logo">码匠代码生成器<small>CODEGEN PLATFORM</small></div>
+      <div class="grp">规格与质量</div><a href="#">生成物审查</a><a href="#">多 Agent 编排</a><a href="#">质量门禁</a><a href="#">项目记忆</a><a href="#" class="on">记忆治理</a><a href="#">模型路由</a>
+      <div class="grp">项目与数据</div><a href="#">项目管理</a><a href="#">MCP 权限治理</a>
+      <div class="grp">模板与范式</div><a href="#">行业模板</a><a href="#">技能分发</a>
+      <div class="grp">生成作业</div><a href="#">流水线</a><a href="#">AI 智能建表</a>
+    </div>
+    <div class="main">
+      <div class="crumb">规格与质量 / 记忆治理</div>
+      <div class="page-head">
+        <div><div class="page-title">记忆治理</div><div class="page-desc">三层记忆的权限边界：写入白名单（fail-closed）+ 凭据不采集 + 物理清理与清空验证 + 全量审计</div></div>
+      </div>
+      <div class="alert"><b>ℹ 流程</b><span>写入前：来源白名单判定（项目级覆盖 &gt; 全局默认 &gt; 无策略行拒绝）+ 凭据模式扫描（密码 / 密钥 / 令牌命中即拒）→ 写入、读取、拒绝全部记审计 → 清理走物理删除，删后按 ID 回查 + 同口径召回复查，结论 CLEARED / LEAKED 落库。</span></div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">白名单允许</div><div class="v ok">4 / 5</div><div class="sub">拒绝 1 类来源（无策略行默认拒绝）</div></div>
+        <div class="stat"><div class="k">审计记录</div><div class="v blue">38</div><div class="sub">写入 9 · 读取 9 · 拒绝 6</div></div>
+        <div class="stat"><div class="k">清理次数</div><div class="v warn">3</div><div class="sub">CLEARED 3 · LEAKED 0</div></div>
+        <div class="stat"><div class="k">最近清空结论</div><div class="v ok">CLEARED</div><div class="sub">2026-12-17 16:10:03</div></div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span>写入白名单<small>项目 1 · 判定顺序 项目级覆盖 &gt; 全局默认 &gt; 无策略行拒绝（fail-closed）</small></span><span><span class="sel">默认系统 ▾</span> <span class="btn">刷新</span></span></div>
+        <table>
+          <thead><tr><th style="width:190px">来源类型</th><th style="width:70px">判定</th><th style="width:140px">作用域</th><th>采集范围声明</th><th>理由</th><th style="width:180px">操作</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono">CONSTITUTION</span><span class="cn">宪法切片</span></td><td><span class="tag g">允许</span></td><td><span class="tag gray">全局默认</span></td><td>gen_spec_artifact（已确认 CONSTITUTION 的 Markdown 切片）</td><td>项目宪法是长期事实的唯一事实源</td><td class="ops"><a href="#">项目级允许</a><a href="#" class="d">项目级拒绝</a><a href="#" class="off">恢复全局</a></td></tr>
+            <tr><td><span class="mono">GATE_REPORT</span><span class="cn">门禁报告</span></td><td><span class="tag r">拒绝</span></td><td><span class="tag o">项目级覆盖</span></td><td>gen_quality_report（FAIL 或 BLOCKER&gt;0 的门禁报告）</td><td>项目 1 演练：不采集门禁报告</td><td class="ops"><a href="#">项目级允许</a><a href="#" class="d">项目级拒绝</a><a href="#">恢复全局</a></td></tr>
+            <tr><td><span class="mono">INSPECT_SIGN</span><span class="cn">验收签名</span></td><td><span class="tag g">允许</span></td><td><span class="tag gray">全局默认</span></td><td>gen_inspect_signature（验收签名结论与意见）</td><td>验收签名是人工决策记录，可追溯</td><td class="ops"><a href="#">项目级允许</a><a href="#" class="d">项目级拒绝</a><a href="#" class="off">恢复全局</a></td></tr>
+            <tr><td><span class="mono">RELEASE_CHAIN</span><span class="cn">发布链</span></td><td><span class="tag g">允许</span></td><td><span class="tag gray">全局默认</span></td><td>gen_release_chain（SIGNED/REJECTED 发布链结论）</td><td>发布结论属于历史事件，防止重复踩坑</td><td class="ops"><a href="#">项目级允许</a><a href="#" class="d">项目级拒绝</a><a href="#" class="off">恢复全局</a></td></tr>
+            <tr><td><span class="mono">MANUAL</span><span class="cn">手工录入</span></td><td><span class="tag g">允许</span></td><td><span class="tag gray">全局默认</span></td><td>手工新增 / 编辑入口（POST /gen/memory）</td><td>平台内手工录入，经过凭据扫描后允许</td><td class="ops"><a href="#">项目级允许</a><a href="#" class="d">项目级拒绝</a><a href="#" class="off">恢复全局</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <div class="hd"><span>白名单校验<small>模拟一次写入前判定</small></span></div>
+          <div class="bd">
+            <div class="op-bar"><span class="lbl">来源</span><span class="sel">GATE_REPORT（门禁报告）▾</span><span class="btn pri">校验</span></div>
+            <div class="box">
+              <div class="row"><span class="tag r">拒绝写入</span><span class="meta">作用域 项目级覆盖 · 项目 1</span></div>
+              <div class="line">项目 1 演练：不采集门禁报告</div>
+              <div class="line" style="color:#7c87a3">采集范围：gen_quality_report（FAIL 或 BLOCKER&gt;0 的门禁报告）</div>
+            </div>
+            <div class="tip">无策略行的来源一律拒绝（fail-closed）；保存 / 重置策略都会写 POLICY_SAVE 审计。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><span>清理并验证<small>物理删除 → 按 ID 回查 → 同口径召回复查</small></span></div>
+          <div class="bd">
+            <div class="op-bar"><span class="lbl">方式</span><span class="btn pri" style="padding:4px 10px">按关键字</span><span class="btn" style="padding:4px 10px">按层</span><span class="btn" style="padding:4px 10px">按条目 ID</span><span class="inp focus">zebra-v106</span></div>
+            <div class="op-bar"><span class="lbl">原因</span><span class="inp focus">隐私演练：清理演练记忆</span><span class="btn dan">清理并验证</span></div>
+            <div class="op-bar"><span class="lbl">验证查询</span><span class="inp">可选：删除后用于召回复查的查询，缺省用被删标题</span></div>
+            <div class="box">
+              <div class="row"><span class="tag g">已清空（CLEARED）</span><span class="meta">范围 KEYWORD · 目标 2 条 · 物理删除 2 条 · 回查剩余 0 · 召回命中 0 · 15 ms</span></div>
+              <div class="line"><b>验证查询</b>记忆治理演练条目 zebra-v106</div>
+              <div class="line"><b>泄漏 ID</b><span class="mono">无</span></div>
+              <div class="line"><b>清理记录</b><span class="mono">#2133474793421357057</span></div>
+            </div>
+            <div class="tip">清理为物理删除（绕过逻辑删除），删除后召回与详情均不再命中；结论与明细写入清理记录和审计。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span>审计台账<small>写入 / 读取 / 拒绝 / 清理 / 策略变更 全部可追溯</small></span></div>
+        <div class="bd">
+          <div class="filters"><span class="sel">全部动作 ▾</span><span class="sel">全部结果 ▾</span><span class="sel">全部来源 ▾</span><span class="btn">查询</span></div>
+          <table>
+            <thead><tr><th style="width:130px">时间</th><th style="width:96px">动作</th><th style="width:80px">结果</th><th style="width:112px">来源</th><th style="width:130px">目标</th><th>可追溯说明</th></tr></thead>
+            <tbody>
+              <tr><td>2026-12-17 16:10:03</td><td><span class="tag o">PURGE</span></td><td><span class="tag g">CLEARED</span></td><td><span class="mono">—</span></td><td class="mono">2133474793421357057</td><td>清理 scope=KEYWORD[zebra-v106] 目标 2 条，物理删除 2 条，回查剩余 0，召回命中 0，结论 CLEARED</td></tr>
+              <tr><td>2026-12-17 16:10:03</td><td><span class="tag b">POLICY_SAVE</span></td><td><span class="tag g">OK</span></td><td><span class="mono">GATE_REPORT</span></td><td class="mono">GATE_REPORT</td><td>项目 1 清除来源 GATE_REPORT 的项目级覆盖（1 行），恢复全局判定</td></tr>
+              <tr><td>2026-12-17 16:09:58</td><td><span class="tag r">DENY</span></td><td><span class="tag r">DENY</span></td><td><span class="mono">MANUAL</span></td><td class="mono"></td><td>凭据模式命中：password赋值，拒绝写入</td></tr>
+              <tr><td>2026-12-17 16:09:55</td><td><span class="tag r">DENY</span></td><td><span class="tag r">DENY</span></td><td><span class="mono">GATE_REPORT</span></td><td class="mono">GATE_REPORT</td><td>写入白名单拒绝：捕获跳过来源 GATE_REPORT</td></tr>
+              <tr><td>2026-12-17 16:09:52</td><td><span class="tag gray">RECALL</span></td><td><span class="tag g">OK</span></td><td><span class="mono">—</span></td><td class="mono"></td><td>召回 query=记忆治理演练条目 zebra-v106 召回测试 hits=1 topK=5 layers=</td></tr>
+              <tr><td>2026-12-17 16:09:50</td><td><span class="tag g">CREATE</span></td><td><span class="tag g">OK</span></td><td><span class="mono">MANUAL</span></td><td class="mono">2133474880142786561</td><td>手工新增记忆：页面走查临时记忆 zebra-ui-v106</td></tr>
+              <tr><td>2026-12-17 16:09:44</td><td><span class="tag o">CAPTURE</span></td><td><span class="tag g">OK</span></td><td><span class="mono"></span></td><td class="mono"></td><td>自动捕获 added=0 skipped=0 blockedItems=1 blockedSources=[GATE_REPORT]</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
