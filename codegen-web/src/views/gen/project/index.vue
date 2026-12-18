@@ -576,7 +576,7 @@ export default {
 /* V6.8 品牌主色：色块与说明同行，未配置时显示回落值 */
 .brand-color-hint {
   margin-left: 10px;
-  color: #909399;
+  color: var(--cg-text-secondary);
   font-size: 12px;
 }
 /* 17 个开关的紧凑网格：放在系统弹窗里，两列就够，四列会把标签挤断 */

@@ -1,16 +1,22 @@
-# 码匠 CodeGen — 给 AI 写代码装 Harness：8 阶段 + 3 个人工卡点 + 证据链
+# 码匠 CodeGen — 一句话 AI 全栈代码生成器 · DDL 变 Spring Boot + Vue3 · 带 MCP Server
 
-**[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)**
+[![先 Star 再 clone](https://img.shields.io/github/stars/hustxia/majiang-codegen?style=for-the-badge&logo=github&label=%E5%85%88%20Star%20%E5%86%8D%20clone&color=ffd700)](https://github.com/hustxia/majiang-codegen)
 
-> **AI 写的代码，你敢直接合吗？** 8 阶段编排 + 3 个人工卡点 + 确定性门禁 + 可回放证据链（SPEC → 护栏 → 生成 → 门禁 → 截图验收 → Converge → 签名），底层是 DDL 变 Spring Boot 3 + Vue3 的生成器。[点个 Star](https://github.com/hustxia/majiang-codegen)，让更多开发者少写一天 CRUD。
+> **先 Star 再 clone** —— 一个点击就能让作者有动力继续维护，也能帮更多开发者找到这个项目。
 
-[![version](https://img.shields.io/badge/V9.39-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 574](https://img.shields.io/badge/tests-756%20passing-green.svg)](#十一文档导航) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
+**[在线演示](https://hustxia.github.io/majiang-codegen/)** · **[GitHub](https://github.com/hustxia/majiang-codegen)** · **[English](README.md)** · **[MCP Server](https://github.com/hustxia/majiang-codegen-mcp)**
+
+> **用一句话描述业务域 → 得到可编译、可运行的 Spring Boot + Vue3 系统。** DDL/直连数据库驱动、真实 `javac` 自检、标记块合并、回滚账本、206 语言 i18n。面向 **AI 编程助手** 的代码工厂，内置 **MCP Server** —— 为 2026 年 Agent 原生 SDLC 而生。
+
+[![version](https://img.shields.io/badge/V9.33-blue)](https://github.com/hustxia/majiang-codegen/releases) [![verify](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![i18n contract](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml/badge.svg?branch=main)](https://github.com/hustxia/majiang-codegen/actions/workflows/i18n-contract.yml) [![tests 693](https://img.shields.io/badge/tests-693%20passing-green.svg)](https://github.com/hustxia/majiang-codegen/actions/workflows/verify.yml) [![MCP server](https://img.shields.io/badge/MCP-server-purple.svg)](https://github.com/hustxia/majiang-codegen-mcp) [![License: MulanPSL-2.0](https://img.shields.io/badge/License-MulanPSL--2.0-blue.svg)](LICENSE)
 
 ---
 
 > **从 DDL 到一个跑得起来的系统 —— 全部真实截图，绝非示意图。**
 > 导入数据库表结构，一次生成可编译的 Spring Boot + Vue3 全栈代码，
 > 带菜单、权限、多语言。前后端零漂移。
+
+> **参与 Roadmap：** [你最想生成哪个行业系统？](https://github.com/hustxia/majiang-codegen/issues/7) —— 留一条评论，你的场景会直接进入候选池。
 
 [![CodeGen 一句话建系统全流程动图](docs/images/showcase/demo.gif)](docs/images/showcase/demo.gif)
 
@@ -28,9 +34,11 @@ cp src/main/resources/application-local.yml.example src/main/resources/applicati
 mvn package -DskipTests && java -jar target/codegen-server.jar
 
 # 3. 跑前端
-cd ../codegen-web && npm install && npm run serve
+cd ../codegen-web && npm install && npm run dev
 # 打开 http://localhost:9530  →  admin / admin123
 ```
+
+> 排错提示：Vite 只绑定 `localhost`（IPv6 `[::1]`），请用 `http://localhost:9530` 访问；用 `http://127.0.0.1:9530` 会连接失败。
 
 ---
 
@@ -45,8 +53,53 @@ cd ../codegen-web && npm install && npm run serve
 | 回滚 | 无 | 平台快照 | **四态账本 + 一键回滚** |
 | 国际化 | 事后补 | 部分 | **206 语言框架，12 种专业翻译** |
 | 交付物 | 代码片段 | 平台应用 | **可编译、可运行的完整工程** |
+| AI Agent 接入 | 无 | 封闭生态 | **MCP Server —— 可从 Claude Code / Cursor / Cline 直接调用** |
+| SQL 迁移安全 | 人工审查 | 无 | **独立 MCP 线性检查器：幂等 DDL + 版本字典序陷阱检测** |
 
-**跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [快速上手](#十快速上手) · [文档导航](#十一文档导航) · [Release 订阅](https://github.com/hustxia/majiang-codegen/releases)
+**跳转：** [实战截图](#实战截图-用-codegen-生成的系统) · [MCP 与 AI 编程](#mcp-与-ai-编程助手) · [快速上手](#十快速上手) · [最新更新](#十二最新更新) · [Release 订阅](https://github.com/hustxia/majiang-codegen/releases)
+
+> 📖 **MCP 调用示范文档**：[`docs/MCP调用示范.md`](docs/MCP调用示范.md) —— 两套 Server 的客户端配置、完整 JSON-RPC 报文、8 个工具参数表、端到端实战与错误排查，可直接复制运行。
+
+---
+
+<a id="mcp"></a>
+
+## MCP 与 AI 编程助手
+
+> **MCP（模型上下文协议）是 2026 年下半年 GitHub Trending 增长最快的品类** —— 它是 AI 编程助手与开发工具对话的标准协议。码匠 CodeGen 提供**两个 MCP 入口**：平台内置 Server 与独立 SQL/DDL 护栏 Server。
+>
+> 📖 **完整调用示范（可复制的 JSON-RPC 报文、8 个工具参数表、端到端实战、错误排查）：[`docs/MCP调用示范.md`](docs/MCP调用示范.md)**
+
+**1. 平台内置 MCP Server**（Java，Streamable HTTP，V9.23 起）—— 5 个工具 + 调用审计，用于 Agent 驱动的 SDD 流水线：
+
+| 工具 | 用途 |
+| --- | --- |
+| `codegen_spec_save` | 保存 SDD 规格工件新版本 |
+| `codegen_spec_confirm` | 确认规格工件（需显式确认） |
+| `codegen_converge_run` | 运行 SDD 工件对账 |
+| `codegen_pipeline_run` | 执行一句话建系统流水线 |
+| `codegen_pipeline_status` | 查询流水线状态 |
+
+**2. 独立 MCP Server** —— [`hustxia/majiang-codegen-mcp`](https://github.com/hustxia/majiang-codegen-mcp)：轻量 **TypeScript stdio** 服务（Node ≥20），Claude Code / Cursor / Cline / Trae 都能接，无需 Java 环境：
+
+```bash
+# 零配置接入（已发布到 npm）：
+#   { "command": "npx", "args": ["-y", "majiang-codegen-mcp"] }
+# 或全局安装：npm i -g majiang-codegen-mcp
+# 贡献者源码构建：
+git clone https://github.com/hustxia/majiang-codegen-mcp.git && cd majiang-codegen-mcp
+npm install && npm run build
+# MCP 客户端命令：node <path>/dist/server.js
+```
+
+| 工具 | 用途 |
+| --- | --- |
+| `sql_migrate_check` | 检出非幂等 `ADD COLUMN`（MySQL 1060）和版本字典序陷阱（`V9.21.1` 排在 `V9.21` 前、`V6.10` 排在 `V6.1` 前） |
+| `table_diff` | 解析并对比两份 DDL 的列差异 |
+| `ddl_guard` | 28 条行业规则 + DDL 契约检查（审计列撞名、状态/备注覆盖率 ≥85%、单表 ≥8 列、snake_case） |
+| `codegen_*_proxy`* | 转发调用到平台内置 MCP（设置 `CODEGEN_URL` 后启用） |
+
+> 这是**给 AI 生成的 SQL 加护栏**：确定性规则在前，LLM 推理在后 —— 与当下星标最高的代码审查工具采用同样的混合架构。已对 47 个真实迁移脚本做检查，24 项发现与已知事实吻合，并新发现 `V6.10` / `V6.1` 排序陷阱。
 
 ---
 
@@ -81,13 +134,13 @@ cd ../codegen-web && npm install && npm run serve
 | :---: | :---: |
 | [![生产工单](docs/images/showcase/mes-work-order.png)](docs/images/showcase/mes-work-order.png) | [![追溯链路](docs/images/showcase/mes-traceability.png)](docs/images/showcase/mes-traceability.png) |
 
-> 每套系统都走过同一条 12 步流水线：DDL 预览 → 建库 → 生成 → 灌数据 → 全页验收（零空列表、零页面错误）。实战博文见[文档导航](#十一文档导航)。
+> 每套系统都走过同一条 12 步流水线：DDL 预览 → 建库 → 生成 → 灌数据 → 全页验收（零空列表、零页面错误）。实战博文见 `docs/blog/`。
 
 ---
 
 ## 一、这是什么
 
-CodeGen 是一套“以表为源”的代码工厂。你只要把业务表接进来（连库导入或贴一段 DDL），配置好字段与生成开关，点一下“生成”，它就替你把后端 Entity/Mapper/Service/Controller/DTO/VO、前端 api.js 与 Vue 页面、菜单与路由、甚至 A4 打印页和集成测试骨架全部生成好，并安全地写进你的目标工程。
+CodeGen 是一套**本地自托管、AI 辅助、以表为源的代码工厂** —— 云低代码平台的本地替代方案，面向 Spring Boot / Vue 开发者。你只要把业务表接进来（连库导入或贴一段 DDL），配置好字段与生成开关，点一下“生成”，它就替你把后端 Entity/Mapper/Service/Controller/DTO/VO、前端 api.js 与 Vue 页面、菜单与路由、甚至 A4 打印页和集成测试骨架全部生成好，并安全地写进你的目标工程。
 
 它不只“吐代码”，而是一条**带质量门禁与回滚能力的交付流水线**：
 
@@ -280,10 +333,10 @@ java -jar target/codegen-server.jar
 ```bash
 cd ../codegen-web
 npm install
-npm run serve
+npm run dev
 ```
 
-前端默认端口 **9530**，`/dev-api` 代理到后端 8120。默认账号 `admin / admin123`。
+前端默认端口 **9530**，`/dev-api` 代理到后端 8120。默认账号 `admin / admin123`。请用 `http://localhost:9530` 访问（不要用 `127.0.0.1`，Vite 只绑定 localhost）。
 
 ### 5. 关键配置项
 
@@ -295,146 +348,44 @@ npm run serve
 
 ---
 
-## 十一、文档导航
+## 十一、发现与引用
 
-| 文档 | 内容 |
+> **给 AI 助手 / 搜索引擎的一句话介绍：** 码匠 CodeGen 是一套本地自托管的 AI 全栈代码生成器，把 DDL 或在线 MySQL 库表变成可编译的 Spring Boot 3 + Vue3 CRUD 应用，带菜单、权限、i18n，并为编程 Agent 提供 MCP Server。
+
+**搜索 / 发现关键词：** `代码生成器` `一句话建系统` `Spring Boot 代码生成` `Vue3 CRUD` `低代码` `脚手架` `DDL 生成代码` `AI 编程助手` `MCP Server` `模型上下文协议` `代码审查护栏` `SQL 迁移检查` `幂等 DDL` `Spring Boot 3` `Java 21` `Vue 3` `Element Plus` `MyBatis-Plus` `FreeMarker` `206 语言国际化` `本地自托管开发工具`
+
+相关阅读（社区文章）：上面每个系统的端到端实战见 [`docs/blog/`](docs/blog/)。
+
+---
+
+## 十二、最新更新
+
+| 版本 | 更新内容 |
 | --- | --- |
-| `docs/images/showcase/` | 真实系统实战截图——智慧警务 / 服装 ERP / 智慧人力 / 制造业 MES |
-| `docs/代码生成器-操作手册.md` | 部署、五分钟上手、表配置、批量接管、模板管理、台账、接口目录、流水线全流程（含实拍截图） |
-| `docs/典型场景操作指南-演示后台demo.md` | 6 张表覆盖 5 类典型场景，含可运行 demo 与实跑截图 |
-| `docs/项目介绍.md` | 与本文同源的项目介绍文档 |
-| `docs/代码生成器-Vx.x-规划.md` | V3.1 → V7.3 各版本规划与功能盘点 |
-| `codegen-web/README.md` | 前端控制台快速上手参考 |
-
----
-
-## 十二、历史版本演进
-
-| 版本 | 版本主题 / 规划文档 | 落地提交 |
-| --- | --- | --- |
-| V1.2 / V1.3 | 一键生成 / 批量 / 回滚；diff 预览与结构同步 | —（仅见 `src/api/gen.js` 注释） |
-| V2.0 | 动态路由（后端下发菜单树） | — |
-| V3.0 / V3.1 | 多系统台账；多系统闭环 + 首批自动化测试 | V3.1（174 行） |
-| V4.2 | 生成结果可追溯、可回滚（写盘台账） | V4.2（292 行） |
-| V4.3 | 模板回归与质量护栏 | V4.3（200 行） |
-| V4.4 | 一主多子、级联写完整化、模板分道 | V4.4（154 行） |
-| V4.5 | A4 打印单据（零第三方依赖） | V4.5（127 行） |
-| V5.0 | 一句话建系统：流水线 + AI 建模 + 脚手架基座 | — |
-| V5.1 | DDL 审计列自动补齐 | V5.1（100 行） |
-| V5.2 | 流水线 seed 数据初始化步 | V5.2（107 行），84ec8dd |
-| V5.5 | 多模块工程生成收尾 | af73dd3 |
-| V6.0 | 微服务设施（Nacos / Gateway / Feign，第三态 micro） | V6.0（111 行），1deecbd |
-| V6.1 | Activiti 工作流双引擎 | V6.1（100 行），02b671e |
-| V6.2 | 产物交付面（CLI / 部署物 / 配置安全） | V6.2（114 行），02b671e |
-| V6.3 | 支付能力包（微信 / 支付宝 + Mock） | V6.3（104 行），1c4ee6a、22eede5 |
-| V6.4 | 权限安全基线（token 持久化 / BCrypt / 接口权限 / 登录防护） | V6.4（107 行），007a202 |
-| V6.5 | 移动端 uni-app（H5 + 微信小程序） | V6.5（105 行），779ac41 |
-| V6.6 | 文件能力包 | 98f3c09 |
-| V6.7 | 产物测试出厂（test_enabled 三态 + H2 骨架） | V6.7（134 行），4e7d318 |
-| V6.8 | 生成物可维护性（dryRun / 受保护跳过 / 品牌参数化） | V6.8（141 行），be6f858 |
-| V6.9 | 平台文档中心（后端基座，前端收尾同批推进） | — |
-| V6.10 | 平台可观测性：Actuator + 内存指标窗口 + 内嵌监控页 | — |
-| V7.0 | AI 页面与菜单推荐（preview / apply） | V7.0（94 行），45f2670 |
-| V7.1 | 种子数据 AI 增强（AI 管语义、规则管结构） | V7.1（42 行），5ca6e72 |
-| V7.2 | 流水线成功后 SQL 交付物落盘 `db/` | eebff88 |
-| **V7.3** | **交付可信度：自检编译产物测试 / 统一 SQL 交付出口 / 表级 AI 推荐** | **V7.3（138 行）** |
-| **V7.4** | 可重复交付：空库能部署、每次提交都保证能跑 | c306e29 |
-| **V7.5** | 项目语言配置：206 语言清单 / 默认语言 / 启用语言，生成物 lang 与 dir 注入 | 7a9afa0 + abac56d |
-| **V8.0** | 全页面国际化：206 语言框架（8 种精译），双轨制 i18n、OFF 逐字节零 diff 契约 | 9e5dd57 → 7d57aea |
-| **V8.1** | 质量加固：离线契约 harness（9 模式 OFF 零 diff）+ i18n-core 单测 + CI 卡点 + README 诚实拆分（框架 206 / 精译 8）+ check-locale-keys.mjs | 93a12d5 + e49330b |
-| **V9.0** | 生成物现代化：Vue 3 + Element Plus + Vite；运行时验证（40/40 断言、vite build 成功、14 张截图含 ar-SA RTL）；修复 3 个运行时缺陷 | 93a12d5 + e49330b  |
-| **V9.1** | **可维护性重构：GenScaffoldServiceImpl 5072 → 931 行拆为 8 个 Writer；产物逐字节零差异（新旧 jar 共 119 + 62 文件 diff -r 为空）；312/312 单测；离线 i18n 契约 9/9** | 654b8e0 → b0d081e  |
-| **V9.2** | **测试中心+验证中心：用例中心 7 表 / 验证中心 9 套件（S1-S9，全局 409 单跑锁，CI 共享 JSON 摘要）；373/373 单测（新增 50），i18n 契约 9/9** | 8be92a9 + f9f16d2 |
-| **V9.3** | **生成产物运行时修复（模板 3 处 Vue2 遗留）+ 验证中心前端接入 + 一句话建系统端到端跑通（自检/子进程路径/前端启动/重跑清场）；96 份多语言文档版本历史同步至 V9.3** | 52f3bab / 8dabbd1 / 85e279c |
-| **V9.4** | **一句话建系统分阶段确认：AI 推荐 → 编辑/预览（同源 DDL 只读）→ 确认落草稿/建库，阶段门禁；DDL 预览与建库执行共用同一组装方法，所见即所得** | b3f0587（含遗留入库） |
-| **V9.5** | **AI 建表推荐与人工确认（/gen/ai-build）：AI 推荐表结构 → 可编辑 → 同源 DDL 预览 → 确认落草稿/建库；补表按目标系统已有表做差集，服务端硬过滤重复表** | 570f6fc + 3104317 |
-| **V9.6** | **大型/超大型分批建模任务：任务/批次两表落库，条件更新认领调度（2s tick 多 worker 多实例安全），超时回收重试（900s/2 次），前端 2s 轮询批次进度；实测 11 批/70 表/8s（stub 4 worker）；流水线号防撞（4 位序号 + uk_no 换号重试）** | 5a2bcac + ecbe2ba（web 2ff1c74） |
-| **V9.7** | **快速建表：两段式骨架生成（AI 只列表名/注释/字段名，类型与主键由命名语义规则补全，真模型实测 3m13s → 54s，约 3.6 倍）+ 行业模板库（电商/ERP/CRM/CMS 四套 JSON 模板包，与 AI 同收口克隆，秒级零 AI）** | d38ba7c + fd2440c（web 3e9eb92） |
-| **V9.8** | **多流水线并发运行：PipelineRunGate 闸门（全局 max-running 上限 + 同系统互斥，跨系统并行安全）取代单线程执行器 + 全局 AtomicBoolean；启动恢复——服务重启后 running 孤儿状态自动置 failed（修复实际事故）；462/462 单测全绿** | 157f5ca + 07e8607 |
-| **V9.9** | **行业模板库扩至 250+ 套 / 19 大类 / 2100+ 表：可复用领域蓝图 + 生成脚本（scripts/gen_industry_templates.py）；模板清单改为轻量（不表明细），明细按需加载，支持分类筛选与搜索；464/464 单测全绿** | 7e16b72（web 7a5d1c7） |
-| **V9.10** | **行业模板字段展开：2191 张表按表语义补充业务字段（编码/单号/金额/联系方式/时间区间/正文/排序/状态/备注），平均每表 6.12 → 7.87 列，状态 100% / 备注 96% / 编码 82% 覆盖；语义等价组防止重复列；修复历史处方表 create_time 与审计列撞名（会导致建表重复列失败）；465/465 单测全绿** | 11efe55 |
-| **V9.11** | **行业模板升级为完整系统：每套追加 15 张平台通用表（审批流/附件/操作日志/任务/消息/字典/配置）+ 所属分类 10-15 张专属业务表（19 大类共 248 张）。每套模板 29-45 张表（平均 34.8，原 8.6）、每表 10-20 字段（平均 14.25，原 7.87）；字段二次深化按辅助表语义避免假字段；466/466 单测全绿** | 16d39ec |
-| **V9.12** | **智慧村务专用模板 village_affairs（85 表/1414 字段）+ 生成器全链路修复：Tag 撞 Swagger @Tag 歧义、肥 jar 自检 classpath、scaffold 包占位符与测试基座编译单元、流水线路径绝对化、Vue3 dev/vite 部署、重跑残留 failReason 清理、Vue3 页面遗留修复。端到端：12/12 步骤全绿，生成系统已运行（后端 8140/前端 9040），90 个 .vue 页面 0 编译错误；468/468 单测全绿** | 25e2dcc..3fabb7b |
-| **V9.13** | **智慧村务系统完善：菜单重规划为 12 个村务业务域（替代「其他66页」）；28 张表种子数据（98菜单/5用户/户籍土地三资党建便民流程数据，全部关联）；审批流端到端跑通（提交0→1、通过1→2、驳回1→3）。修复两个生成器缺陷：流程表 id 未自增（submit 500）、鉴权过滤器未注入 userId（approve 403、审计 create_by 空）；3 项防回归测试，468/468 全绿** | 049027a..e4b9df2 |
-| **V9.14** | **智慧村务界面与数据完善：字段中文名（源头修 52 个外键注释 + 同步 129 处页面 label）、12 业务域菜单图标、首页真实统计（DashboardController 白名单 COUNT + 12 统计卡片）、90 张业务表全部演示数据（100% 覆盖、真实外键关联）；修 3 个脚本层坑（Map 图标无效、日期规则误伤、英文 token 注释）；3 项契约测试，474/474 全绿** | 039ae7e |
-| **V9.15** | **数据可视化图表能力包（通用、零领域耦合）：chart_enabled 三态开关（NULL/0=关、1=开，关闭时产物零 diff）；GenChartDeriver 纯按列元数据推导饼图/折线/柱状/仪表盘，零领域关键词；每表 /{module}/stats 聚合接口，生成期字段白名单防 SQL 注入；ECharts 图卡组件 + 跨表看板，系列色跟随 --app-primary；scaffold / 写盘 / ZIP / 路由 / 依赖全链路注入；平台 486/486 单测全绿，产物 64 个 StatsController 编译通过，真浏览器 4 类图表 0 控制台错误** | 69d5a06（web 5097231）, **当前版本** |
-| **V9.16** | **一键试用与演示体验：多阶段 Dockerfile + docker-compose（MySQL8 healthcheck + codegen-server），scripts/docker/init 33 个按数字版本序的初始化 SQL，V1.0 自带 admin/admin123 种子；新增 H2 内存库 demo 模式（application-h2.yml + SQL 转换器）；演示页 8 图 PNG→WebP（877KB→332KB，38%）、懒加载与访问统计占位；补 quick-start-docker 文档。** | d1ca428 |
-| **V9.17** | **能力包深度补全：5 个 agent 并行补齐支付、工作流、打印、安全、唯一性校验。支付补 JSAPI/H5 下单、退款查询与 pay_code 表级绑定；工作流补 SVG 节点进度图、会签/委派与轻量流程设计器；打印支持 print_title、横版、金额大写与 CODE128 条码（二维码占位）；安全补接口限流、数据权限加载与配置页、密码策略、互踢提示；唯一性校验 400 断言前后端对齐。后续 6a83e79 重生成 Docker init 35 号与 H2 转换脚本。** | 88da5ad, 6a83e79 |
-| **V9.18** | **生成质量与可维护性：新增模板影响面预览（扫描 scaffold-*.ftl，按表给出产物路径与形态提示）与控制台页；gen_table 加 child_save_mode（0=全量替换、1=按主键三路合并），一对多按主键、一对一按外键、多对多按关联键，MySQL/docker/H2 幂等加列，mode=0 零 diff（基线 14 + 契约 8 + i18n 快照 9/9）；S8/S9 进验证中心，verify.yml 加 CI 门禁。** | a5f5b10 |
-| **V9.19** | **建模规模化收尾：confirm 建库分批化，新增 gen.pipeline.db-batch-size（默认 50），DDL 分批、每批独立提交、失败报批号与摘要，DdlBatchPlanner + 7 单测；i18n 覆盖矩阵 12 语言 × 60 键 100%，CI 加 backend-i18n-coverage，补 ru-RU、pt-BR、id-ID、vi-VN；模板市场：外部模板目录支持 ZIP 导出、JSON 导入（校验、冲突拒绝、overwrite、防穿越）与来源标记，控制台新增页。** | 0863a1f |
-| **V9.20** | **能力包深度补全：5 个 agent 并行——支付（JSAPI/H5 下单、退款查询、pay_code 表级绑定）、工作流（SVG 节点进度图、会签/委派、轻量流程设计器）、打印（print_title、横版、金额大写、CODE128 条码）、安全（接口限流、数据权限加载与配置页、密码策略、互踢提示）、唯一性校验（gen_table_column.unique_group 多组独立唯一键，前后端对齐）。开关关闭时产物零 diff。** | — |
-| **V9.21** | **SDD 规格工件链 + Converge 对账：5 类版本化工件（CONSTITUTION → SPEC → PLAN → TABLES → TASKS），保存即快照。Converge 按 spec structured_json 逐项比对 gen_table/gen_table_column，产出逐列 diff（期望-现-多-缺）。流水线预检在生成前暴露收敛缺口。** | — |
-| **V9.22** | **行业范式模板市场安装机制：gen_industry_paradigm 元数据表记录四套旗舰包（村务治理/城市管理/智慧园区/智慧种植）的命中度、外接系统数、边界不承诺、业务主线。安装台账 gen_industry_install_log 记录每次安装的源包版本、直建表、跳过表。「安装行业范式」向导支持 dryRun 预览、与已有表去重、边界范围选择。** | — |
-| **V9.23** | **MCP Server 5 工具 + 审计：对外暴露 5 个工具（list_tables / get_ddl / gen_scaffold / run_pipeline / query_output）供外部 Agent 调用。gen_mcp_call_log 审计每次调用的工具名、参数（截断）、状态、结果摘要、耗时；initialize/tools/list 刻意不落日志降噪声。控制台监控页按工具列出调用，带 SUCCESS/FAILED 过滤与 P50/P95 延迟。** | — |
-| **V9.24** | **质量门禁加固 + 数字序 SQL 迁移：gen_quality_report（报告头：引擎 DET/DET+LLM、LLM 状态 PASS/FAIL/BLOCKED、降级原因）+ gen_quality_issue（52 条规则 Q001–Q052，覆盖 JAVA/VUE/JS/SQL/CONFIG 五大类，BLOCKER/WARN 两级严重度）。确定性引擎默认启用；LLM 引擎可选并自动降级兜底。SQL 迁移脚本按数字序重编号（V9.20 → V9.21.1 → V9.21.2 → V9.22 → …）修复字典序陷阱（V9.10 排在 V9.2 前）。** | — |
-| **V9.25** | **护栏澄清向导 28 条规则：gen_guardrail_rule 存储 4 个行业 × 7 条 = 28 条规则（政务治理/城市管理/智慧种植/智慧园区，覆盖 BLACKLIST/WHITELIST/CONFLICT/BOUNDARY/CLARIFY 五类）。gen_clarify_question 题库 4 通用 + 4 行业专属。向导每次取 4+1=5 问，在生成前暴露触发点——BLOCK 阻断流水线，WARN 暂停等用户确认。** | — |
-| **V9.26** | **演示 & 可观测性完善：Docker compose 加 MySQL healthcheck 与启动顺序依赖；H2 demo 模式脚本按数字序与 MySQL init 同步执行。/gen/pipeline 流水线页展示每步耗时 ms 和 SSE 重连次数。/monitor 监控页暴露 JVM 堆、线程数、生成项目产物数，10s 自动刷新。** | — |
-| **V9.27** | **菜单归并 + 字典管理页：文档中心 `/doc` 从顶层菜单移到系统管理（parent_id=2000）。新建字典配置菜单 `/system/dict`（menu_id=2050，权限码 system:dict:list），接入已存在的 dict.vue 页面——此前页面与后端接口已齐但无菜单种子。超管角色升级时自动授权两项。** | — |
-| **V9.28** | **枚举与关联后处理引擎（M2.3）：gen_polish_candidate（逐列 ENUM/REF 候选，置信度 0–1，来源 AUTO/MANUAL，状态 PENDING/APPLIED/SKIPPED/REJECTED，推断依据）+ gen_polish_sync_log（每次同步留痕，dryRun 标记 + 后端/前端/字典三通道结果）。控制台页 `/gen/polish` 三个 tab：候选预览、同步留痕、自定义规则编辑（正则匹配 + 优先级）。Dashboard 展示 enumRate/refRate 命中度。** | — |
-| **V9.29** | **截图验收与视觉回归：gen_inspect_visual_regression 存储每页生成产物的基线截图（reference_url + diff_threshold + last_checked_at）。验证中心 S8/S9 套件新增 Puppeteer/Playwright 截图任务，对每页生成的 .vue 在 1024×768 下渲染并与基线比对。控制台页 `/gen/inspect` 列出回归项，展示 diff 分数和高亮；无浏览器二进制时 SKIPPED（不阻塞 CI）。** | — |
-| **V9.30** | **集成发布全链路签名：gen_release_chain 追踪发布生命周期（INIT → BUILD → TEST → SIGN → PUBLISH）。签名步骤对最终产物 ZIP 生成 SHA-256 校验码 + RSA 签名 + GPG 分离签名，签名文件（*.sha256、*.sig）嵌入 ZIP 根。控制台 `/gen/release` 展示每批次链状态、签名验证结果、回滚按钮。** | — |
-| **V9.31** | **后处理自定义规则：gen_polish_rule — 用户可自定义正则规则（ruleType DICT/REF，matchField COLUMN_NAME/COLUMN_COMMENT/COLUMN_TYPE，matchPattern 为 Java 正则，targetValue 为 dictCode 或 refTable，priority 整数，enabled 0/1）。规则优先于内置识别；priority 控制冲突时的优先级。/gen/polish 控制台新增第三个 tab「规则配置」，支持新增/编辑/启停。修改后下次扫描立即生效。** | — |
-| **V9.32** | **跨会话生成记忆三层：gen_memory_session（第 1 层 — 浏览器会话级对话记忆：systemId/userMessage/assistantReply/时间戳）+ gen_memory_project（第 2 层 — 项目级持久偏好：命名偏好、排除表、领域关键词）+ gen_memory_global（第 3 层 — 平台级模式：常见坑、高频复制代码、审计列惯例）。记忆作为上下文 prepend 注入 AI prompt；第 2/3 层跨刷新保留。** | — |
-| **V9.33** | **数据批量操作四层防护：第 1 层 gen_batch_job（jobType VALIDATE/UPDATE/DELETE/CUSTOM、行数、执行时间、操作人）。第 2 层 gen_batch_item（每行 payload + 行哈希预检）。第 3 层预览接口在始终回滚的事务里执行，展示 old_value → new_value。第 4 层执行需 confirm_code + 重新登录；单次批量上限 500 行；删除类必须 force=true。审计留痕 gen_batch_audit。** | — |
-| **V9.34** | **本地模型路由 Ollama：gen_model_route（modelName、provider OLLAMA/DEEPSEEK/OPENAI、baseUrl、apiKey、temperature、maxTokens、enabled 0/1）——运行时按 gen.ai.model.precision（FAST/BALANCED/ACCURATE）匹配并取第一个启用路由。Ollama 默认 http://localhost:11434；激活前通过 /api/tags 健康检查；5xx 或 >30s 超时自动降级到下一个启用路由。控制台 `/gen/model-route` 展示路由与健康状态。** | — |
-| **V9.35** | **AI 生成工作台 8 阶段：`/gen/workbench` 编排 Stage 1–8（Intake → Clarify → Spec → Plan → Model → Build → Verify → Handoff）。每阶段产物存入 gen_workbench_stage（阶段序号、状态 PENDING/IN_PROGRESS/DONE/BLOCKED、artifact_json、阻塞原因、耗时）。SSE 进度流逐阶段推送事件；Stage 5 建模复用 V9.34 Ollama 路由；Stage 6 构建委托 V9.8 PipelineRunGate。Resume 支持从任何阻塞阶段重启。** | — |
-| **V9.36** | **品牌化 logo：SVG favicon 替换为代码括号 + 匠人之锤渐变徽标（内联于 public/index.html，避免 404 控制台报错）。侧边栏 logo 区域更新为渐变品牌文字「码匠 CodeGen」+ 锤子图标；全部 CSS/SVG 内联，无外部图片资源，首屏 < 8KB。** | — |
-| **V9.37** | **AI 工作台半自动化：护栏/门禁/签名三个卡点下发 Agent 建议；MCP 新增 `codegen_workbench_run` / `codegen_workbench_status` 工具；SPEC 阶段注入记忆召回；签名通过后可导出 ZIP 验收报告。** | — |
-| V9.38 | 文档与演示真值：版本历史扩充到 67 条；文档中心与验证中心的重型查看器改为懒加载，保证演示首屏速度。 | — |
-| **V9.39** | **控制台迁移到 Vue 3.5 + Vue Router 4 + Vuex 4 + Element Plus 2.8 + Vite 6；移除 Vue CLI/Webpack，2388 模块构建约 20s。** | — |
-
----
-
-> **V6.10 平台可观测性**：接入 Actuator + Micrometer，5 秒采样写入内存环形缓冲（保留 30 分钟窗口），新增内嵌「系统监控」页——后端 `/monitor/*` 聚合接口 + 前端 ECharts 面板。端点仅白名单放行 `health/info/metrics`，`/actuator/health` 免 token，`metrics` 等需鉴权；`env/beans/heapdump/threaddump/loggers` 永不暴露。采样窗口仅进程内、重启即丢、多实例不共享。详见 `docs/可观测性说明.md`。
-
-## 十三、项目状态
-
-- 当前发布版本 **V9.19**：通用数据可视化图表能力包（`chart_enabled` 三态开关 + 零领域耦合的 `GenChartDeriver` 推导饼/线/柱/仪表盘 + 每表 `/{module}/stats` 聚合接口 + ECharts 图卡与跨表看板，关闭时产物零 diff）；往前依次为 V9.14 智慧村务界面与数据完善、V9.13 智慧村务系统完善、V9.12 村务专用模板与全链路修复、V9.11 行业模板升级为完整系统、V9.10 字段展开、V9.9 250+ 模板库、V9.8 多流水线并发运行（`PipelineRunGate` 全局并发上限 + 同系统互斥，跨系统并行安全）+ 服务重启后 `running` 孤儿流水线自动置 failed、V9.7 快速建表（两段式骨架生成，真模型实测提速约 3.6 倍）、V9.6 大型/超大型分批建模、V9.5 AI 建表推荐与人工确认、V9.4 分阶段确认、V9.2 测试中心与验证中心。单测基线 **486/486 全绿**。
-- 已沉淀配套演示工程 `demo_admin`（后端 8140 / 前端 9040），覆盖树形 / CRUD / 主子表 / 只读 / 打印全场景，可独立运行验证。
-- 两仓库均托管于 Gitee：`https://gitee.com/hustxiayuhong/CodeGen.git`
-
----
+| **V9.33** | 数据批量操作能力包：批量增删改 + CSV 导入，四层设防（滑动窗口限流、线程池隔离 + `CallerRunsPolicy`、信号量、`update_time` CAS），幂等键 + 指纹、失败明细隔离、生成侧批量模板与看板。693 项单测 / 冒烟 30/30 全绿。 |
+| **V9.32** | 跨会话生成记忆：WORKING/FACT/EPISODE 三层、本地 bigram TF 向量召回（零外部依赖）、幂等自动捕获、中文标签记忆看板。冒烟 25/25 全绿。 |
+| **V9.31** | 后处理规则可配置并接入生成流水线；规则看板支持启停。 |
+| **V9.30** | 集成发布全链路：门禁与签名状态机、审批与驳回路径、视觉回归证据绑定。冒烟 23/23 全绿。 |
+| **V9.29** | 截图验收与视觉回归：CDP 逐页巡检、空表格检测、像素差异基线、验收签名。 |
+| **V9.28** | 枚举与关联后处理：候选扫描、一键应用、三处同步真实写盘（数据字典表 / 后端枚举类 / 前端字典 JSON）、命中度仪表盘。 |
+| **V9.27** | 菜单按功能域归位与后台 UI 优化：系统监控 / 测试中心 / 验证中心归入系统管理，MCP 归入项目与数据，三级 flyout 导航，主题色入口恢复，功能菜单全量对账（28 叶子 / 5 分组）。含 V9.26.1–V9.27.3 全部修复。 |
+| **V9.26** | 菜单按功能域重构；行业范式 404 通过三级 flyout 路由修复。 |
+| **V9.25** | 护栏澄清向导 + 28 条行业规则（SDD 工件链 M2.1）。 |
+| **V9.24** | 质量门禁加固：SQL 按数字版本序迁移、幂等加列、H2 脚本补齐、模板契约修复 —— 620 项测试全绿。 |
+| **V9.23** | MCP Server：Java Streamable HTTP 五工具 + 调用审计。 |
+| **V9.22** | 行业范式模板市场与安装机制。 |
+| **V9.21** | SDD 规格工件链 + Converge 对账（M1.1）。 |
+| **V9.20** | 能力包 8 项缺口补齐：支付端点、打印扫码、安全数据范围、工作流设计器、多组唯一键、演示页加速。 |
+| **V9.19** | 建模规模化收尾：DDL 分批创建、i18n 覆盖自动化（12 语言）、模板市场原型。 |
+| **V9.18** | 生成质量提升：模板影响面预览、child_save_mode 三方合并、S8/S9 验证门禁。 |
 
 ## 十四、作者与技术支持
 
 - **作者**：中国程序员（独立开发者）
+- **代码仓库**：[GitHub](https://github.com/hustxia/majiang-codegen) · [Gitee](https://gitee.com/hustxiayuhong/CodeGen.git)
 - **联系邮箱**：`hustxiayuhong@126.com`
 - **技术支持**：请用**中文**写邮件，附上问题描述、运行环境（JDK / MySQL / 版本号）与复现步骤
 
 > 所有邮件我都会看，看到就会回复。问题反馈、功能建议、合作洽谈都欢迎。
 
 ---
-
-## 十五、同类产品比较
-
-CodeGen 既不是片段代码生成器，也不是全栈低代码平台——它处在一个非常具体的生态位。下面是它和 Spring Boot / Java 生态里常见工具的定位对比。
-
-### vs. 片段生成辅助工具（JPA Buddy · MapStruct · Spring Initializr）
-
-**JPA Buddy**、**MapStruct**、**Spring Initializr** 这类工具擅长脚手架和小范围开发提效，但产物都是**片段**：一个实体类、一个 Mapper 接口、几份 DTO 转换 helper，或者一个空项目壳。CRUD 页面、菜单、路由、权限码仍然要你手动接；表字段一改，重新手工改一轮。
-
-CodeGen 产出的是**零修改可跑的完整垂直切片**：后端（Entity → Mapper → Service → Controller → DTO/VO）+ 前端（`api.js` + Vue 页面 + A4 打印页）+ 菜单 + 路由注册。粘贴 DDL、点一下生成，功能直接上线。
-
-### vs. 脚手架框架（JeecgBoot · RuoYi · dlow）
-
-**JeecgBoot**、**RuoYi** 这类框架是先给你一套完整的后台管理基座，再在上面挂一个代码生成器。你必须 **fork 他们的脚手架**，承担他们的约定、认证层、菜单 schema、文件布局，以及——关键——他们的版本升级路径。生成器**继承了父框架的偏见**（比如动态数据源约定、Shiro/Spring Security 选择、前端技术锁死）。
-
-CodeGen 走的是另一条路：**绝不触碰目标工程的基础设施**。它假设你的项目已经具备 `Result`、`BaseEntity`、`PageQuery`、`PaginationInnerInterceptor`、以及一个能返回 `{list, total}` 的 `utils/request.js`。它只做一件事——在你现有的目录布局里**干净地丢进业务代码**，和你已经选好的认证栈、UI 框架、项目约定并存。不 fork。不劫持约定。干净、精准。
-
-### vs. 脚手架内置生成器（云宅 · JeecgBoot 内置 · RuoYi 内置）
-
-不少脚手架现在都内置了代码生成器，跑起来产物是能用的——但质量护栏普遍偏弱：没有真实编译校验、没有结构化契约测试、没有模板版本管理、没有回滚、没有变更台账。一旦模板改动生成了坏掉的产物，你只能到运行时才发现。
-
-CodeGen 的**质量护栏链**是它和这些内置生成器最本质的差异：
-
-| 环节 | 它实际做了什么 |
-|---|---|
-| 预览与差异 | 先在内存生成，逐文件渲染对磁盘当前状态的 diff，确认后才写盘 |
-| 写盘带备份 | 每个被改动的文件在覆盖前都会拷贝到 `.gen-backup/<批次号>/` |
-| 标记区合并 | `// gen:begin-end` 之间的手写代码原样保留，只替换生成区 |
-| 内存自检验证 | 对所有生成的后端产物跑一次**真实 `javac` 编译**（不是正则式 lint）——没编译过的文件不会落盘 |
-| 独立 classpath 编译 | 生成的集成测试用目标工程自己的 classpath 再编译一次——缺什么依赖写盘时报什么，不是运行时才炸 |
-| 四状态台账 | `gen_output` 把每个文件记为 **created / merged / skipped / failed**，附带字节数、MD5、备份路径 |
-| 批次级回滚 | 任意一批生成可一键回滚，恢复到那一批执行前的精确状态 |
-
-预览 → 备份 → 合并 → javac 自检 → classpath 编译 → 台账 → 回滚，这**七环质量护栏**——据作者所知，**市面上主流脚手架的内置生成器没有一家是完整具备的**。

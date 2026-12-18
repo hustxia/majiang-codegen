@@ -1,6 +1,7 @@
 package com.codegen.service;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.codegen.common.exception.BusinessException;
 import com.codegen.dto.WorkbenchDTO;
 import com.codegen.entity.GenConvergeReport;
 import com.codegen.entity.GenReviewComment;
@@ -205,7 +206,9 @@ class WorkbenchServiceTest {
         when(runMapper.selectById(600L)).thenReturn(run(600L, GenWorkbenchRun.ST_INIT));
         WorkbenchDTO.SignDTO dto = new WorkbenchDTO.SignDTO();
         dto.setSignBy("林工");
-        assertThrows(IllegalStateException.class, () -> service.sign(600L, dto));
+        // 审查 A-1：状态校验改抛 BusinessException(400)，不再误报 500 系统异常
+        assertEquals(400, assertThrows(BusinessException.class,
+                () -> service.sign(600L, dto)).getCode());
     }
 
     /** T7 回发 Agent：同 run 未解决评论全部置 SENT 并带回复摘要 */
@@ -248,5 +251,32 @@ class WorkbenchServiceTest {
         assertEquals(3L, vo.getHumanGateHits());
         assertEquals(60.0, vo.getReuseRate());
         assertEquals(15, vo.getBaselineManDay());
+    }
+
+    /** 审查 C-9：巡检 token/cookie 加密入库，详情接口只回显 *** */
+    @Test
+    void inspectCredentialsAreSealedOnWriteAndMaskedOnRead() {
+        inject(service, "objectMapper", new com.fasterxml.jackson.databind.ObjectMapper());
+        inject(service, "inspectSecretKey", "test-secret-key-32-bytes-for-aes-gcm!!");
+
+        WorkbenchDTO.RunCreateDTO dto = new WorkbenchDTO.RunCreateDTO();
+        dto.setRunName("凭证脱敏测试");
+        dto.setProjectId(1L);
+        dto.setInspectJson("{\"baseUrl\":\"http://localhost:8090\",\"token\":\"SECRET-TOKEN\","
+                + "\"cookie\":\"SECRET-COOKIE\",\"pages\":[]}");
+
+        service.createRun(dto);
+        org.mockito.ArgumentCaptor<GenWorkbenchRun> captor =
+                org.mockito.ArgumentCaptor.forClass(GenWorkbenchRun.class);
+        verify(runMapper).insert(captor.capture());
+        String stored = captor.getValue().getInspectJson();
+        assertFalse(stored.contains("SECRET-TOKEN"), "明文 token 不应入库");
+        assertFalse(stored.contains("SECRET-COOKIE"), "明文 cookie 不应入库");
+        assertTrue(stored.contains("enc:"), "凭证应以密文形式入库");
+
+        when(runMapper.selectById(captor.getValue().getId())).thenReturn(captor.getValue());
+        String detail = service.runDetail(captor.getValue().getId()).getInspectJson();
+        assertTrue(detail.contains("***"), "详情接口应脱敏回显");
+        assertFalse(detail.contains("enc:"), "密文也不应回显前端");
     }
 }

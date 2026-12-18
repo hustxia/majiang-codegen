@@ -209,14 +209,14 @@ export default {
 </script>
 
 <style scoped>
-.rec-tip { font-size: 12px; color: #909399; margin-bottom: 10px; line-height: 1.6; }
-.rec-table { border: 1px solid #ebeef5; border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; }
+.rec-tip { font-size: 12px; color: var(--cg-text-secondary); margin-bottom: 10px; line-height: 1.6; }
+.rec-table { border: 1px solid var(--cg-border-light); border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; }
 .rec-table-head { margin-bottom: 8px; }
-.rec-table-head .meta { color: #909399; font-size: 12px; margin-left: 8px; }
+.rec-table-head .meta { color: var(--cg-text-secondary); font-size: 12px; margin-left: 8px; }
 .rec-fields .el-checkbox { margin-right: 16px; }
-.rec-group { font-size: 12px; color: #909399; margin-right: 6px; }
+.rec-group { font-size: 12px; color: var(--cg-text-secondary); margin-right: 6px; }
 .rec-col { display: flex; align-items: center; flex-wrap: wrap; padding: 3px 0 3px 14px; }
-.rec-colname { display: inline-block; min-width: 120px; font-size: 13px; color: #606266; }
+.rec-colname { display: inline-block; min-width: 120px; font-size: 13px; color: var(--cg-text-regular); }
 .rec-col .el-checkbox { margin-right: 16px; }
-.meta { color: #909399; font-size: 12px; }
+.meta { color: var(--cg-text-secondary); font-size: 12px; }
 </style>

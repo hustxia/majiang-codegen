@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V9.28 枚举与关联后处理引擎 · 命中度仪表盘效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:660px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.btn.dis{background:#eef1f7;color:#a0a9bd;border-color:var(--cg-border);cursor:not-allowed}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.gray{background:#f0f2f6;color:#79839b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:13px 15px}
+.stat .k{font-size:11px;color:var(--cg-text-secondary)}.stat .v{font-size:24px;font-weight:700;margin:5px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.bad{color:var(--cg-danger)}
+.stat .sub{font-size:10px;color:var(--cg-text-secondary)}
+.bar-track{height:5px;background:#eef1f7;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}.bar-fill.ok{background:var(--cg-success)}.bar-fill.bad{background:var(--cg-danger)}
+.toolbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--cg-border-light);border-radius:7px 7px 0 0;padding:11px 14px}
+.toolbar input,.toolbar select{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:12px;color:var(--cg-text-regular);background:#fff}
+.tabs{display:flex;gap:2px;margin-left:10px}
+.tabs span{padding:5px 11px;border-radius:4px;font-size:11px;color:var(--cg-text-secondary);cursor:pointer}
+.tabs span.on{background:var(--cg-primary-soft);color:var(--cg-primary);font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11.5px}
+th{background:#f8fafc;color:var(--cg-text-secondary);font-weight:600;font-size:11px}
+tr:hover td{background:#fafbfe}
+.conf{display:inline-flex;align-items:center;gap:6px}.conf .mini{width:52px;height:4px;background:#eef1f7;border-radius:2px;overflow:hidden}
+.conf .mini i{display:block;height:100%;background:var(--cg-primary)}
+.link{color:var(--cg-primary);cursor:pointer}
+.note{margin-top:12px;background:#fff;border:1px solid var(--cg-border-light);border-left:3px solid var(--cg-warning);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--cg-text-regular)}
+.note b{color:var(--cg-warning)}
+.legend{display:flex;gap:14px;font-size:10px;color:var(--cg-text-secondary);margin-top:9px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.caption{font-size:11px;color:#667085;margin:0 0 10px 2px}
+.caption b{color:var(--cg-text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="caption"><b>V9.28 · V4.30 M2.3</b> —— 枚举与关联后处理引擎：命中度仪表盘 + 候选预览 + 三处同步留痕。数据取自本地库 gen_platform 真实种子（2026-11-29）。</div>
+  <div class="browser">
+    <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="url">http://localhost:9530/#/gen/polish　·　项目：智慧城管（1001）</span></div>
+    <div class="app">
+      <nav class="side">
+        <div class="logo">码匠 CodeGen<small>生成工作台</small></div>
+        <div class="grp">项目与数据</div>
+        <a href="#">系统列表</a><a href="#">表结构管理</a><a href="#">SDD 工件链</a>
+        <a href="#">行业模板市场</a><a href="#">MCP 管理台</a>
+        <div class="grp">质量闭环</div>
+        <a href="#">领域护栏</a><a href="#">质量门禁</a>
+        <a href="#" class="on">后处理引擎</a><a href="#">截图验收</a>
+        <div class="grp">系统管理</div>
+        <a href="#">系统监控</a><a href="#">主题设置</a>
+      </nav>
+      <main class="main">
+        <div class="crumb">质量闭环 / 后处理引擎</div>
+        <div class="page-head">
+          <div><div class="page-title">枚举与关联后处理</div><div class="page-desc">自动识别 dictType / refTable 候选，一键同步后端枚举、前端字典、数据字典表三处</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="font-size:11px;color:var(--cg-text-secondary)"><input type="checkbox" checked style="vertical-align:middle"> dryRun 预览</label>
+            <button class="btn">扫描候选</button>
+            <button class="btn pri">一键应用</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">枚举命中率</div><div class="v ok">90.0%</div><div class="sub">18 / 20 字段 · 基线 ≥85%</div><div class="bar-track"><div class="bar-fill ok" style="width:90%"></div></div></div>
+          <div class="stat"><div class="k">关联命中率</div><div class="v ok">83.3%</div><div class="sub">10 / 12 字段 · 基线 ≥75%</div><div class="bar-track"><div class="bar-fill ok" style="width:83%"></div></div></div>
+          <div class="stat"><div class="k">候选总数</div><div class="v">4</div><div class="sub">ENUM 3 · REF 1</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--cg-primary)"></div></div></div>
+          <div class="stat"><div class="k">已同步</div><div class="v">4</div><div class="sub">SUCCESS 3 · SKIPPED 1</div><div class="bar-track"><div class="bar-fill ok" style="width:75%"></div></div></div>
+        </div>
+
+        <div class="toolbar">
+          <select><option>全部类型</option><option>ENUM 枚举</option><option>REF 关联</option></select>
+          <select><option>全部状态</option><option>待确认</option><option>已同步</option><option>已跳过</option></select>
+          <input placeholder="表名 / 列名 / 候选值" style="width:190px">
+          <button class="btn">查询</button><button class="btn">重置</button>
+          <div class="tabs"><span class="on">候选预览</span><span>同步留痕</span><span>命中断言</span></div>
+        </div>
+        <table>
+          <thead><tr><th>表名</th><th>列名</th><th>类型</th><th>候选值</th><th>置信度</th><th>来源</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>cm_event</td><td>event_type</td><td><span class="tag b">ENUM</span></td><td>cm_event_type</td><td><span class="conf">0.95 <span class="mini"><i style="width:95%"></i></span></span></td><td><span class="tag gray">AUTO</span></td><td><span class="tag g">已同步</span></td><td><span class="link">详情</span> · <span class="link">拒绝</span></td></tr>
+            <tr><td>cm_event</td><td>handle_status</td><td><span class="tag b">ENUM</span></td><td>cm_handle_status</td><td><span class="conf">0.92 <span class="mini"><i style="width:92%"></i></span></span></td><td><span class="tag gray">AUTO</span></td><td><span class="tag g">已同步</span></td><td><span class="link">详情</span> · <span class="link">拒绝</span></td></tr>
+            <tr><td>cm_event</td><td>grid_id</td><td><span class="tag b">REF</span></td><td>cm_grid</td><td><span class="conf">0.88 <span class="mini"><i style="width:88%"></i></span></span></td><td><span class="tag gray">AUTO</span></td><td><span class="tag g">已同步</span></td><td><span class="link">详情</span> · <span class="link">拒绝</span></td></tr>
+            <tr style="background:#fffcf5"><td>cm_patrol</td><td>patrol_result</td><td><span class="tag b">ENUM</span></td><td>cm_patrol_result</td><td><span class="conf">0.60 <span class="mini"><i style="width:60%;background:var(--cg-warning)"></i></span></span></td><td><span class="tag o">MANUAL</span></td><td><span class="tag o">待确认</span></td><td><span class="link">手动纠正</span> · <span class="link">拒绝</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note"><b>需确认：</b>cm_patrol.patrol_result 列名与注释推断冲突（置信度 0.60），请人工指定 dictType。dryRun 预览模式下不会写盘。</div>
+        <div class="legend"><span><i style="background:var(--cg-success)"></i>已同步</span><span><i style="background:var(--cg-warning)"></i>待确认</span><span><i style="background:var(--cg-danger)"></i>低于基线标红</span><span>快照时间：2026-11-29 15:00:00</span></div>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

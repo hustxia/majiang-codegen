@@ -251,25 +251,25 @@ export default {
 
 <style scoped>
 .page-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.page-title { font-size: 16px; font-weight: 600; color: var(--cg-text-primary, #303133); }
-.page-desc { font-size: 12px; color: var(--cg-text-secondary, #909399); }
+.page-title { font-size: 16px; font-weight: 600; color: var(--cg-text-primary, var(--cg-text)); }
+.page-desc { font-size: 12px; color: var(--cg-text-secondary, var(--cg-text-secondary)); }
 .spacer { flex: 1; }
 .tip { margin-bottom: 12px; }
 .stats { margin-bottom: 12px; }
-.stat-k { font-size: 12px; color: var(--cg-text-secondary, #909399); }
-.stat-v { font-size: 22px; font-weight: 600; margin: 4px 0 2px; color: var(--cg-text-primary, #303133); }
-.stat-v.ok { color: var(--cg-success, #67c23a); }
-.stat-v.warn { color: var(--cg-warning, #e6a23c); }
-.stat-sub { font-size: 11px; color: var(--cg-text-secondary, #909399); }
+.stat-k { font-size: 12px; color: var(--cg-text-secondary, var(--cg-text-secondary)); }
+.stat-v { font-size: 22px; font-weight: 600; margin: 4px 0 2px; color: var(--cg-text-primary, var(--cg-text)); }
+.stat-v.ok { color: var(--cg-success, var(--cg-success)); }
+.stat-v.warn { color: var(--cg-warning, var(--cg-warning)); }
+.stat-sub { font-size: 11px; color: var(--cg-text-secondary, var(--cg-text-secondary)); }
 .filter-card { margin-bottom: 12px; }
-.filter-card .label { font-size: 12px; color: var(--cg-text-secondary, #909399); margin: 0 6px 0 12px; }
+.filter-card .label { font-size: 12px; color: var(--cg-text-secondary, var(--cg-text-secondary)); margin: 0 6px 0 12px; }
 .sel { width: 180px; } .sel-sm { width: 110px; } .kw { width: 210px; margin: 0 8px; }
 .pager { margin-top: 12px; text-align: right; }
 .split { margin-top: 12px; }
 .rq { width: 360px; margin-right: 8px; }
 .rt { margin-top: 10px; }
-.recall-meta { font-size: 11px; color: var(--cg-text-secondary, #909399); margin-top: 8px; }
-.inject { background: var(--cg-bg-page, #f5f7fa); border: 1px solid var(--cg-border, #e4e7ed); border-radius: 4px;
+.recall-meta { font-size: 11px; color: var(--cg-text-secondary, var(--cg-text-secondary)); margin-top: 8px; }
+.inject { background: var(--cg-bg-page, var(--cg-bg-hover)); border: 1px solid var(--cg-border, var(--cg-border-light)); border-radius: 4px;
   padding: 10px; font-size: 11px; line-height: 1.7; white-space: pre-wrap; max-height: 260px; overflow: auto; }
-.danger { color: var(--cg-danger, #f56c6c); }
+.danger { color: var(--cg-danger, var(--cg-danger)); }
 </style>

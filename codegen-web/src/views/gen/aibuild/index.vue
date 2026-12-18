@@ -785,17 +785,17 @@ export default {
 .main-card { padding: 8px 4px; }
 .steps { margin: 8px 0 20px; }
 .editor-layout { display: flex; gap: 14px; }
-.tree-pane { width: 280px; border: 1px solid #ebeef5; border-radius: 4px; padding: 10px; height: 420px; overflow: auto; }
+.tree-pane { width: 280px; border: 1px solid var(--cg-border-light); border-radius: 4px; padding: 10px; height: 420px; overflow: auto; }
 .table-pane { flex: 1; min-width: 0; }
 .pane-title { font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
-.gen-preview { border: 1px dashed #dcdfe6; border-radius: 4px; padding: 10px; }
-.gen-badge { display: inline-block; background: #ecf5ff; color: #409eff; border-radius: 4px; padding: 2px 8px; font-size: 12px; margin-bottom: 6px; }
-.master-detail { border-top: 1px solid #ebeef5; margin-top: 8px; padding-top: 6px; }
-.micro-card { background: #fafafa; }
+.gen-preview { border: 1px dashed var(--cg-border); border-radius: 4px; padding: 10px; }
+.gen-badge { display: inline-block; background: var(--cg-primary-soft); color: var(--cg-primary); border-radius: 4px; padding: 2px 8px; font-size: 12px; margin-bottom: 6px; }
+.master-detail { border-top: 1px solid var(--cg-border-light); margin-top: 8px; padding-top: 6px; }
+.micro-card { background: var(--cg-bg-hover); }
 .micro-tag { margin: 4px 4px 0 0; }
 .ddl-box { background: #1e1e1e; color: #d4d4d4; padding: 10px; border-radius: 4px; max-height: 320px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
-.del-text { color: #f56c6c; }
-.muted { color: #909399; font-size: 12px; }
+.del-text { color: var(--cg-danger); }
+.muted { color: var(--cg-text-secondary); font-size: 12px; }
 .mb12 { margin-bottom: 12px; }
 .mt12 { margin-top: 12px; }
 .mt8 { margin-top: 8px; }

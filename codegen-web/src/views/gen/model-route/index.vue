@@ -211,7 +211,7 @@ export default {
 .stat-v.ok{color:var(--cg-success)}.stat-v.blue{color:var(--cg-primary)}.stat-v.warn{color:var(--cg-warning)}
 .stat-sub{font-size:10px;color:var(--cg-text-secondary)}
 .split{margin-bottom:12px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#bbb}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--cg-text-placeholder)}
 .dot.up{background:var(--cg-success)}.dot.down{background:var(--cg-danger)}.dot.unknown{background:var(--cg-warning)}
 .hint{font-size:10px;color:var(--cg-text-secondary);margin-top:8px}
 .trybox{display:flex;align-items:center;gap:8px;margin-top:12px}

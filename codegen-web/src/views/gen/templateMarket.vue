@@ -367,7 +367,7 @@ export default {
 .card-desc {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--cg-text-regular, #606266);
+  color: var(--cg-text-regular, var(--cg-text-regular));
   line-height: 18px;
   height: 36px;
   overflow: hidden;
@@ -375,24 +375,24 @@ export default {
 .card-meta {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--cg-text-placeholder, #909399);
+  color: var(--cg-text-placeholder, var(--cg-text-secondary));
 }
 .card-actions {
   margin-top: 4px;
-  border-top: 1px solid var(--cg-border-color, #ebeef5);
+  border-top: 1px solid var(--cg-border-color, var(--cg-border-light));
   padding-top: 4px;
   display: flex;
   justify-content: flex-end;
 }
 .danger {
-  color: #f56c6c;
+  color: var(--cg-danger);
 }
 .mono {
   font-family: Menlo, Consolas, monospace;
 }
 .error-summary {
   margin-bottom: 8px;
-  color: #f56c6c;
+  color: var(--cg-danger);
 }
 .error-list {
   max-height: 340px;

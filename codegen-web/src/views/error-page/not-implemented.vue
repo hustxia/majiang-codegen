@@ -29,7 +29,7 @@ export default {
   flex-direction: column;
   align-items: center;
   color: var(--cg-text);
-  background: #fff;
+  background: var(--cg-bg-container);
   border-radius: 6px;
 }
 

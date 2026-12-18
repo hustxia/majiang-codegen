@@ -30,7 +30,7 @@
 ## 第 7 篇（Markdown 稿，独立处理）
 
 - 素材：`CodeGen-从DDL到可运行系统-CSDN草稿.md`（本目录已复制）
-- 这是 V9.15 旗舰文（后端 486 测试、图表能力包），**尚未在 CSDN 发布**——建议 CSDN 首发、OSChina 隔天同步
+- 这是 V9.15 旗舰文（后端 693 测试、图表能力包），**尚未在 CSDN 发布**——建议 CSDN 首发、OSChina 隔天同步
 - 它是 Markdown 稿且图片引用本地路径：发布时需逐张上传截图（`docs/blog/images/` 与 `docs/images/` 下）
 
 ## 注意事项

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI 改造效果图 · 已落地 · 码匠 CodeGen</title>
+<style>
+:root{
+  --cg-primary:#3d6df5;--cg-primary-solid:#3b6aef;--cg-primary-soft:#ecf0fe;
+  --cg-text:#1f2d50;--cg-text-secondary:#7c87a3;--cg-text-placeholder:#9fa8bd;
+  --cg-bg-page:#f3f5fa;--cg-bg-container:#ffffff;--cg-border:#dde5f2;--cg-border-light:#e9eef8;
+  --cg-success:#0f9d58;--cg-warning:#d97706;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--cg-text);background:var(--cg-bg-page);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 32px 80px}
+.k{font-family:var(--mono);font-size:11px;color:var(--cg-primary);letter-spacing:2px}
+h1{font-size:32px;font-weight:750;margin-top:10px;letter-spacing:-.6px}
+.lead{font-size:13px;color:var(--cg-text-secondary);line-height:1.85;margin-top:12px;max-width:680px}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:20px;border:1px solid rgba(217,119,6,.35);background:rgba(217,119,6,.1);color:var(--cg-warning);border-radius:6px;padding:9px 14px;font-size:12px;font-weight:600}
+.status .d{width:7px;height:7px;border-radius:50%;background:var(--cg-warning)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:36px}
+.card{display:block;text-decoration:none;border:1px solid var(--cg-border);border-radius:10px;background:var(--cg-bg-container);padding:22px 24px;transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--cg-primary);transform:translateY(-2px)}
+.card .n{font-family:var(--mono);font-size:10px;color:var(--cg-primary);letter-spacing:1px}
+.card h2{font-size:16px;font-weight:700;margin-top:10px}
+.card p{font-size:12px;color:var(--cg-text-secondary);line-height:1.75;margin-top:9px}
+.card .go{font-family:var(--mono);font-size:10px;color:var(--cg-primary);margin-top:16px;display:inline-block}
+.card .thumb{height:120px;border:1px solid var(--cg-border-light);border-radius:6px;margin-top:16px;background-size:cover;background-position:top center;background-repeat:no-repeat}
+.t1{background-image:url('_review-01.png')}.t2{background-image:url('_review-02.png')}.t3{background-image:url('_review-03.png')}.t4{background-image:url('_review-04.png')}
+.t5{background-image:url('_review-05.png')}.t6{background-image:url('_review-06.png')}.t7{background-image:url('_review-07.png')}.t8{background-image:url('_review-08.png')}
+.group-title{font-family:var(--mono);font-size:11px;color:var(--cg-primary);letter-spacing:1.5px;margin-top:40px;padding-bottom:10px;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;gap:10px}
+.group-title span{color:var(--cg-text-placeholder);letter-spacing:0;font-size:11px}
+
+.flow{margin-top:36px;border:1px solid var(--cg-border);border-radius:10px;background:var(--cg-bg-container);padding:22px 24px}
+.flow h3{font-size:14px;font-weight:700}
+.flow .steps{display:flex;gap:0;margin-top:18px;flex-wrap:wrap}
+.flow .s{flex:1;min-width:180px;border-left:2px solid var(--cg-primary);padding:0 0 0 16px;margin-right:14px}
+.flow .s .lab{font-family:var(--mono);font-size:10px;color:var(--cg-primary)}
+.flow .s .t{font-size:12px;font-weight:650;margin-top:6px}
+.flow .s .d{font-size:11px;color:var(--cg-text-secondary);line-height:1.7;margin-top:6px}
+.foot{margin-top:32px;font-family:var(--mono);font-size:10px;color:var(--cg-text-placeholder);text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="k">CODEGEN CONSOLE / UI REVISION</div>
+  <h1>界面改造效果图 · 待你确认</h1>
+  <p class="lead">用 Impeccable + UI/UX Pro Max + Web Design Layout 三个技能，对两处做改造提案：① 工具自身前端（01-04，颜色落在 <code>theme.css</code> 的 <code>--cg-*</code> token）；② 生成器产出的业务系统页面（05-08，改 <code>vuePage.ftl</code> 样式 marker 区）。方向统一：克制专业·工程感。</p>
+  <div class="status"><span class="d"></span>已落地 · 核心三页 + 全站 token 收敛 + 生成模板 marker 区 · 构建与黄金基线全绿</div>
+
+  <div class="group-title">A / 工具自身页面 <span>codegen-web · --cg-* token</span></div>
+  <div class="grid">
+    <a class="card" href="01-登录页-效果图.html">
+      <div class="n">PAGE 01 / LOGIN</div>
+      <h2>登录页</h2>
+      <p>紫蓝渐变 + 发光球 + 居中白卡 → 分屏布局 + 工程网格；文案全部沿用原文案，Star CTA 加强为转化点。</p>
+      <div class="thumb t1"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+    <a class="card" href="02-AI生成工作台-效果图.html">
+      <div class="n">PAGE 02 / WORKBENCH</div>
+      <h2>AI 生成工作台</h2>
+      <p>6 张指标卡 → 无卡片数字带；长 alert → 可扫读状态链；卡点自动浮现，8 阶段用进度点表达。</p>
+      <div class="thumb t2"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+    <a class="card" href="03-代码生成主表页-效果图.html">
+      <div class="n">PAGE 03 / TABLE</div>
+      <h2>代码生成主表页</h2>
+      <p>大横幅 → 细带；10 个按钮平铺 → 入口/高频/更多三组；80 字 alert → 编号路径。</p>
+      <div class="thumb t3"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+    <a class="card" href="04-全站统一规范-效果图.html">
+      <div class="n">SYSTEM / GUIDELINES</div>
+      <h2>全站统一规范</h2>
+      <p>六条原则、Token 映射、排版比例、状态三重编码、动效口径、六条反模式、落地清单。</p>
+      <div class="thumb t4"></div>
+      <span class="go">打开规范 →</span>
+    </a>
+  </div>
+
+  <div class="group-title">B / 生成器产出页面 <span>vuePage.ftl · marker 区样式 · --app-* 变量</span></div>
+  <div class="grid">
+    <a class="card" href="05-生成CRUD列表页-效果图.html">
+      <div class="n">GEN 05 / CRUD LIST</div>
+      <h2>生成的 CRUD 列表页</h2>
+      <p>紫顶栏 + 卡片套卡片 + 蓝底分页 + 满屏紫按钮 → 细边框 + 等宽数据 + 状态三重编码 + 操作去噪。</p>
+      <div class="thumb t5"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+    <a class="card" href="06-生成表单弹窗-效果图.html">
+      <div class="n">GEN 06 / FORM DIALOG</div>
+      <h2>生成的新增/编辑弹窗</h2>
+      <p>两列表单标签在框上方、子表细边框、底部操作区常驻；主子表同事务提示保留。</p>
+      <div class="thumb t6"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+    <a class="card" href="07-生成登录页-效果图.html">
+      <div class="n">GEN 07 / LOGIN</div>
+      <h2>生成的系统登录页</h2>
+      <p>紫按钮 + 居中白卡 → 分屏 + 工程网格 + 验证码行对齐；文案沿用产物原文案。</p>
+      <div class="thumb t7"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+    <a class="card" href="08-生成图表统计页-效果图.html">
+      <div class="n">GEN 08 / STATS</div>
+      <h2>生成的图表统计页</h2>
+      <p>卡片套卡片 + 默认 ECharts 配色 → 数字带 + 细边框图表 + 等宽数据 + 色点区分。</p>
+      <div class="thumb t8"></div>
+      <span class="go">打开效果图 →</span>
+    </a>
+  </div>
+
+  <div class="flow">
+    <h3>三个技能怎么分工的</h3>
+    <div class="steps">
+      <div class="s"><div class="lab">01 / IMPECCABLE</div><div class="t">定方向</div><div class="d">确认设计上下文并写入 .impeccable.md；用「工程感」替代泛 AI 审美，给出六条原则与反模式。</div></div>
+      <div class="s"><div class="lab">02 / UI UX PRO MAX</div><div class="t">给选型</div><div class="d">检索出「深色开发者工具 + 等宽字体 + 绿色运行态」方向；因项目已有主题系统，只取密度/状态/反馈口径，色值映射到 token。</div></div>
+      <div class="s"><div class="lab">03 / WEB DESIGN LAYOUT</div><div class="t">搭骨架</div><div class="d">自包含 HTML、CSS 变量、移动优先、语义化标签、中文行高 1.6–1.8；四份效果图可直接打开审阅。</div></div>
+    </div>
+  </div>
+
+  <div class="foot">GENERATED 2026-12-06 · IMPLEMENTED · VUE CODE + TEMPLATE CHANGED · BUILD &amp; BASELINE PASS</div>
+</div>
+</body>
+</html>

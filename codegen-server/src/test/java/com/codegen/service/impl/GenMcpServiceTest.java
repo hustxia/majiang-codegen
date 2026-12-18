@@ -8,6 +8,7 @@ import com.codegen.mapper.GenMcpCallLogMapper;
 import com.codegen.service.GenConvergeService;
 import com.codegen.service.GenPipelineService;
 import com.codegen.service.GenSpecService;
+import com.codegen.service.WorkbenchService;
 import com.codegen.vo.GenMcpToolDefinition;
 import com.codegen.vo.GenPipelineVO;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -45,9 +46,13 @@ class GenMcpServiceTest {
     @Mock
     private GenMcpCallLogMapper logMapper;
 
+    @Mock
+    private WorkbenchService workbenchService;
+
     private GenMcpServiceImpl service() {
-        return new GenMcpServiceImpl(specService, convergeService, pipelineService, logMapper,
-                new ObjectMapper().findAndRegisterModules());
+        // V9.37: GenMcpServiceImpl 新增 WorkbenchService 依赖（6 参构造）
+        return new GenMcpServiceImpl(specService, convergeService, pipelineService,
+                workbenchService, logMapper, new ObjectMapper().findAndRegisterModules());
     }
 
     @Test
@@ -113,7 +118,7 @@ class GenMcpServiceTest {
     }
 
     @Test
-    void catalogExposesOnlyFiveToolsAndMarksWriteConfirmations() {
+    void catalogExposesAllToolsAndMarksWriteConfirmations() {
         List<GenMcpToolDefinition> tools = service().tools();
 
         assertEquals(List.of(
@@ -121,10 +126,34 @@ class GenMcpServiceTest {
                 "codegen_spec_confirm",
                 "codegen_converge_run",
                 "codegen_pipeline_run",
-                "codegen_pipeline_status"), tools.stream().map(GenMcpToolDefinition::name).toList());
-        assertEquals(4, tools.stream().filter(GenMcpToolDefinition::mutating).count());
+                "codegen_pipeline_status",
+                // V9.37 新增工作台编排工具
+                "codegen_workbench_run",
+                "codegen_workbench_status"), tools.stream().map(GenMcpToolDefinition::name).toList());
+        assertEquals(5, tools.stream().filter(GenMcpToolDefinition::mutating).count());
         tools.stream().filter(GenMcpToolDefinition::mutating).forEach(tool ->
                 assertTrue(tool.inputSchema().contains("\"confirmed\""), tool.name()));
+    }
+
+    /** 审查 C-8：schema 声明的 required/类型/additionalProperties 必须在实现层生效 */
+    @Test
+    void invalidToolArgumentsAreRejectedAsBusinessErrors() {
+        GenMcpServiceImpl service = service();
+
+        BusinessException missing = assertThrows(BusinessException.class,
+                () -> service.call("codegen_workbench_status", Map.of()));
+        assertEquals(400, missing.getCode());
+
+        BusinessException wrongType = assertThrows(BusinessException.class,
+                () -> service.call("codegen_workbench_status", Map.of("runId", "not-a-number")));
+        assertEquals(400, wrongType.getCode());
+
+        BusinessException extra = assertThrows(BusinessException.class,
+                () -> service.call("codegen_workbench_status",
+                        Map.of("runId", 7, "unexpected", "value")));
+        assertEquals(400, extra.getCode());
+
+        verifyNoInteractions(workbenchService);
     }
 
     @Test
@@ -147,6 +176,7 @@ class GenMcpServiceTest {
         assertTrue(logs.get(0).getDurationMs() >= 0);
         assertEquals("codegen_pipeline_run", logs.get(1).getToolName());
         assertEquals("FAILED", logs.get(1).getStatus());
-        assertTrue(logs.get(1).getErrorMessage().contains("confirmed=true"));
+        // 审查 C-8：schema 必填校验先于 requireConfirmation，错误消息为「缺少必填参数: confirmed」
+        assertTrue(logs.get(1).getErrorMessage().contains("confirmed"));
     }
 }

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 生成工作台改造 · 状态优先 · 码匠 CodeGen</title>
+<style>
+:root{
+  --cg-primary:#3d6df5;--cg-primary-solid:#3b6aef;--cg-primary-soft:#ecf0fe;--cg-primary-ring:rgba(61,109,245,.15);--cg-primary-hover:#5c84f7;
+  --cg-text:#1f2d50;--cg-text-regular:#3b4867;--cg-text-secondary:#7c87a3;--cg-text-placeholder:#9fa8bd;
+  --cg-bg-page:#f3f5fa;--cg-bg-container:#ffffff;--cg-bg-hover:#f5f8fe;--cg-bg-active:#eef3fc;
+  --cg-border:#dde5f2;--cg-border-light:#e9eef8;--cg-border-lighter:#f0f4fb;
+  --cg-success:#0f9d58;--cg-success-bg:rgba(15,157,88,.1);
+  --cg-warning:#d97706;--cg-warning-bg:rgba(217,119,6,.12);
+  --cg-danger:#e5484d;--cg-danger-bg:rgba(229,72,77,.09);
+  --cg-info:#64748b;--cg-info-bg:rgba(100,116,139,.09);
+  --cg-radius-sm:6px;--cg-radius:10px;--cg-radius-lg:16px;--cg-radius-tag:4px;
+  --cg-shadow-card:0 1px 3px rgba(16,30,75,.05),0 4px 16px rgba(16,30,75,.06);
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--cg-text);background:var(--cg-bg-page);-webkit-font-smoothing:antialiased;padding-bottom:60px}
+
+/* ---------- 应用外壳（示意侧栏 + 顶栏） ---------- */
+.shell{display:grid;grid-template-columns:212px 1fr;min-height:100vh}
+.side{background:linear-gradient(160deg,#152346,#0a1226);color:#a7b1c8;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side .logo{display:flex;align-items:center;gap:10px;padding:0 10px 22px;color:#fff;font-weight:700;font-size:14px}
+.side .logo .m{width:28px;height:28px;border-radius:7px;background:var(--cg-primary-solid);display:grid;place-items:center;font-size:14px}
+.side .grp{font-family:var(--mono);font-size:9px;color:#5d6e8f;letter-spacing:1.5px;padding:16px 10px 6px}
+.side a{padding:10px 12px;border-radius:6px;font-size:13px;color:#a7b1c8;text-decoration:none;display:flex;align-items:center;gap:10px}
+.side a.active{background:rgba(61,109,245,.2);color:#fff;box-shadow:inset 2px 0 0 var(--cg-primary-hover)}
+.side a .ic{width:14px;height:14px;opacity:.8}
+
+.main{min-width:0}
+.topbar{height:56px;background:var(--cg-bg-container);border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 28px;gap:14px}
+.crumb{font-size:12px;color:var(--cg-text-secondary)}
+.crumb b{color:var(--cg-text);font-weight:600}
+.topbar .spacer{flex:1}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--cg-primary-soft);color:var(--cg-primary);display:grid;place-items:center;font-size:12px;font-weight:700}
+
+.content{padding:26px 28px;max-width:1440px}
+
+/* ---------- 页头：标题 + 主操作 ---------- */
+.page-head{display:flex;align-items:flex-start;gap:16px}
+.page-head h1{font-size:21px;font-weight:750;letter-spacing:-.3px}
+.page-head .desc{font-size:12px;color:var(--cg-text-secondary);margin-top:6px}
+.page-head .spacer{flex:1}
+.btn{border:1px solid var(--cg-border);background:var(--cg-bg-container);color:var(--cg-text-regular);border-radius:var(--cg-radius-sm);height:36px;padding:0 14px;font-size:12px;font-family:var(--sans);cursor:pointer}
+.btn.primary{background:var(--cg-primary-solid);border-color:var(--cg-primary-solid);color:#fff;font-weight:600}
+
+/* ---------- 状态条：把原 el-alert 长文案变成可扫读的规则带 ---------- */
+.statebar{margin-top:20px;display:flex;align-items:center;gap:0;border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);overflow:hidden}
+.statebar .lead{padding:12px 16px;font-size:12px;font-weight:600;color:var(--cg-text);border-right:1px solid var(--cg-border-light);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.statebar .lead .dot{width:7px;height:7px;border-radius:50%;background:var(--cg-success);box-shadow:0 0 0 3px var(--cg-success-bg)}
+.chain{display:flex;flex:1;align-items:center;flex-wrap:wrap;padding:10px 16px;gap:6px}
+.chain .node{font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary);border:1px solid var(--cg-border-light);border-radius:var(--cg-radius-tag);padding:4px 8px;white-space:nowrap}
+.chain .node.gate{color:var(--cg-warning);border-color:rgba(217,119,6,.35);background:var(--cg-warning-bg)}
+.chain .sep{color:var(--cg-text-placeholder);font-size:11px}
+
+/* ---------- 指标带：6 个数字，不用卡片，用分隔线 ---------- */
+.metrics{margin-top:18px;display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container)}
+.metric{padding:18px 20px;position:relative}
+.metric + .metric{border-left:1px solid var(--cg-border-light)}
+.metric .k{font-size:11px;color:var(--cg-text-secondary);letter-spacing:.3px}
+.metric .v{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--cg-text);margin-top:10px;line-height:1;letter-spacing:-1px}
+.metric .v.ok{color:var(--cg-success)}
+.metric .v.warn{color:var(--cg-warning)}
+.metric .v.blue{color:var(--cg-primary)}
+.metric .sub{font-size:10px;color:var(--cg-text-placeholder);margin-top:9px;font-family:var(--mono)}
+.metric .sub b{color:var(--cg-text-regular);font-weight:600}
+
+/* ---------- Tabs ---------- */
+.tabs{margin-top:22px;display:flex;gap:0;border-bottom:1px solid var(--cg-border)}
+.tab{padding:12px 20px;font-size:13px;color:var(--cg-text-secondary);cursor:pointer;position:relative;font-weight:500}
+.tab.active{color:var(--cg-primary);font-weight:650}
+.tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--cg-primary-solid)}
+.tab .cnt{font-family:var(--mono);font-size:10px;color:var(--cg-text-placeholder);margin-left:6px}
+
+/* ---------- 运行表格 ---------- */
+.panel{margin-top:18px;border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);overflow:hidden}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--cg-border-light);display:flex;align-items:center;gap:12px}
+.panel-head .t{font-size:13px;font-weight:650}
+.panel-head .spacer{flex:1}
+.panel-head .filter{font-size:11px;color:var(--cg-text-secondary);border:1px solid var(--cg-border);border-radius:var(--cg-radius-sm);padding:6px 10px;background:var(--cg-bg-container)}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{text-align:left;padding:11px 18px;background:var(--cg-bg-hover);color:var(--cg-text-secondary);font-weight:600;font-size:11px;border-bottom:1px solid var(--cg-border-light)}
+.table td{padding:14px 18px;border-bottom:1px solid var(--cg-border-lighter);color:var(--cg-text-regular);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tbody tr{cursor:pointer;transition:background .15s}
+.table tbody tr:hover{background:var(--cg-bg-hover)}
+.run-no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cg-text)}
+.run-name{font-size:11px;color:var(--cg-text-secondary);margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;border-radius:var(--cg-radius-tag);padding:4px 9px;font-weight:600}
+.badge .d{width:6px;height:6px;border-radius:50%}
+.badge.running{color:var(--cg-primary);background:var(--cg-primary-soft)} .badge.running .d{background:var(--cg-primary)}
+.badge.wait{color:var(--cg-warning);background:var(--cg-warning-bg)} .badge.wait .d{background:var(--cg-warning)}
+.badge.success{color:var(--cg-success);background:var(--cg-success-bg)} .badge.success .d{background:var(--cg-success)}
+.badge.fail{color:var(--cg-danger);background:var(--cg-danger-bg)} .badge.fail .d{background:var(--cg-danger)}
+.stage{font-family:var(--mono);font-size:11px;color:var(--cg-text-regular)}
+.stage-mini{display:flex;gap:3px;margin-top:6px}
+.stage-mini i{width:14px;height:3px;border-radius:2px;background:var(--cg-border)}
+.stage-mini i.done{background:var(--cg-primary)} .stage-mini i.wait{background:var(--cg-warning)} .stage-mini i.fail{background:var(--cg-danger)}
+.num{font-family:var(--mono);font-size:12px}
+.op{font-size:11px;color:var(--cg-primary);cursor:pointer}
+.op + .op{margin-left:12px}
+.op.danger{color:var(--cg-danger)}
+.empty-line{font-size:11px;color:var(--cg-text-placeholder)}
+
+/* ---------- 阶段时间线（抽屉内容预览） ---------- */
+.timeline-wrap{margin-top:18px;display:grid;grid-template-columns:1fr 380px;gap:18px}
+.tl{border:1px solid var(--cg-border);border-radius:var(--cg-radius);background:var(--cg-bg-container);padding:20px 22px}
+.tl h3{font-size:13px;font-weight:650;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.tl h3 .run{font-family:var(--mono);font-size:11px;color:var(--cg-primary);font-weight:600}
+.steps{position:relative;padding-left:6px}
+.step{display:grid;grid-template-columns:26px 1fr;gap:14px;padding-bottom:18px;position:relative}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:12px;top:24px;bottom:0;width:1px;background:var(--cg-border)}
+.step:last-child::before{display:none}
+.step .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:10px;font-weight:700;border:1px solid var(--cg-border);background:var(--cg-bg-container);color:var(--cg-text-secondary);z-index:1}
+.step.done .dot{background:var(--cg-success);border-color:var(--cg-success);color:#fff}
+.step.active .dot{background:var(--cg-primary);border-color:var(--cg-primary);color:#fff;box-shadow:0 0 0 4px var(--cg-primary-ring)}
+.step.wait .dot{background:var(--cg-warning);border-color:var(--cg-warning);color:#fff;box-shadow:0 0 0 4px var(--cg-warning-bg)}
+.step .body{padding-top:2px}
+.step .title{font-size:12px;font-weight:600;color:var(--cg-text)}
+.step .msg{font-family:var(--mono);font-size:10px;color:var(--cg-text-secondary);margin-top:5px;line-height:1.6}
+.step .suggest{margin-top:9px;border-left:2px solid var(--cg-warning);background:var(--cg-warning-bg);border-radius:0 var(--cg-radius-sm) var(--cg-radius-sm) 0;padding:9px 12px;font-size:11px;color:var(--cg-text-regular);line-height:1.65}
+.step .suggest b{color:var(--cg-warning);font-family:var(--mono);font-size:10px;display:block;margin-bottom:4px}
+
+/* 右侧：卡点操作卡 */
+.gate-card{border:1px solid rgba(217,119,6,.35);border-radius:var(--cg-radius);background:var(--cg-bg-container);padding:20px 22px;align-self:start}
+.gate-card .top{display:flex;align-items:center;gap:9px}
+.gate-card .top .ic{width:28px;height:28px;border-radius:7px;background:var(--cg-warning-bg);display:grid;place-items:center;color:var(--cg-warning);font-size:15px}
+.gate-card h3{font-size:13px;font-weight:650}
+.gate-card p{font-size:11px;color:var(--cg-text-secondary);line-height:1.75;margin-top:14px}
+.gate-card .kv{display:flex;justify-content:space-between;font-size:11px;padding:9px 0;border-bottom:1px solid var(--cg-border-lighter)}
+.gate-card .kv span{color:var(--cg-text-secondary)}
+.gate-card .kv b{font-family:var(--mono);font-weight:600;color:var(--cg-text)}
+.gate-card .acts{display:flex;gap:8px;margin-top:18px}
+.gate-card .acts .btn{flex:1;text-align:center}
+
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2d50;color:#fff;border-radius:8px;padding:9px 15px;font-size:11px;box-shadow:0 8px 24px rgba(6,14,40,.25);z-index:10;white-space:nowrap}
+.note b{color:#8fb0ff}
+
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(3,1fr)}.metric:nth-child(4){border-left:none;border-top:1px solid var(--cg-border-light)}.timeline-wrap{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.side{display:none}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><span class="m">⌘</span> 码匠 CodeGen</div>
+    <div class="grp">WORKSPACE</div>
+    <a href="#" class="active"><span class="ic">▦</span> AI 生成工作台</a>
+    <a href="#"><span class="ic">▤</span> 代码生成</a>
+    <a href="#"><span class="ic">◈</span> 流水线编排</a>
+    <a href="#"><span class="ic">◇</span> 模板市场</a>
+    <div class="grp">SYSTEM</div>
+    <a href="#"><span class="ic">◉</span> 系统监控</a>
+    <a href="#"><span class="ic">⚙</span> 主题设置</a>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb">工作台 / <b>AI 生成工作台</b></span>
+      <span class="spacer"></span>
+      <span class="crumb" style="font-family:var(--mono)">v9.39 · prod</span>
+      <span class="avatar">AD</span>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>AI 生成工作台</h1>
+          <div class="desc">全流程编排 · 3 个人工卡点 · 团队协作 · 交付看板</div>
+        </div>
+        <span class="spacer"></span>
+        <button class="btn">＋ 导入</button>
+        <button class="btn primary">＋ 新建运行</button>
+      </div>
+
+      <!-- 状态条：从长 alert 变成可扫读的链 -->
+      <div class="statebar">
+        <div class="lead"><span class="dot"></span>编排链就绪</div>
+        <div class="chain">
+          <span class="node">SPEC</span><span class="sep">→</span>
+          <span class="node gate">护栏</span><span class="sep">→</span>
+          <span class="node">生成</span><span class="sep">→</span>
+          <span class="node">后处理</span><span class="sep">→</span>
+          <span class="node gate">门禁</span><span class="sep">→</span>
+          <span class="node">截图验收</span><span class="sep">→</span>
+          <span class="node">CONVERGE</span><span class="sep">→</span>
+          <span class="node gate">签名</span>
+        </div>
+      </div>
+
+      <!-- 指标带：6 数字，无卡片阴影 -->
+      <div class="metrics">
+        <div class="metric"><div class="k">运行总数</div><div class="v">128</div><div class="sub">成功 <b>112</b> · 失败 <b>6</b></div></div>
+        <div class="metric"><div class="k">进行中 / 等人工</div><div class="v blue">3 <span style="color:var(--cg-warning)">/</span> <span class="warn">2</span></div><div class="sub">WAIT_* 需介入</div></div>
+        <div class="metric"><div class="k">人工卡点触发</div><div class="v">47</div><div class="sub">护栏 + 门禁 + 签名</div></div>
+        <div class="metric"><div class="k">平均复用率</div><div class="v ok">86%</div><div class="sub">基准 <b>12</b> 人日</div></div>
+        <div class="metric"><div class="k">评审评论</div><div class="v">23</div><div class="sub">未解决 <b>5</b></div></div>
+        <div class="metric"><div class="k">授权</div><div class="v ok" style="font-size:19px;padding-top:8px">企业版</div><div class="sub">ACTIVE · 席位 <b>8/12</b></div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active">编排运行<span class="cnt">128</span></div>
+        <div class="tab">评审协作<span class="cnt">23</span></div>
+        <div class="tab">交付看板</div>
+        <div class="tab">团队与授权</div>
+      </div>
+
+      <!-- 运行表格 -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="t">运行记录</span>
+          <span class="spacer"></span>
+          <span class="filter">状态 ▾ &nbsp; 阶段 ▾</span>
+        </div>
+        <table class="table">
+          <thead><tr><th style="width:230px">运行号 / 名称</th><th style="width:110px">状态</th><th style="width:150px">当前阶段</th><th style="width:70px">人日</th><th>最近回显</th><th style="width:110px">操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="run-no">RUN-2026-1206-031</div><div class="run-name">订单中心 · 8 阶段全流程</div></td>
+              <td><span class="badge wait"><span class="d"></span>等人工</span></td>
+              <td><div class="stage">GUARDRAIL</div><div class="stage-mini"><i class="done"></i><i class="done"></i><i class="wait"></i><i></i><i></i><i></i><i></i><i></i></div></td>
+              <td class="num">2.4</td>
+              <td><span class="empty-line">护栏命中 3 条 BLOCKER，等待复核签名</span></td>
+              <td><span class="op">详情</span><span class="op danger">停止</span></td>
+            </tr>
+            <tr>
+              <td><div class="run-no">RUN-2026-1206-028</div><div class="run-name">会员体系 · 批量生成</div></td>
+              <td><span class="badge running"><span class="d"></span>生成中</span></td>
+              <td><div class="stage">GENERATE</div><div class="stage-mini"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div></td>
+              <td class="num">1.8</td>
+              <td><span class="empty-line">模板渲染 → 12 张表 · 已写盘 8/12</span></td>
+              <td><span class="op">详情</span><span class="op danger">停止</span></td>
+            </tr>
+            <tr>
+              <td><div class="run-no">RUN-2026-1205-117</div><div class="run-name">仓储 WMS · 契约校验</div></td>
+              <td><span class="badge success"><span class="d"></span>已完成</span></td>
+              <td><div class="stage">CONVERGE</div><div class="stage-mini"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div></td>
+              <td class="num">9.1</td>
+              <td><span class="empty-line">对账完成 · 零 diff · 验收签名已归档</span></td>
+              <td><span class="op">详情</span></td>
+            </tr>
+            <tr>
+              <td><div class="run-no">RUN-2026-1205-104</div><div class="run-name">支付网关 · 门禁拦截</div></td>
+              <td><span class="badge fail"><span class="d"></span>阻塞</span></td>
+              <td><div class="stage">GATE</div><div class="stage-mini"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="fail"></i><i></i><i></i><i></i></div></td>
+              <td class="num">3.2</td>
+              <td><span class="empty-line">编译未通过 · javac 报错 3 处，已回滚</span></td>
+              <td><span class="op">详情</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 时间线 + 卡点 -->
+      <div class="timeline-wrap">
+        <div class="tl">
+          <h3>运行详情 <span class="run">RUN-2026-1206-031</span></h3>
+          <div class="steps">
+            <div class="step done"><div class="dot">✓</div><div class="body"><div class="title">Spec 规格冻结</div><div class="msg">inputs=12 tables · baseline=9.0 md</div></div></div>
+            <div class="step done"><div class="dot">✓</div><div class="body"><div class="title">护栏检查</div><div class="msg">rules=24 · passed=21 · blocked=3</div></div></div>
+            <div class="step wait"><div class="dot">!</div><div class="body"><div class="title">人工卡点 · 护栏复核</div><div class="msg">WAIT_HUMAN · 3 BLOCKER · 08:42 起等待</div>
+              <div class="suggest"><b>AI SUGGESTION</b>3 条 BLOCKER 均涉及 order_amount 字段精度：DDL 为 DECIMAL(10,2)，实体映射为 Double。建议改为 BigDecimal 后重跑本阶段。</div>
+            </div></div>
+            <div class="step"><div class="dot">04</div><div class="body"><div class="title">受控生成</div><div class="msg">pending · 12 templates</div></div></div>
+            <div class="step"><div class="dot">05</div><div class="body"><div class="title">编译门禁</div><div class="msg">pending · javac + contract</div></div></div>
+          </div>
+        </div>
+
+        <div class="gate-card">
+          <div class="top"><span class="ic">!</span><h3>需要你的决定</h3></div>
+          <p>护栏命中 3 条 BLOCKER，流水线已自动暂停。复核后选择「通过」继续，或「回发 Agent」让它按建议修正。</p>
+          <div class="kv"><span>卡点类型</span><b>GUARDRAIL</b></div>
+          <div class="kv"><span>命中规则</span><b>3 BLOCKER</b></div>
+          <div class="kv"><span>等待时长</span><b>00:18:32</b></div>
+          <div class="kv"><span>影响阶段</span><b>04 → 08</b></div>
+          <div class="acts"><button class="btn">回发 Agent</button><button class="btn primary">复核通过</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note">改造要点：<b>长 alert → 可扫读状态链</b> · <b>6 张指标卡 → 无卡片数字带</b> · <b>状态用色点+文字双编码</b> · <b>卡点自动浮现</b></div>
+</body>
+</html>

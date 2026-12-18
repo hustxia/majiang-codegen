@@ -56,9 +56,9 @@ function finish(code) {
 
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8').replace(/^\uFEFF/, '')
 
-/** 提取 SQL 文件的版本元组：001_V1.0__init.sql / V1.0__init.sql -> [1,0]；失败返回 null */
+/** 提取 SQL 文件的版本元组：001_V1.0__init.sql / V1.0__init.sql / V9.29.1__inspect_seed.sql -> [1,0]/[9,29]；失败返回 null */
 function versionOf(name) {
-  const m = name.match(/(?:^|_)V(\d+)\.(\d+)__/)
+  const m = name.match(/(?:^|_)V(\d+)\.(\d+)(?:\.\d+)?__/)
   return m ? [Number(m[1]), Number(m[2])] : null
 }
 function cmpVer(a, b) { return a[0] - b[0] || a[1] - b[1] }

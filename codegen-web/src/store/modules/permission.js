@@ -57,6 +57,17 @@ const SPEC_MENU = {
   children: []
 }
 
+// V10.3 Spec-First 工作台：工件放行看板 + 人为卡点静态入口。
+const SPEC_GATE_MENU = {
+  id: 'gen_spec_gate',
+  title: 'Spec-First 工作台',
+  icon: 'DocumentChecked',
+  type: 2,
+  path: '/gen/spec/gate',
+  component: 'gen/spec/gate',
+  children: []
+}
+
 const CONVERGE_MENU = {
   id: 'gen_converge',
   title: '规格对账',
@@ -205,19 +216,118 @@ const MCP_MENU = {
   children: []
 }
 
+// V10.1 技能分发：SKILL.md 技能包列示、预览与扫描同步静态入口。
+const SKILL_MENU = {
+  id: 'gen_skill',
+  title: '技能分发',
+  icon: 'Document',
+  type: 2,
+  path: '/gen/skill',
+  component: 'gen/skill/index',
+  children: []
+}
+
+// V10.2 MCP 权限治理：工具分级 / 白名单 / 高危确认闭环静态入口。
+const MCP_GOVERNANCE_MENU = {
+  id: 'gen_mcp_governance',
+  title: 'MCP 权限治理',
+  icon: 'Lock',
+  type: 2,
+  path: '/gen/mcp/governance',
+  component: 'gen/mcp/governance',
+  children: []
+}
+
+// V10.4 生成物审查左移：行级审查注释 + 误报推翻反馈 + 置信度阈值回填静态入口。
+const REVIEW_MENU = {
+  id: 'gen_review',
+  title: '生成物审查',
+  icon: 'Stamp',
+  type: 2,
+  path: '/gen/review',
+  component: 'gen/review/index',
+  children: []
+}
+
+// V10.5 隔离式多 Agent 编排：4 Writer 独立 worktree + 主流程单点收口 + 零 diff 验证静态入口。
+const AGENT_WORKTREE_MENU = {
+  id: 'gen_agent_worktree',
+  title: '多 Agent 编排',
+  icon: 'Cpu',
+  type: 2,
+  path: '/gen/agent/worktree',
+  component: 'gen/agent/worktree',
+  children: []
+}
+
+// V10.6 可治理记忆层：白名单 fail-closed + 凭据拦截 + 物理清理验证 + 审计台账（静态入口）。
+const MEMORY_GOVERNANCE_MENU = {
+  id: 'gen_memory_governance',
+  title: '记忆治理',
+  icon: 'Lock',
+  type: 2,
+  path: '/gen/memory/governance',
+  component: 'gen/memory/governance',
+  children: []
+}
+
+// V10.7 上下文工程：token 瘦身（压缩保契约）+ 最新规范低 token 热注入（静态入口）。
+const CONTEXT_ENGINEERING_MENU = {
+  id: 'gen_context_engineering',
+  title: '上下文工程',
+  icon: 'MagicStick',
+  type: 2,
+  path: '/gen/context/engineering',
+  component: 'gen/context/engineering',
+  children: []
+}
+
+// V10.8 云边分层推理路由：敏感走本地 / 复杂走云 / 离线可用 / 决策可观测（静态入口）。
+const INFER_ROUTE_MENU = {
+  id: 'gen_infer_route',
+  title: '推理路由',
+  icon: 'Sort',
+  type: 2,
+  path: '/gen/infer/route',
+  component: 'gen/infer/route',
+  children: []
+}
+
+// V10.9 视觉交付流水线：关键帧 + 回归签名 + 可复现（静态入口）。
+const VISUAL_DELIVERY_MENU = {
+  id: 'gen_visual_delivery',
+  title: '视觉交付',
+  icon: 'VideoCamera',
+  type: 2,
+  path: '/gen/visual/delivery',
+  component: 'gen/visual/delivery',
+  children: []
+}
+
+// V10.10 供应链安全：SBOM + 依赖/密钥门禁 + 误报回填（静态入口）。
+const SUPPLY_SECURITY_MENU = {
+  id: 'gen_supply_security',
+  title: '供应链安全',
+  icon: 'Lock',
+  type: 2,
+  path: '/gen/supply/security',
+  component: 'gen/supply/security',
+  children: []
+}
+
 /**
  * V9.26 按功能域重组：后端下发的 /gen 子项 + 11 个静态入口统一归类。
  * 目录全部为 type=1（Layout 包裹），叶子沿用绝对路径，component 解析逻辑不变。
  */
 const FUNCTION_GROUPS = [
   { id: 'fg_project', title: '项目与数据', icon: 'FolderOpened', path: '/gen-project',
-    order: ['/gen/project', '/gen/table', '/gen/i18n', '/gen/api-catalog', '/gen/mcp'] },
+    order: ['/gen/project', '/gen/table', '/gen/i18n', '/gen/api-catalog', '/gen/mcp', '/gen/mcp/governance'] },
   { id: 'fg_spec', title: '规格与质量', icon: 'DocumentChecked', path: '/gen-spec',
-    order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/polish', '/gen/inspect', '/gen/release', '/gen/memory', '/gen/model-route', '/gen/batch', '/gen/converge', '/gen/workbench'] },
+    order: ['/gen/clarify', '/gen/guardrail', '/gen/spec', '/gen/spec/gate', '/gen/review', '/gen/agent/worktree', '/gen/context/engineering', '/gen/polish', '/gen/inspect', '/gen/release', '/gen/memory', '/gen/memory/governance', '/gen/model-route', '/gen/infer/route', '/gen/supply/security', '/gen/batch', '/gen/converge', '/gen/workbench'] },
   { id: 'fg_template', title: '模板与范式', icon: 'Files', path: '/gen-template',
-    order: ['/gen/template', '/gen/template-market', '/gen/template-impact', '@industry'] },
+    order: ['/gen/template', '/gen/template-market', '/gen/template-impact', '/gen/skill', '@industry'] },
   { id: 'fg_build', title: '生成作业', icon: 'SetUp', path: '/gen-build',
-    order: ['/gen/pipeline', '/gen/aibuild', '/gen/wizard', '/gen/output'] }
+    order: ['/gen/pipeline', '/gen/aibuild', '/gen/wizard', '/gen/output', '/gen/visual/delivery'] }
 ]
 
 // 展示名覆盖：消除 /gen/project 与 /system 重名、去版本号前缀、统一中文
@@ -226,13 +336,14 @@ const TITLE_OVERRIDES = {
   '/gen/table': '数据表管理',
   '/gen/aibuild': 'AI 智能建表',
   '/gen/mcp': 'MCP 服务',
+  '/gen/mcp/governance': 'MCP 权限治理',
   '/gen/industry-pack': '范式市场'
 }
 
 const STATIC_MENUS = [
-  V95_AIBUILD_MENU, TEMPLATE_IMPACT_MENU, TEMPLATE_MARKET_MENU, SPEC_MENU, CONVERGE_MENU,
-  INDUSTRY_PACK_MENU, INDUSTRY_INSTALL_MENU, INDUSTRY_INSTALLED_MENU, MCP_MENU,
-  CLARIFY_MENU, GUARDRAIL_MENU, POLISH_MENU, INSPECT_MENU, RELEASE_MENU, MEMORY_MENU, MODEL_ROUTE_MENU, BATCH_MENU, WORKBENCH_MENU
+  V95_AIBUILD_MENU, TEMPLATE_IMPACT_MENU, TEMPLATE_MARKET_MENU, SPEC_MENU, SPEC_GATE_MENU, REVIEW_MENU, AGENT_WORKTREE_MENU, CONTEXT_ENGINEERING_MENU, CONVERGE_MENU,
+  INDUSTRY_PACK_MENU, INDUSTRY_INSTALL_MENU, INDUSTRY_INSTALLED_MENU, MCP_MENU, MCP_GOVERNANCE_MENU, SKILL_MENU,
+  CLARIFY_MENU, GUARDRAIL_MENU, POLISH_MENU, INSPECT_MENU, RELEASE_MENU, MEMORY_MENU, MEMORY_GOVERNANCE_MENU, MODEL_ROUTE_MENU, INFER_ROUTE_MENU, SUPPLY_SECURITY_MENU, BATCH_MENU, WORKBENCH_MENU, VISUAL_DELIVERY_MENU
 ]
 
 function regroupMenus(serverRouters) {

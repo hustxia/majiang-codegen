@@ -13,6 +13,7 @@ import com.codegen.service.WorkbenchService;
 import com.codegen.vo.GenMcpToolDefinition;
 import com.codegen.vo.WorkbenchVO.RunDetailVO;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 
@@ -148,6 +149,7 @@ public class GenMcpServiceImpl implements GenMcpService {
     }
 
     private Object route(String toolName, Map<String, Object> arguments) {
+        validateArguments(toolName, arguments);
         return switch (toolName) {
             case "codegen_spec_save" -> saveSpec(arguments);
             case "codegen_spec_confirm" -> {
@@ -277,7 +279,66 @@ public class GenMcpServiceImpl implements GenMcpService {
         }
     }
 
+    /**
+     * 审查 C-8：让实现真正遵守工具 schema 的 required / additionalProperties / 基础类型，
+     * 避免缺参或非数字参数触发 NPE→500。schema 是工具目录常量，按名称解析而非另写一份规则。
+     */
+    private void validateArguments(String toolName, Map<String, Object> arguments) {
+        GenMcpToolDefinition def = TOOLS.stream().filter(t -> t.name().equals(toolName)).findFirst().orElse(null);
+        if (def == null) {
+            return; // 未知工具由 route 的 default 分支报 400/404
+        }
+        if (arguments == null) {
+            throw new BusinessException(400, "缺少参数对象");
+        }
+        try {
+            JsonNode schema = objectMapper.readTree(def.inputSchema());
+            JsonNode props = schema.path("properties");
+            for (Map.Entry<String, Object> entry : arguments.entrySet()) {
+                String key = entry.getKey();
+                if (!props.has(key)) {
+                    throw new BusinessException(400, "不支持的参数: " + key);
+                }
+                Object value = entry.getValue();
+                if (value == null) {
+                    continue;
+                }
+                String type = props.get(key).path("type").asText();
+                switch (type) {
+                    case "integer" -> {
+                        if (!(value instanceof Number n) || n.doubleValue() != n.longValue()) {
+                            throw new BusinessException(400, "参数 " + key + " 必须为整数");
+                        }
+                    }
+                    case "boolean" -> {
+                        if (!(value instanceof Boolean)) {
+                            throw new BusinessException(400, "参数 " + key + " 必须为布尔值");
+                        }
+                    }
+                    case "string" -> {
+                        if (!(value instanceof String)) {
+                            throw new BusinessException(400, "参数 " + key + " 必须为字符串");
+                        }
+                    }
+                    default -> { /* 其他类型沿用原有处理 */ }
+                }
+            }
+            for (JsonNode required : schema.path("required")) {
+                String key = required.asText();
+                if (!arguments.containsKey(key) || arguments.get(key) == null) {
+                    throw new BusinessException(400, "缺少必填参数: " + key);
+                }
+            }
+        } catch (JsonProcessingException e) {
+            throw new BusinessException(500, "MCP 工具 schema 解析失败: " + toolName);
+        }
+    }
+
     private Long longArg(Map<String, Object> arguments, String name) {
-        return ((Number) arguments.get(name)).longValue();
+        Object value = arguments == null ? null : arguments.get(name);
+        if (!(value instanceof Number n)) {
+            throw new BusinessException(400, "缺少或非法数值参数: " + name);
+        }
+        return n.longValue();
     }
 }

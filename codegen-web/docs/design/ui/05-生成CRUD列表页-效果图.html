@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成页面改造 · CRUD 列表页 · 克制专业工程感</title>
+<style>
+/* ============================================================
+   效果图说明（不是生产代码）
+   - 对应模板：codegen-server/src/main/resources/gen-templates/vuePage.ftl
+   - 改动范围：<gen:begin key="vue-style"> … <gen:end key="vue-style"> 样式区
+   - 文案沿用模板原文案（${comment} 用产物真实值「村民人口档案」代入）
+   - 变量集中定义在 marker 区内的 :root，重新生成不丢、不动手写逻辑
+   ============================================================ */
+:root{
+  --app-primary:#3d6df5; --app-primary-solid:#3b6aef; --app-primary-soft:#ecf0fe;
+  --app-text:#1f2d50; --app-text-regular:#3b4867; --app-text-secondary:#7c87a3; --app-text-placeholder:#9fa8bd;
+  --app-bg-page:#f3f5fa; --app-bg-container:#ffffff; --app-bg-hover:#f5f8fe;
+  --app-border:#dde5f2; --app-border-light:#e9eef8;
+  --app-success:#0f9d58; --app-warning:#d97706; --app-danger:#d64545;
+  --app-radius-sm:6px; --app-radius:10px;
+  --app-control-h:34px;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--app-text);background:var(--app-bg-page);-webkit-font-smoothing:antialiased;font-size:13px}
+
+/* ---------- 外壳：产物系统的侧栏 + 顶栏（保留现状，仅示意） ---------- */
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+.aside{background:linear-gradient(180deg,#152346,#0a1226);color:#a7b1c8;padding:0 0 20px;font-size:12px}
+.aside .logo{height:56px;display:flex;align-items:center;gap:9px;padding:0 18px;color:#fff;font-weight:700;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.07)}
+.aside .logo i{width:26px;height:26px;border-radius:7px;background:var(--app-primary-solid);display:grid;place-items:center;font-style:normal;font-size:13px}
+.aside .nav{padding:12px 10px}
+.aside .grp{padding:12px 10px 6px;color:#5d6e8f;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.aside .item{padding:9px 12px;border-radius:6px;color:#9fb0cf;display:flex;align-items:center;gap:8px;margin:2px 0}
+.aside .item.on{background:rgba(61,109,245,.18);color:#dbe7ff;font-weight:600}
+.aside .item .dot{width:4px;height:4px;border-radius:50%;background:#5d6e8f}
+.aside .item.on .dot{background:var(--app-primary-hover,#5c84f7)}
+.main-wrap{display:flex;flex-direction:column;min-width:0}
+.topbar{height:56px;background:var(--app-bg-container);border-bottom:1px solid var(--app-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;color:var(--app-text-secondary)}
+.crumb{display:flex;align-items:center;gap:8px}
+.crumb b{color:var(--app-text);font-weight:600}
+.topbar .user{display:flex;align-items:center;gap:8px}
+.topbar .avatar{width:26px;height:26px;border-radius:50%;background:var(--app-primary-soft);color:var(--app-primary);display:grid;place-items:center;font-weight:700}
+
+/* ---------- 页面主体 ---------- */
+.page{padding:20px 24px 32px;max-width:1500px}
+
+/* 页头：原 page-head，去卡片化，标题 + 描述 + 记录数 */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.page-title{margin:0;font-size:21px;font-weight:700;color:var(--app-text);letter-spacing:-.3px}
+.page-desc{margin:7px 0 0;font-size:12px;color:var(--app-text-secondary);line-height:1.6}
+.meta-pill{font-family:var(--mono);font-size:11px;color:var(--app-text-secondary);border:1px solid var(--app-border);border-radius:5px;padding:6px 10px;background:var(--app-bg-container)}
+.meta-pill b{color:var(--app-text);font-weight:600}
+
+/* 筛选区：原 filter-card，去阴影，横向分隔线 */
+.filter-card{background:var(--app-bg-container);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:16px 18px 18px;margin-bottom:16px}
+.filter-row{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--app-text-secondary);font-weight:500}
+.ctl{height:var(--app-control-h);border:1px solid var(--app-border);border-radius:var(--app-radius-sm);background:var(--app-bg-container);display:flex;align-items:center;padding:0 10px;gap:7px;min-width:150px;color:var(--app-text-placeholder);font-size:12px}
+.ctl.w120{min-width:120px}
+.ctl .arrow{margin-left:auto;font-size:9px;color:var(--app-text-placeholder)}
+.filter-actions{display:flex;gap:8px;margin-left:auto}
+.btn{height:var(--app-control-h);border:1px solid var(--app-border);background:var(--app-bg-container);color:var(--app-text-regular);border-radius:var(--app-radius-sm);padding:0 14px;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--app-bg-hover)}
+.btn.primary{background:var(--app-primary-solid);border-color:var(--app-primary-solid);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--app-primary)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--app-text-secondary)}
+.btn.ghost:hover{background:var(--app-bg-hover);color:var(--app-text)}
+.btn .ic{font-size:12px;opacity:.85}
+
+/* 列表卡：原 table-card，去阴影 + 表头去灰底 */
+.table-card{background:var(--app-bg-container);border:1px solid var(--app-border);border-radius:var(--app-radius);overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--app-border-light)}
+.card-title{display:flex;align-items:baseline;gap:10px}
+.card-title .title{font-size:14px;font-weight:650;color:var(--app-text)}
+.card-title .subtitle{font-family:var(--mono);font-size:11px;color:var(--app-text-placeholder)}
+.card-actions{display:flex;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{text-align:left;padding:11px 14px;font-size:11px;font-weight:650;color:var(--app-text-secondary);letter-spacing:.3px;background:var(--app-bg-hover);border-bottom:1px solid var(--app-border)}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--app-border-light);color:var(--app-text-regular);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--app-bg-hover)}
+.mono{font-family:var(--mono);font-size:11.5px;color:var(--app-text-secondary)}
+.name{font-weight:600;color:var(--app-text)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;font-size:11px;border:1px solid var(--app-border);color:var(--app-text-secondary)}
+.tag.ok{color:var(--app-success);border-color:#bfe5d0;background:#f0faf4}
+.tag.warn{color:var(--app-warning);border-color:#f0dcb4;background:#fffaf0}
+.op{display:flex;gap:10px}
+.op button{border:none;background:none;padding:2px 0;font-size:12px;color:var(--app-primary);cursor:pointer;font-family:inherit}
+.op button.danger{color:var(--app-danger)}
+.op button:hover{text-decoration:underline}
+.op .sep{color:var(--app-border);user-select:none}
+
+/* 分页：原 pagination，去蓝底方块 */
+.pagination{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 18px;border-top:1px solid var(--app-border-light);font-size:12px;color:var(--app-text-secondary)}
+.pg-num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border:1px solid var(--app-border);border-radius:5px;background:var(--app-bg-container);color:var(--app-text-regular);font-family:var(--mono);font-size:11px}
+.pg-num.on{background:var(--app-primary-solid);border-color:var(--app-primary-solid);color:#fff;font-weight:700}
+.pg-arrow{width:28px;height:28px;border:1px solid var(--app-border);border-radius:5px;background:var(--app-bg-container);color:var(--app-text-placeholder);display:grid;place-items:center}
+
+/* 对照说明条 */
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2d50;color:#fff;border-radius:8px;padding:9px 15px;font-size:11px;box-shadow:0 8px 24px rgba(6,14,40,.25);z-index:10;display:flex;gap:12px;align-items:center;white-space:nowrap}
+.note b{color:#8fb0ff;font-weight:600}
+.note .x{opacity:.65}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.aside{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="aside">
+    <div class="logo"><i>匠</i> 村务管理平台</div>
+    <div class="nav">
+      <div class="grp">首页</div>
+      <div class="item"><span class="dot"></span> 概览看板</div>
+      <div class="grp">基础信息</div>
+      <div class="item on"><span class="dot"></span> 村民人口档案</div>
+      <div class="item"><span class="dot"></span> 户籍管理</div>
+      <div class="item"><span class="dot"></span> 房屋资产</div>
+      <div class="grp">业务办理</div>
+      <div class="item"><span class="dot"></span> 事件上报</div>
+      <div class="item"><span class="dot"></span> 网格巡查</div>
+    </div>
+  </aside>
+  <div class="main-wrap">
+    <div class="topbar">
+      <div class="crumb">基础信息 <span>/</span> <b>村民人口档案</b></div>
+      <div class="user"><span class="avatar">管</span> 管理员 <span style="color:var(--app-border)">▾</span></div>
+    </div>
+
+    <div class="page">
+      <!-- 页头 -->
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">村民人口档案</h2>
+          <p class="page-desc">维护村民人口档案数据，可按条件筛选、编辑与导出</p>
+        </div>
+        <span class="meta-pill"><b>1,284</b> 条记录</span>
+      </div>
+
+      <!-- 筛选区 -->
+      <div class="filter-card">
+        <div class="filter-row">
+          <div class="field"><label>姓名</label><div class="ctl">请输入姓名</div></div>
+          <div class="field"><label>性别</label><div class="ctl w120">全部 <span class="arrow">▾</span></div></div>
+          <div class="field"><label>文化程度</label><div class="ctl w120">全部 <span class="arrow">▾</span></div></div>
+          <div class="field"><label>所属网格</label><div class="ctl w120">全部 <span class="arrow">▾</span></div></div>
+          <div class="filter-actions">
+            <button class="btn primary"><span class="ic">⌕</span> 查询</button>
+            <button class="btn ghost">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 列表 -->
+      <div class="table-card">
+        <div class="card-header">
+          <div class="card-title"><span class="title">村民人口档案</span><span class="subtitle">共 1,284 条</span></div>
+          <div class="card-actions">
+            <button class="btn primary"><span class="ic">＋</span> 新增村民人口档案</button>
+            <button class="btn"><span class="ic">↧</span> 导出</button>
+            <button class="btn"><span class="ic">↥</span> 导入</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>姓名</th><th>身份证号</th><th>性别</th><th>出生日期</th><th>民族</th>
+            <th>文化程度</th><th>政治面貌</th><th>所属网格</th><th>状态</th><th>操作</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="name">王建国</td><td class="mono">110101196603120037</td><td>男</td><td class="mono">1966-03-12</td><td>汉族</td><td>小学</td><td>群众</td><td>第二网格</td><td><span class="tag ok">● 正常</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+            <tr><td class="name">李秀英</td><td class="mono">110101195804226049</td><td>女</td><td class="mono">1958-04-22</td><td>汉族</td><td>初中</td><td>群众</td><td>第四网格</td><td><span class="tag ok">● 正常</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+            <tr><td class="name">张伟</td><td class="mono">110101197507182026</td><td>男</td><td class="mono">1975-07-18</td><td>汉族</td><td>高中</td><td>党员</td><td>第一网格</td><td><span class="tag warn">● 迁出</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+            <tr><td class="name">陈晓芳</td><td class="mono">110101198203113345</td><td>女</td><td class="mono">1982-03-11</td><td>汉族</td><td>大专</td><td>群众</td><td>第三网格</td><td><span class="tag ok">● 正常</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+            <tr><td class="name">刘志强</td><td class="mono">110101199011072319</td><td>男</td><td class="mono">1990-11-07</td><td>汉族</td><td>本科</td><td>团员</td><td>第二网格</td><td><span class="tag ok">● 正常</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+            <tr><td class="name">赵敏</td><td class="mono">110101199508236128</td><td>女</td><td class="mono">1995-08-23</td><td>满族</td><td>本科</td><td>团员</td><td>第五网格</td><td><span class="tag ok">● 正常</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+            <tr><td class="name">孙浩然</td><td class="mono">110101197912045531</td><td>男</td><td class="mono">1979-12-04</td><td>汉族</td><td>初中</td><td>群众</td><td>第一网格</td><td><span class="tag ok">● 正常</span></td><td><div class="op"><button>详情</button><span class="sep">|</span><button>编辑</button><span class="sep">|</span><button class="danger">删除</button></div></td></tr>
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span>共 1284 条 · 10条/页</span>
+          <span class="pg-arrow">‹</span><span class="pg-num on">1</span><span class="pg-num">2</span><span class="pg-num">3</span><span class="pg-num">4</span><span class="pg-num">5</span><span class="pg-arrow">›</span>
+          <span>前往 <span class="pg-num">1</span> 页</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note"><span class="x">改造前</span><b>紫顶栏 + 卡片套卡片 + 蓝底分页 + 满屏紫按钮</b><span>·</span><span class="x">改造后</span><b>细边框 + 等宽数据 + 状态三重编码 + 操作去噪</b></div>
+</body>
+</html>

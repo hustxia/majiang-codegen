@@ -276,21 +276,21 @@ export default {
 
 <style scoped>
 .page-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.page-title { font-size: 17px; font-weight: 700; color: var(--cg-text-primary, #303133); }
-.page-desc { color: var(--cg-text-secondary, #909399); font-size: 12px; }
+.page-title { font-size: 17px; font-weight: 700; color: var(--cg-text-primary, var(--cg-text)); }
+.page-desc { color: var(--cg-text-secondary, var(--cg-text-secondary)); font-size: 12px; }
 .spacer { flex: 1; }
 .tip { margin-bottom: 12px; }
 .stats { margin-bottom: 12px; }
-.stat-k { font-size: 11px; color: var(--cg-text-secondary, #909399); }
-.stat-v { font-size: 22px; font-weight: 700; margin: 4px 0; color: var(--cg-text-primary, #303133); }
-.stat-v.ok { color: var(--cg-success, #67c23a); } .stat-v.warn { color: var(--cg-warning, #e6a23c); }
-.stat-v.blue { color: var(--cg-primary, #3d6df5); } .stat-v.fail { color: var(--cg-danger, #f56c6c); }
-.stat-sub { font-size: 10px; color: var(--cg-text-secondary, #909399); }
+.stat-k { font-size: 11px; color: var(--cg-text-secondary, var(--cg-text-secondary)); }
+.stat-v { font-size: 22px; font-weight: 700; margin: 4px 0; color: var(--cg-text-primary, var(--cg-text)); }
+.stat-v.ok { color: var(--cg-success, var(--cg-success)); } .stat-v.warn { color: var(--cg-warning, var(--cg-warning)); }
+.stat-v.blue { color: var(--cg-primary, var(--cg-primary)); } .stat-v.fail { color: var(--cg-danger, var(--cg-danger)); }
+.stat-sub { font-size: 10px; color: var(--cg-text-secondary, var(--cg-text-secondary)); }
 .filter-card { margin-bottom: 10px; }
-.label { font-size: 12px; color: var(--cg-text-regular, #606266); margin: 0 6px 0 10px; }
+.label { font-size: 12px; color: var(--cg-text-regular, var(--cg-text-regular)); margin: 0 6px 0 10px; }
 .kw { width: 190px; } .sel-sm { width: 130px; }
-.link { color: var(--cg-primary, #3d6df5); cursor: pointer; }
+.link { color: var(--cg-primary, var(--cg-primary)); cursor: pointer; }
 .pager { display: flex; justify-content: flex-end; padding-top: 10px; }
-.import-stat { margin-top: 8px; font-size: 12px; color: var(--cg-text-regular, #606266); }
-.drawer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--cg-text-regular, #606266); }
+.import-stat { margin-top: 8px; font-size: 12px; color: var(--cg-text-regular, var(--cg-text-regular)); }
+.drawer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--cg-text-regular, var(--cg-text-regular)); }
 </style>

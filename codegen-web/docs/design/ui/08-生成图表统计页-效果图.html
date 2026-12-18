@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成页面改造 · 图表统计页 · 克制专业工程感</title>
+<style>
+/* 效果图说明：对应 chartStats.ftl 聚合接口输出的 labels/values/total，前端看板页视觉改造 */
+:root{
+  --app-primary:#3d6df5; --app-primary-solid:#3b6aef; --app-primary-soft:#ecf0fe; --app-primary-hover:#5c84f7;
+  --app-text:#1f2d50; --app-text-regular:#3b4867; --app-text-secondary:#7c87a3; --app-text-placeholder:#9fa8bd;
+  --app-bg-page:#f3f5fa; --app-bg-container:#ffffff; --app-bg-hover:#f5f8fe;
+  --app-border:#dde5f2; --app-border-light:#e9eef8;
+  --app-success:#0f9d58; --app-warning:#d97706;
+  --app-radius-sm:6px; --app-radius:10px; --app-control-h:34px;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--app-text);background:var(--app-bg-page);-webkit-font-smoothing:antialiased;font-size:13px}
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+.aside{background:linear-gradient(180deg,#152346,#0a1226);color:#a7b1c8;padding:0 0 20px}
+.aside .logo{height:56px;display:flex;align-items:center;gap:9px;padding:0 18px;color:#fff;font-weight:700;border-bottom:1px solid rgba(255,255,255,.07)}
+.aside .logo i{width:26px;height:26px;border-radius:7px;background:var(--app-primary-solid);display:grid;place-items:center;font-style:normal;font-size:13px}
+.aside .grp{padding:14px 18px 6px;color:#5d6e8f;font-size:10px;letter-spacing:1px}
+.aside .item{padding:9px 18px;color:#9fb0cf;font-size:12px;margin:2px 0}
+.aside .item.on{background:rgba(61,109,245,.18);color:#dbe7ff;font-weight:600}
+.main-wrap{display:flex;flex-direction:column;min-width:0}
+.topbar{height:56px;background:var(--app-bg-container);border-bottom:1px solid var(--app-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;color:var(--app-text-secondary)}
+.crumb b{color:var(--app-text)}
+.page{padding:20px 24px 32px;max-width:1500px}
+
+/* 页头 */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.page-title{margin:0;font-size:21px;font-weight:700;letter-spacing:-.3px}
+.page-desc{margin:7px 0 0;font-size:12px;color:var(--app-text-secondary)}
+.seg{display:flex;border:1px solid var(--app-border);border-radius:var(--app-radius-sm);overflow:hidden;background:var(--app-bg-container)}
+.seg button{border:none;background:transparent;padding:7px 14px;font-size:12px;color:var(--app-text-secondary);cursor:pointer;font-family:var(--mono)}
+.seg button.on{background:var(--app-primary-solid);color:#fff;font-weight:600}
+
+/* 指标数字带：无卡片 */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:var(--app-bg-container);border:1px solid var(--app-border);border-radius:var(--app-radius);margin-bottom:16px}
+.metric{padding:18px 20px;border-right:1px solid var(--app-border-light)}
+.metric:last-child{border-right:none}
+.metric .lab{font-size:11px;color:var(--app-text-secondary);letter-spacing:.3px}
+.metric .val{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--app-text);margin-top:8px;letter-spacing:-1px}
+.metric .val em{font-style:normal;font-size:12px;color:var(--app-text-placeholder);font-weight:500;margin-left:3px}
+.metric .delta{font-family:var(--mono);font-size:10px;color:var(--app-success);margin-top:6px}
+
+/* 图表卡：细边框，去阴影 */
+.chart-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.card{background:var(--app-bg-container);border:1px solid var(--app-border);border-radius:var(--app-radius);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--app-border-light)}
+.card-head h3{font-size:14px;font-weight:650}
+.card-head .meta{font-family:var(--mono);font-size:10px;color:var(--app-text-placeholder)}
+.card-body{padding:20px 18px}
+
+/* 折线图（纯 CSS/SVG） */
+.linechart{width:100%;height:230px;display:block}
+.axis{font-family:var(--mono);font-size:10px;fill:var(--app-text-placeholder)}
+.grid-line{stroke:var(--app-border-light);stroke-width:1}
+
+/* 条形图 */
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar-row{display:grid;grid-template-columns:70px 1fr 42px;align-items:center;gap:10px;font-size:11px}
+.bar-row .name{color:var(--app-text-regular);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:9px;background:var(--app-bg-hover);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:var(--app-primary-solid)}
+.bar-fill:nth-child(1){background:var(--app-primary)}
+.bar-row .num{font-family:var(--mono);font-size:11px;color:var(--app-text-secondary);text-align:right}
+
+/* 分布表 */
+.dist{margin-top:16px}
+.dist-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--app-border-light);font-size:12px}
+.dist-row:last-child{border-bottom:none}
+.dist-row .l{display:flex;align-items:center;gap:8px;color:var(--app-text-regular)}
+.dot{width:7px;height:7px;border-radius:2px;flex:none}
+.dist-row .r{font-family:var(--mono);font-size:11px;color:var(--app-text-secondary)}
+.dist-row .r b{color:var(--app-text);font-weight:600}
+
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2d50;color:#fff;border-radius:8px;padding:9px 15px;font-size:11px;box-shadow:0 8px 24px rgba(6,14,40,.25);z-index:10;display:flex;gap:12px;align-items:center;white-space:nowrap}
+.note b{color:#8fb0ff;font-weight:600}
+.note .x{opacity:.65}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.aside{display:none}.chart-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="aside">
+    <div class="logo"><i>匠</i> 村务管理平台</div>
+    <div class="grp">概览</div>
+    <div class="item on">数据看板</div>
+    <div class="grp">基础信息</div>
+    <div class="item">村民人口档案</div>
+    <div class="item">房屋资产</div>
+  </aside>
+  <div class="main-wrap">
+    <div class="topbar"><div class="crumb">概览 <span>/</span> <b>数据看板</b></div><div>2026-12-06 星期六</div></div>
+    <div class="page">
+      <div class="page-head">
+        <div><h2 class="page-title">村民档案数据看板</h2><p class="page-desc">chartStats 聚合接口 · 白名单枚举参数 · 生成期固化列名</p></div>
+        <div class="seg"><button>7d</button><button class="on">30d</button><button>90d</button><button>all</button></div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="lab">总记录数 · total</div><div class="val">1,284<em>条</em></div><div class="delta">↑ 4.2% 近30天</div></div>
+        <div class="metric"><div class="lab">男性 · count</div><div class="val">672<em>条</em></div><div class="delta">占比 52.3%</div></div>
+        <div class="metric"><div class="lab">女性 · count</div><div class="val">612<em>条</em></div><div class="delta">占比 47.7%</div></div>
+        <div class="metric"><div class="lab">网格数 · distinct</div><div class="val">5<em>个</em></div><div class="delta">覆盖全村</div></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-head"><h3>村民登记趋势</h3><span class="meta">metric=count · field=createTime · range=30d</span></div>
+          <div class="card-body">
+            <svg class="linechart" viewBox="0 0 660 230" preserveAspectRatio="none">
+              <line class="grid-line" x1="40" y1="30" x2="640" y2="30"/>
+              <line class="grid-line" x1="40" y1="80" x2="640" y2="80"/>
+              <line class="grid-line" x1="40" y1="130" x2="640" y2="130"/>
+              <line class="grid-line" x1="40" y1="180" x2="640" y2="180"/>
+              <text class="axis" x="8" y="34">60</text><text class="axis" x="8" y="84">40</text><text class="axis" x="8" y="134">20</text><text class="axis" x="8" y="184">0</text>
+              <text class="axis" x="40" y="210">11-07</text><text class="axis" x="155" y="210">11-14</text><text class="axis" x="270" y="210">11-21</text><text class="axis" x="385" y="210">11-28</text><text class="axis" x="500" y="210">12-05</text><text class="axis" x="610" y="210">12-06</text>
+              <polyline points="40,150 100,138 160,142 220,110 280,120 340,88 400,96 460,64 520,78 580,48 640,56" fill="none" stroke="#3d6df5" stroke-width="2.2" stroke-linejoin="round"/>
+              <polyline points="40,168 100,160 160,155 220,148 280,152 340,140 400,146 460,132 520,138 580,124 640,130" fill="none" stroke="#0f9d58" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/>
+              <circle cx="640" cy="56" r="4" fill="#3d6df5" stroke="#fff" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>文化程度分布</h3><span class="meta">field=education</span></div>
+          <div class="card-body">
+            <div class="bars">
+              <div class="bar-row"><span class="name">小学</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span class="num">421</span></div>
+              <div class="bar-row"><span class="name">初中</span><div class="bar-track"><div class="bar-fill" style="width:64%"></div></div><span class="num">328</span></div>
+              <div class="bar-row"><span class="name">高中</span><div class="bar-track"><div class="bar-fill" style="width:41%"></div></div><span class="num">210</span></div>
+              <div class="bar-row"><span class="name">大专</span><div class="bar-track"><div class="bar-fill" style="width:26%"></div></div><span class="num">134</span></div>
+              <div class="bar-row"><span class="name">本科</span><div class="bar-track"><div class="bar-fill" style="width:18%"></div></div><span class="num">92</span></div>
+              <div class="bar-row"><span class="name">未填</span><div class="bar-track"><div class="bar-fill" style="width:9%"></div></div><span class="num">46</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h3>网格分布</h3><span class="meta">field=grid · 共 5 组</span></div>
+        <div class="card-body" style="padding-top:4px;padding-bottom:4px">
+          <div class="dist">
+            <div class="dist-row"><span class="l"><span class="dot" style="background:#3d6df5"></span>第一网格</span><span class="r"><b>312</b> 条 · 24.3%</span></div>
+            <div class="dist-row"><span class="l"><span class="dot" style="background:#5c84f7"></span>第二网格</span><span class="r"><b>287</b> 条 · 22.4%</span></div>
+            <div class="dist-row"><span class="l"><span class="dot" style="background:#0f9d58"></span>第三网格</span><span class="r"><b>245</b> 条 · 19.1%</span></div>
+            <div class="dist-row"><span class="l"><span class="dot" style="background:#d97706"></span>第四网格</span><span class="r"><b>231</b> 条 · 18.0%</span></div>
+            <div class="dist-row"><span class="l"><span class="dot" style="background:#7c87a3"></span>第五网格</span><span class="r"><b>209</b> 条 · 16.3%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note"><span class="x">改造前</span><b>卡片套卡片 + 彩色大数字 + 默认 ECharts 配色</b><span>·</span><span class="x">改造后</span><b>数字带 + 细边框图表 + 等宽数据 + 状态用色点区分</b></div>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V9.29 截图验收与视觉回归 · 验收巡检看板效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:720px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.btn.danger{background:var(--cg-danger);color:#fff;border-color:var(--cg-danger)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.bad{color:var(--cg-danger)}.stat .v.warn{color:var(--cg-warning)}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.gray{background:#f0f2f6;color:#79839b}
+.toolbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--cg-border-light);border-radius:7px 7px 0 0;padding:11px 14px}
+.toolbar input,.toolbar select{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:12px;color:var(--cg-text-regular);background:#fff}
+.tabs{display:flex;gap:2px;margin-left:10px}
+.tabs span{padding:5px 11px;border-radius:4px;font-size:11px;color:var(--cg-text-secondary);cursor:pointer}
+.tabs span.on{background:var(--cg-primary-soft);color:var(--cg-primary);font-weight:600}
+.panel{background:#fff;border:1px solid var(--cg-border-light);border-top:none;border-radius:0 0 7px 7px;padding:14px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px}
+th{background:#f8fafc;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+tr:hover td{background:#fafbfe}
+.diff{display:inline-flex;align-items:center;gap:6px}.diff .mini{width:48px;height:4px;background:#eef1f7;border-radius:2px;overflow:hidden}
+.diff .mini i{display:block;height:100%;background:var(--cg-success)}.diff .mini i.bad{background:var(--cg-danger)}
+.link{color:var(--cg-primary);cursor:pointer}
+.shot{display:inline-block;width:46px;height:30px;border:1px solid var(--cg-border);border-radius:3px;background:linear-gradient(135deg,#eef2fb,#dde5f5);vertical-align:middle;text-align:center;line-height:28px;font-size:9px;color:var(--cg-text-secondary)}
+.sub-table{margin-top:4px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.mini-card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:12px 14px}
+.mini-card h4{font-size:12px;margin-bottom:9px;color:var(--cg-text-regular)}
+.err-line{font-family:Consolas,monospace;font-size:10px;color:var(--cg-danger);background:#fdf3f3;border-radius:3px;padding:4px 6px;margin-bottom:5px;word-break:break-all}
+.sign{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:11px;color:var(--cg-text-secondary)}
+.note{margin-top:12px;background:#fff;border:1px solid var(--cg-border-light);border-left:3px solid var(--cg-warning);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--cg-text-regular)}
+.note b{color:var(--cg-warning)}
+.caption{font-size:11px;color:#667085;margin:0 0 10px 2px}
+.caption b{color:var(--cg-text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="caption"><b>V9.29 · V4.30 M2.4</b> —— 截图验收与视觉回归：巡检任务 + 页面明细 + 视觉崩坏 + 验收签名。数据取自本地库 gen_platform 真实种子（2026-11-29，任务 9301）。</div>
+  <div class="browser">
+    <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="url">http://localhost:9530/#/gen/inspect　·　项目：智慧城管（1001）</span></div>
+    <div class="app">
+      <nav class="side">
+        <div class="logo">码匠 CodeGen<small>生成工作台</small></div>
+        <div class="grp">项目与数据</div>
+        <a href="#">系统列表</a><a href="#">表结构管理</a><a href="#">SDD 工件链</a>
+        <a href="#">行业模板市场</a><a href="#">MCP 管理台</a>
+        <div class="grp">质量闭环</div>
+        <a href="#">领域护栏</a><a href="#">质量门禁</a><a href="#">后处理引擎</a>
+        <a href="#" class="on">截图验收</a>
+        <div class="grp">系统管理</div>
+        <a href="#">系统监控</a><a href="#">主题设置</a>
+      </nav>
+      <main class="main">
+        <div class="crumb">质量闭环 / 截图验收</div>
+        <div class="page-head">
+          <div><div class="page-title">验收巡检看板</div><div class="page-desc">对生成工程逐页自动巡检：console 错误 + 空表格 + 视觉回归，结果留证可追溯</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn">新建任务</button>
+            <button class="btn pri">开始巡检</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">巡检任务</div><div class="v">1</div><div class="sub">完成 1 · 失败 0</div></div>
+          <div class="stat"><div class="k">页面通过</div><div class="v ok">1</div><div class="sub">共 5 页 · 通过率 20%</div></div>
+          <div class="stat"><div class="k">失败页面</div><div class="v bad">4</div><div class="sub">FAIL 3 · ERROR 1</div></div>
+          <div class="stat"><div class="k">console 错误</div><div class="v bad">3</div><div class="sub">pageerror 1 · http 1</div></div>
+          <div class="stat"><div class="k">空表格异常</div><div class="v warn">1</div><div class="sub">表格 0 行 + 分页 128 条</div></div>
+          <div class="stat"><div class="k">视觉崩坏</div><div class="v bad">1</div><div class="sub">差异率 0.42 &gt; 阈值 0.15</div></div>
+        </div>
+
+        <div class="toolbar">
+          <select><option>全部项目</option><option selected>智慧城管（1001）</option></select>
+          <select><option>全部状态</option><option>SUCCESS</option><option>FAILED</option></select>
+          <input placeholder="任务名关键词" style="width:170px">
+          <button class="btn">查询</button><button class="btn">重置</button>
+          <div class="tabs"><span class="on">巡检任务</span><span>页面明细</span><span>基线库</span></div>
+        </div>
+        <table class="sub-table">
+          <thead><tr><th>ID</th><th>任务名称</th><th>目标工程</th><th>状态</th><th>页面通过</th><th>视觉崩坏</th><th>结论</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr style="background:#f5f8ff">
+              <td>9301</td>
+              <td><b>村务系统-62页验收巡检</b></td>
+              <td style="font-family:Consolas,monospace;font-size:10px">http://127.0.0.1:9040</td>
+              <td><span class="tag g">SUCCESS 完成</span></td>
+              <td>1 / 5</td>
+              <td><span class="tag r">1 页</span></td>
+              <td><span class="tag gray">未签名</span></td>
+              <td><span class="link">详情</span> · <span class="link">重跑</span> · <span class="link">签名</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+            <b style="font-size:12px">页面明细 · 任务 9301</b>
+            <span style="font-size:10.5px;color:var(--cg-text-secondary)">阈值 0.1500 · 差异严格大于才判崩坏 · 截图可点开</span>
+          </div>
+          <table>
+            <thead><tr><th>页面</th><th>路径</th><th>状态</th><th>console/page/http</th><th>空表格</th><th>差异率</th><th>截图</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>工作台</td><td style="font-family:Consolas,monospace;font-size:10px">/demo/dashboard</td>
+                <td><span class="tag g">PASS 通过</span></td><td>0 / 0 / 0</td><td>—</td>
+                <td><span class="diff">0.0120 <span class="mini"><i style="width:2%"></i></span></span></td>
+                <td><span class="shot">PNG</span></td><td><span class="link">设为基线</span></td>
+              </tr>
+              <tr style="background:#fffafa">
+                <td>事件中心</td><td style="font-family:Consolas,monospace;font-size:10px">/demo/event</td>
+                <td><span class="tag r">FAIL 失败</span></td><td><b style="color:var(--cg-danger)">2 / 1 / 0</b></td><td>—</td>
+                <td><span class="diff">0.0230 <span class="mini"><i style="width:4%"></i></span></span></td>
+                <td><span class="shot">PNG</span></td><td><span class="link">错误详情</span></td>
+              </tr>
+              <tr style="background:#fffdf7">
+                <td>人口台账</td><td style="font-family:Consolas,monospace;font-size:10px">/demo/family</td>
+                <td><span class="tag r">FAIL 失败</span></td><td>0 / 0 / 0</td>
+                <td><span class="tag o">空表格异常</span></td>
+                <td><span class="diff">0.0180 <span class="mini"><i style="width:3%"></i></span></span></td>
+                <td><span class="shot">PNG</span></td><td><span class="link">错误详情</span></td>
+              </tr>
+              <tr style="background:#fffafa">
+                <td>土地台账</td><td style="font-family:Consolas,monospace;font-size:10px">/demo/land</td>
+                <td><span class="tag r">FAIL 失败</span></td><td>0 / 0 / 0</td><td>—</td>
+                <td><span class="diff"><b style="color:var(--cg-danger)">0.4200</b> <span class="mini"><i class="bad" style="width:84%"></i></span></span></td>
+                <td><span class="shot">PNG</span></td><td><span class="link">对比基线</span></td>
+              </tr>
+              <tr style="background:#fafaff">
+                <td>统计报表</td><td style="font-family:Consolas,monospace;font-size:10px">/demo/report</td>
+                <td><span class="tag b">ERROR 打不开</span></td><td>0 / 0 / <b style="color:var(--cg-danger)">1</b></td><td>—</td>
+                <td>—</td><td><span class="shot">PNG</span></td><td><span class="link">错误详情</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="split">
+            <div class="mini-card">
+              <h4>事件中心 · 错误原文（consoleDetail）</h4>
+              <div class="err-line">[error] Uncaught TypeError: _vm.refText is not a function</div>
+              <div class="err-line">[error] 请求失败（拦截器弹窗，未写 console → pageErrors 捕获）</div>
+              <div style="font-size:10px;color:var(--cg-text-secondary);margin-top:6px">耗时 1560ms · 来源 CDP 脚本四错误数组</div>
+            </div>
+            <div class="mini-card">
+              <h4>验收签名</h4>
+              <div style="font-size:11px;color:var(--cg-text-regular)">结论：<span class="tag gray">未签名</span>　签名人：—　时间：—</div>
+              <div class="sign">
+                <select style="border:1px solid var(--cg-border);border-radius:4px;padding:4px 8px;font-size:11px"><option>请选择结论</option><option>PASS 通过</option><option>REJECT 驳回</option></select>
+                <input placeholder="验收备注" style="flex:1;border:1px solid var(--cg-border);border-radius:4px;padding:4px 8px;font-size:11px">
+                <button class="btn danger">签名</button>
+              </div>
+              <div style="font-size:10px;color:var(--cg-text-secondary);margin-top:6px">签名后任务锁定，不可再重跑（V7.30 人工卡点留痕基础）</div>
+            </div>
+          </div>
+          <div class="note"><b>提示：</b>统计报表页 404 疑似 URL 被 Git Bash 路径转换（MSYS_NO_PATHCONV），巡检脚本已强制 Windows 风格路径 + <code>MSYS_NO_PATHCONV=1</code>；空表格按「表格 0 行 + 分页 N&gt;0」双条件判定，避免正常空数据误报。</div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

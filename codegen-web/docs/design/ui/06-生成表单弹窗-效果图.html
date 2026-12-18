@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成页面改造 · 新增/编辑弹窗 · 克制专业工程感</title>
+<style>
+/* 效果图说明：对应 vuePage.ftl 的 el-dialog 区（两列表单 + 子表嵌套），文案沿用模板原文案 */
+:root{
+  --app-primary:#3d6df5; --app-primary-solid:#3b6aef; --app-primary-soft:#ecf0fe;
+  --app-text:#1f2d50; --app-text-regular:#3b4867; --app-text-secondary:#7c87a3; --app-text-placeholder:#9fa8bd;
+  --app-bg-page:#f3f5fa; --app-bg-container:#ffffff; --app-bg-hover:#f5f8fe;
+  --app-border:#dde5f2; --app-border-light:#e9eef8;
+  --app-danger:#d64545; --app-success:#0f9d58;
+  --app-radius-sm:6px; --app-radius:10px; --app-control-h:36px;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--app-text);background:var(--app-bg-page);-webkit-font-smoothing:antialiased;font-size:13px;min-height:100vh;padding:28px}
+.stage{background:var(--app-bg-container);border:1px solid var(--app-border);border-radius:var(--app-radius);height:calc(100vh - 56px);min-height:700px;position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:40px}
+.page-ghost{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 79px,var(--app-border-light) 79px,var(--app-border-light) 80px);opacity:.35;pointer-events:none}
+
+/* ---------- 弹窗本体 ---------- */
+.dialog{position:relative;width:820px;max-width:94%;background:var(--app-bg-container);border:1px solid var(--app-border);border-radius:var(--app-radius);box-shadow:0 30px 80px rgba(6,14,40,.22);overflow:hidden}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--app-border)}
+.dlg-title{display:flex;align-items:baseline;gap:10px}
+.dlg-title h3{font-size:16px;font-weight:700;color:var(--app-text)}
+.dlg-title .mono{font-family:var(--mono);font-size:10px;color:var(--app-text-placeholder);letter-spacing:.5px}
+.dlg-close{width:28px;height:28px;border:none;background:transparent;border-radius:var(--app-radius-sm);color:var(--app-text-placeholder);font-size:17px;cursor:pointer}
+.dlg-close:hover{background:var(--app-bg-hover);color:var(--app-text)}
+
+.dlg-body{padding:22px 24px 8px}
+/* 两列表单：字段标签在上方，行间用分隔线而非密集堆叠 */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1 / -1}
+.field label{font-size:12px;color:var(--app-text-regular);font-weight:600}
+.field label .req{color:var(--app-danger);margin-right:3px}
+.ctl{height:var(--app-control-h);border:1px solid var(--app-border);border-radius:var(--app-radius-sm);background:var(--app-bg-container);display:flex;align-items:center;padding:0 11px;gap:8px;font-size:12px;color:var(--app-text-placeholder)}
+.ctl.filled{color:var(--app-text);font-family:var(--mono);font-size:12px}
+.ctl select-like{margin-left:auto;font-size:10px;color:var(--app-text-placeholder)}
+.hint{font-size:11px;color:var(--app-text-placeholder);margin-top:1px}
+textarea.ctl{height:64px;align-items:flex-start;padding-top:9px;resize:none;font-family:var(--sans)}
+.switch{width:34px;height:19px;border-radius:10px;background:var(--app-primary-solid);position:relative;margin-left:auto}
+.switch::after{content:"";position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff}
+
+/* 子表：原 el-tabs type=card + child-table */
+.section{margin-top:26px;border-top:1px solid var(--app-border);padding-top:20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:13px;font-weight:650;color:var(--app-text);display:flex;align-items:center;gap:9px}
+.section-title .n{font-family:var(--mono);font-size:10px;color:var(--app-primary);background:var(--app-primary-soft);border-radius:4px;padding:2px 6px}
+.section-tip{font-size:11px;color:var(--app-text-placeholder)}
+.btn{height:32px;border:1px solid var(--app-border);background:var(--app-bg-container);color:var(--app-text-regular);border-radius:var(--app-radius-sm);padding:0 12px;font-size:12px;cursor:pointer}
+.btn.primary{background:var(--app-primary-solid);border-color:var(--app-primary-solid);color:#fff;font-weight:600}
+.child-table{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--app-border);border-radius:var(--app-radius-sm);overflow:hidden}
+.child-table th{text-align:left;padding:9px 12px;font-size:11px;color:var(--app-text-secondary);background:var(--app-bg-hover);border-bottom:1px solid var(--app-border);font-weight:600}
+.child-table td{padding:9px 12px;border-bottom:1px solid var(--app-border-light);color:var(--app-text-regular)}
+.child-table tr:last-child td{border-bottom:none}
+.child-table input{width:100%;border:none;background:transparent;outline:none;font-family:var(--mono);font-size:11.5px;color:var(--app-text)}
+.child-table .del{border:none;background:none;color:var(--app-danger);cursor:pointer;font-size:12px;font-family:inherit}
+
+/* 底部操作区 */
+.dlg-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid var(--app-border);background:var(--app-bg-hover)}
+.dlg-foot .meta{font-family:var(--mono);font-size:10px;color:var(--app-text-placeholder)}
+.foot-actions{display:flex;gap:9px}
+.btn.lg{height:38px;padding:0 22px;font-size:13px}
+.btn.cancel{background:var(--app-bg-container)}
+.btn.primary.lg{min-width:104px}
+
+.note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2d50;color:#fff;border-radius:8px;padding:9px 15px;font-size:11px;box-shadow:0 8px 24px rgba(6,14,40,.25);z-index:10;display:flex;gap:12px;align-items:center;white-space:nowrap}
+.note b{color:#8fb0ff;font-weight:600}
+.note .x{opacity:.65}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="page-ghost"></div>
+  <div class="dialog">
+    <div class="dlg-head">
+      <div class="dlg-title"><h3>编辑村民人口档案</h3><span class="mono">FORM · 2 COL</span></div>
+      <button class="dlg-close">×</button>
+    </div>
+
+    <div class="dlg-body">
+      <div class="form-grid">
+        <div class="field"><label><span class="req">*</span>姓名</label><div class="ctl filled">王建国</div></div>
+        <div class="field"><label><span class="req">*</span>身份证号</label><div class="ctl filled">110101196603120037</div></div>
+        <div class="field"><label>性别</label><div class="ctl">男 <span class="select-like">▾</span></div></div>
+        <div class="field"><label>出生日期</label><div class="ctl filled">1966-03-12</div></div>
+        <div class="field"><label>民族</label><div class="ctl">汉族 <span class="select-like">▾</span></div></div>
+        <div class="field"><label>文化程度</label><div class="ctl">小学 <span class="select-like">▾</span></div></div>
+        <div class="field"><label>政治面貌</label><div class="ctl">群众 <span class="select-like">▾</span></div></div>
+        <div class="field"><label>所属网格</label><div class="ctl">第二网格 <span class="select-like">▾</span></div></div>
+        <div class="field"><label>联系电话</label><div class="ctl filled">13800138000</div></div>
+        <div class="field"><label>是否启用</label><div class="ctl"><span style="font-size:12px">启用</span><span class="switch"></span></div></div>
+        <div class="field full"><label>备注</label><textarea class="ctl">常住人口，房屋资产已登记</textarea><div class="hint">主表与子表在同一事务中保存（先清后插）</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">房屋资产 <span class="n">2 条明细</span></div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="section-tip">主表与子表在同一事务中保存（先清后插）</span>
+            <button class="btn primary">＋ 添加明细</button>
+          </div>
+        </div>
+        <table class="child-table">
+          <thead><tr><th style="width:22%">房产类型</th><th style="width:22%">详细地址</th><th style="width:18%">面积(㎡)</th><th style="width:22%">产权人</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><input value="自建房"></td><td><input value="第二网格 18 号"></td><td><input value="120"></td><td><input value="王建国"></td><td><button class="del">删除</button></td></tr>
+            <tr><td><input value="承包地"></td><td><input value="村东头 3 亩"></td><td><input value="2000"></td><td><input value="王建国"></td><td><button class="del">删除</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dlg-foot">
+      <span class="meta">GEN FORM · MARKER-SAFE</span>
+      <div class="foot-actions">
+        <button class="btn lg cancel">取 消</button>
+        <button class="btn primary lg">确 定</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note"><span class="x">改造前</span><b>密集表单 + 紫色主按钮 + 卡片式子表</b><span>·</span><span class="x">改造后</span><b>两列对齐 + 标签在框上 + 子表细边框 + 底部操作区</b></div>
+</body>
+</html>

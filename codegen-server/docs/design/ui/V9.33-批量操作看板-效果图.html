@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V9.33 数据批量操作能力包 · 看板效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:760px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.blue{color:var(--cg-primary)}.stat .v.warn{color:var(--cg-warning)}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.gray{background:#f0f2f6;color:#79839b}
+.toolbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--cg-border-light);border-radius:7px 7px 0 0;padding:11px 14px}
+.toolbar input,.toolbar select{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:12px;color:var(--cg-text-regular);background:#fff}
+.tabs{display:flex;gap:2px;margin-left:10px}
+.tabs span{padding:5px 11px;border-radius:4px;font-size:11px;color:var(--cg-text-secondary);cursor:pointer}
+.tabs span.on{background:var(--cg-primary-soft);color:var(--cg-primary);font-weight:600}
+.panel{background:#fff;border:1px solid var(--cg-border-light);border-top:none;border-radius:0 0 7px 7px;padding:14px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px}
+th{background:#f8fafc;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+tr:hover td{background:#fafbfe}
+.link{color:var(--cg-primary);cursor:pointer}
+.mono{font-family:Consolas,Monaco,monospace;font-size:10.5px;color:var(--cg-text-regular)}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
+.mini-card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:12px 14px}
+.mini-card h4{font-size:12px;margin-bottom:9px;color:var(--cg-text-regular)}
+.progress{height:6px;background:#eef1f7;border-radius:3px;overflow:hidden;margin:7px 0 3px}
+.progress i{display:block;height:100%;background:var(--cg-primary);border-radius:3px}
+.progress.g i{background:var(--cg-success)}.progress.o i{background:var(--cg-warning)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:7px 14px;font-size:11px;margin-top:8px}
+.kv b{font-weight:600;color:var(--cg-text-regular)}
+.kv span{color:var(--cg-text-secondary)}
+.note{background:#fffbe9;border:1px solid #f5e2a8;color:#8a6a1f;border-radius:5px;padding:8px 11px;font-size:11px;margin-bottom:12px}
+.steps{display:flex;gap:7px;margin-bottom:10px}
+.step{border:1px solid var(--cg-border);border-radius:4px;padding:5px 10px;font-size:10.5px;color:var(--cg-text-secondary);background:#fff}
+.step.on{border-color:var(--cg-primary);color:var(--cg-primary);background:var(--cg-primary-soft);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="browser">
+  <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="url">http://localhost:9530/#/gen/batch　项目：默认系统</span></div>
+<div class="app">
+  <div class="side">
+    <div class="logo">码匠代码生成器<small>CodeGen Console</small></div>
+    <div class="grp">生成工作台</div>
+    <a href="#">规格工件链</a><a href="#">行业模板</a><a href="#">MCP 管理台</a>
+    <div class="grp">规格与质量</div>
+    <a href="#">意图澄清</a><a href="#">质量门禁</a><a href="#">后处理引擎</a>
+    <a href="#">截图验收</a><a href="#">集成发布</a><a href="#">项目记忆</a>
+    <a href="#" class="on">批量操作</a>
+    <div class="grp">系统</div><a href="#">项目管理</a><a href="#">数据表管理</a>
+  </div>
+  <div class="main">
+    <div class="crumb">规格与质量 / 批量操作</div>
+    <div class="page-head">
+      <div><div class="page-title">数据批量操作能力包</div>
+        <div class="page-desc">批量增改删 · CSV 三段式导入 · 多线程分片 · 幂等与并发设防</div></div>
+      <div><button class="btn">下载 CSV 模板</button>　<button class="btn">导入预览</button>　<button class="btn pri">+ 新建批次</button></div>
+    </div>
+    <div class="note">第 10 个能力包：开关 OFF 时生成产物逐字节零 diff；ON 时产物自带批量 API + 前端批量交互。</div>
+    <div class="stats">
+      <div class="stat"><div class="k">批次总数</div><div class="v blue">3</div><div class="sub">今日新增 3</div></div>
+      <div class="stat"><div class="k">成功批次</div><div class="v ok">1</div><div class="sub">SUCCESS</div></div>
+      <div class="stat"><div class="k">部分成功</div><div class="v warn">1</div><div class="sub">PARTIAL</div></div>
+      <div class="stat"><div class="k">执行中</div><div class="v blue">1</div><div class="sub">RUNNING</div></div>
+      <div class="stat"><div class="k">失败行</div><div class="v" style="color:var(--cg-danger)">1</div><div class="sub">唯一键冲突</div></div>
+    </div>
+    <div class="toolbar">
+      <input placeholder="批号 / 业务类型" value="">　<select><option>全部状态</option><option>SUCCESS</option><option>PARTIAL</option><option>RUNNING</option></select>
+      <button class="btn pri">查询</button>　<button class="btn">重置</button>
+      <div class="tabs"><span class="on">全部 3</span><span>批量新增 1</span><span>批量修改 1</span><span>导入 1</span></div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>批号</th><th>业务类型</th><th>操作</th><th>模式</th><th>状态</th><th>行数（成功/失败）</th><th>分片进度</th><th>发起人</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td class="mono link">B202611301500000001A1B2</td><td>gen_table</td><td><span class="tag b">CREATE</span></td><td>SHARD</td><td><span class="tag g">SUCCESS</span></td><td>5 / 5 · 0</td><td><div class="progress g"><i style="width:100%"></i></div>1/1</td><td>admin</td><td class="link">详情</td></tr>
+          <tr><td class="mono link">B202611301505000002C3D4</td><td>gen_table</td><td><span class="tag p">UPDATE</span></td><td>SHARD</td><td><span class="tag o">PARTIAL</span></td><td>3 / 2 · 1</td><td><div class="progress o"><i style="width:100%"></i></div>1/1</td><td>admin</td><td class="link">失败明细</td></tr>
+          <tr><td class="mono link">B202611301510000003E5F6</td><td>gen_table</td><td><span class="tag gray">IMPORT</span></td><td>SHARD</td><td><span class="tag b">RUNNING</span></td><td>4 / 2 · 0</td><td><div class="progress"><i style="width:50%"></i></div>0/1</td><td>admin</td><td class="link">刷新进度</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="split">
+      <div class="mini-card">
+        <h4>批次进度 · B202611301510000003E5F6</h4>
+        <div class="progress"><i style="width:50%"></i></div>
+        <div class="kv">
+          <div><b>总行数</b> <span>4</span></div><div><b>成功 / 失败</b> <span>2 / 0</span></div>
+          <div><b>分片</b> <span>1 片（阈值 500）</span></div><div><b>执行模式</b> <span>SHARD 分片级事务</span></div>
+          <div><b>幂等键</b> <span class="mono">seed-import-001</span></div><div><b>请求指纹</b> <span class="mono">fp-seed-import-001</span></div>
+        </div>
+        <h4 style="margin-top:14px">CSV 导入三段式</h4>
+        <div class="steps"><span class="step on">① 下载模板</span><span class="step on">② 上传预览</span><span class="step">③ 按批号提交</span></div>
+        <table><thead><tr><th>行</th><th>tableName</th><th>tableComment</th><th>校验</th></tr></thead><tbody>
+          <tr><td>1</td><td class="mono">mall_order</td><td>商城订单</td><td><span class="tag g">通过</span></td></tr>
+          <tr><td>2</td><td class="mono">mall_goods</td><td>商城商品</td><td><span class="tag g">通过</span></td></tr>
+          <tr><td>3</td><td class="mono">sys_user</td><td>重复表</td><td><span class="tag r">唯一键冲突</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="mini-card">
+        <h4>失败明细 · B202611301505000002C3D4</h4>
+        <table><thead><tr><th>行号</th><th>业务 ID</th><th>失败原因</th><th>原始值</th></tr></thead><tbody>
+          <tr><td>3</td><td class="mono">9003</td><td><span class="tag r">唯一键冲突</span> table_name=sys_user 已存在</td><td class="mono">{"tableName":"sys_user"}</td></tr>
+        </tbody></table>
+        <h4 style="margin-top:14px">并发四层设防</h4>
+        <table><thead><tr><th>层</th><th>机制</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+          <tr><td>入口限流</td><td>滑动窗口 10 批/分钟/用户</td><td>3 / 10</td><td><span class="tag g">正常</span></td></tr>
+          <tr><td>线程池隔离</td><td>核心 4 / 最大 8 / 队列 200</td><td>CallerRunsPolicy</td><td><span class="tag g">正常</span></td></tr>
+          <tr><td>连接池保护</td><td>全局信号量</td><td>1 / 8</td><td><span class="tag g">正常</span></td></tr>
+          <tr><td>行级并发</td><td>乐观锁 version + 唯一键幂等</td><td>冲突重试 3 次</td><td><span class="tag g">正常</span></td></tr>
+        </tbody></table>
+        <div class="note" style="margin-top:12px;margin-bottom:0">坑库防线：批号 = 时间戳 + 4 位序号 + UUID；Long ID 全链路字符串化；失败明细走响应体不塞响应头。</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</body>
+</html>

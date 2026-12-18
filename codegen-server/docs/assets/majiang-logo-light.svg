@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" width="520" height="128" role="img" aria-label="码匠 CodeGen — Harness for AI-generated code">
+  <title>码匠 CodeGen</title>
+  <defs>
+    <linearGradient id="lb-badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f8bff"/>
+      <stop offset="0.55" stop-color="#3b6aef"/>
+      <stop offset="1" stop-color="#2249c8"/>
+    </linearGradient>
+    <linearGradient id="lb-hammer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd97a"/>
+      <stop offset="1" stop-color="#ffab2e"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8,8)">
+    <rect x="0" y="0" width="112" height="112" rx="28" fill="url(#lb-badge)"/>
+    <rect x="0.75" y="0.75" width="110.5" height="110.5" rx="27.25" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+    <g fill="#ffffff" fill-opacity="0.42">
+      <rect x="54" y="10" width="4" height="7" rx="2"/>
+      <rect x="54" y="95" width="4" height="7" rx="2"/>
+      <rect x="10" y="54" width="7" height="4" rx="2"/>
+      <rect x="95" y="54" width="7" height="4" rx="2"/>
+      <rect x="24" y="24" width="6" height="4" rx="2" transform="rotate(45 27 26)"/>
+      <rect x="82" y="24" width="6" height="4" rx="2" transform="rotate(-45 85 26)"/>
+      <rect x="24" y="84" width="6" height="4" rx="2" transform="rotate(-45 27 86)"/>
+      <rect x="82" y="84" width="6" height="4" rx="2" transform="rotate(45 85 86)"/>
+    </g>
+    <path d="M42 39 L29 56 L42 73" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M70 39 L83 56 L70 73" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="rotate(16 56 56)">
+      <rect x="53" y="44" width="6" height="36" rx="3" fill="#ffffff"/>
+      <rect x="43" y="35" width="26" height="12" rx="5" fill="url(#lb-hammer)"/>
+    </g>
+    <g fill="#ffd35c">
+      <circle cx="42" cy="92" r="3.2"/>
+      <circle cx="56" cy="94" r="3.2"/>
+      <circle cx="70" cy="92" r="3.2"/>
+    </g>
+  </g>
+  <g transform="translate(140,40)" fill="#1f2d50">
+    <text x="0" y="34" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="42" font-weight="800" letter-spacing="2">码匠</text>
+    <text x="112" y="34" font-family="'Segoe UI',system-ui,sans-serif" font-size="21" font-weight="600" letter-spacing="1.2" opacity="0.72">CodeGen</text>
+    <text x="1" y="62" font-family="'Segoe UI',system-ui,sans-serif" font-size="12.5" font-weight="500" letter-spacing="2.6" fill="#3b6aef">HARNESS FOR AI-GENERATED CODE</text>
+  </g>
+</svg>

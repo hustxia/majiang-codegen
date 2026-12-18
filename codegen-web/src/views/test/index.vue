@@ -784,7 +784,7 @@ export default {
 .suites {
   width: 200px;
   flex: 0 0 200px;
-  border-right: 1px solid #ebeef5;
+  border-right: 1px solid var(--cg-border-light);
   padding-right: 10px;
 }
 .aside-head {
@@ -792,7 +792,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
-  color: #909399;
+  color: var(--cg-text-secondary);
   font-size: 12px;
 }
 .suite {
@@ -804,15 +804,15 @@ export default {
   font-size: 13px;
 }
 .suite:hover {
-  background: #f5f7fa;
+  background: var(--cg-bg-hover);
 }
 .suite.active {
-  background: #ecf5ff;
-  color: #409eff;
+  background: var(--cg-primary-soft);
+  color: var(--cg-primary);
   font-weight: 500;
 }
 .suite-count {
-  color: #909399;
+  color: var(--cg-text-secondary);
   font-family: monospace;
 }
 .main {
@@ -836,7 +836,7 @@ export default {
 .editor-result {
   flex: 1;
   min-width: 0;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--cg-border-light);
   border-radius: 4px;
   padding: 10px;
 }
@@ -848,7 +848,7 @@ export default {
   margin-bottom: 8px;
 }
 .result-empty {
-  color: #909399;
+  color: var(--cg-text-secondary);
   font-size: 12px;
 }
 .result-line {
@@ -858,7 +858,7 @@ export default {
   margin-bottom: 8px;
 }
 .result-error {
-  color: #f56c6c;
+  color: var(--cg-danger);
   font-size: 12px;
   margin-bottom: 8px;
   word-break: break-all;
@@ -868,13 +868,13 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 4px 0;
-  border-top: 1px solid #f2f6fc;
+  border-top: 1px solid var(--cg-bg-hover);
   font-size: 12px;
   flex-wrap: wrap;
 }
 .assert-target {
   font-family: monospace;
-  color: #606266;
+  color: var(--cg-text-regular);
 }
 .run-head {
   display: flex;
@@ -890,30 +890,30 @@ export default {
   margin: 4px 0 10px;
   white-space: pre-wrap;
   word-break: break-all;
-  color: #606266;
+  color: var(--cg-text-regular);
 }
 .mono {
   font-family: monospace;
 }
 .muted {
-  color: #909399;
+  color: var(--cg-text-secondary);
 }
 .ok {
-  color: #67c23a;
+  color: var(--cg-success);
 }
 .bad {
-  color: #f56c6c;
+  color: var(--cg-danger);
 }
 .danger {
-  color: #f56c6c;
+  color: var(--cg-danger);
 }
 .hint {
-  color: #e6a23c;
+  color: var(--cg-warning);
   font-size: 12px;
   margin-left: 6px;
 }
 .empty {
-  color: #c0c4cc;
+  color: var(--cg-text-placeholder);
   font-size: 12px;
   padding: 8px;
 }

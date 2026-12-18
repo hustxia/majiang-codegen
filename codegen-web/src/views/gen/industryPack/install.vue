@@ -144,16 +144,16 @@ export default {
 
 <style scoped>
 .form-card { margin-top: 14px; padding: 18px; }
-.section-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; padding-left: 8px; border-left: 3px solid #3d6df5; }
+.section-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; padding-left: 8px; border-left: 3px solid var(--cg-primary); }
 .pack-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .pack-item { margin: 0; }
-.sub { color: #7c87a3; font-size: 11px; margin-left: 8px; }
+.sub { color: var(--cg-text-secondary); font-size: 11px; margin-left: 8px; }
 .mono { font-family: Consolas, Monaco, monospace; }
 .mod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
-.summary div { background: #ecf0fe; border-radius: 6px; padding: 14px; text-align: center; }
-.summary b { display: block; font-size: 22px; color: #3d6df5; }
-.summary span { font-size: 11px; color: #7c87a3; }
-.warn-box { background: #f6f8fd; border: 1px dashed #dde5f2; border-radius: 6px; padding: 12px 14px; font-size: 12px; color: #7c87a3; line-height: 1.8; }
+.summary div { background: var(--cg-primary-soft); border-radius: 6px; padding: 14px; text-align: center; }
+.summary b { display: block; font-size: 22px; color: var(--cg-primary); }
+.summary span { font-size: 11px; color: var(--cg-text-secondary); }
+.warn-box { background: var(--cg-bg-hover); border: 1px dashed var(--cg-border); border-radius: 6px; padding: 12px 14px; font-size: 12px; color: var(--cg-text-secondary); line-height: 1.8; }
 </style>
