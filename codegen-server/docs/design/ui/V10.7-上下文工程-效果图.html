@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V10.7 上下文工程 · 效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:1180px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{margin-bottom:12px}.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.alert{display:flex;gap:8px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0ff;color:#3a63c7;border-radius:5px;padding:9px 12px;font-size:11px;margin-bottom:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.blue{color:var(--cg-primary)}.stat .v.warn{color:var(--cg-warning)}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;margin-bottom:14px;overflow:hidden}
+.card .hd{background:#f8fafc;border-bottom:1px solid var(--cg-border-light);padding:9px 13px;font-size:12px;font-weight:600;color:var(--cg-text-regular);display:flex;justify-content:space-between;align-items:center}
+.card .hd small{font-weight:400;color:var(--cg-text-secondary);margin-left:6px}
+.card .bd{padding:13px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px;vertical-align:top}
+th{background:#fbfcfe;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+.mono{font-family:Consolas,Monaco,monospace;font-size:11px}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px;display:inline-block}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.gray{background:#f0f2f6;color:#79839b}
+.op-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;flex-wrap:wrap}
+.op-bar .lbl{color:var(--cg-text-secondary)}
+.sel{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:11px;color:var(--cg-text-regular);background:#fff}
+.inp{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:11px;color:var(--cg-text-secondary);background:#fff}
+.area{border:1px solid var(--cg-border);border-radius:4px;padding:8px 10px;font-family:Consolas,Monaco,monospace;font-size:11px;line-height:1.6;color:var(--cg-text-regular);background:#fbfcff;min-height:104px;white-space:pre-wrap}
+.result{border:1px solid var(--cg-border-light);border-radius:6px;padding:10px 12px;background:#fbfcff;margin-top:10px}
+.result .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px}
+.result .meta{color:var(--cg-text-secondary)}.result .meta b{color:var(--cg-success)}
+.result .line{font-size:11px;color:var(--cg-text-regular);margin-top:6px}
+.result .line span.k{color:var(--cg-text-secondary);display:inline-block;width:64px}
+.code{background:#f6f8fc;border:1px solid var(--cg-border-light);border-radius:4px;padding:8px 10px;font-family:Consolas,Monaco,monospace;font-size:11px;line-height:1.6;color:var(--cg-text-regular);white-space:pre-wrap;margin-top:6px}
+.vt{margin-left:4px}
+.foot{font-size:10.5px;color:var(--cg-text-secondary);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="browser">
+  <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="url">http://localhost:9531/#/gen/context/engineering　项目：默认系统</span></div>
+  <div class="app">
+    <div class="side">
+      <div class="logo">码匠代码生成器<small>CODEGEN PLATFORM</small></div>
+      <div class="grp">规格与质量</div><a href="#">生成物审查</a><a href="#">多 Agent 编排</a><a href="#" class="on">上下文工程</a><a href="#">质量门禁</a><a href="#">项目记忆</a><a href="#">记忆治理</a><a href="#">模型路由</a>
+      <div class="grp">项目与数据</div><a href="#">项目管理</a><a href="#">MCP 权限治理</a>
+      <div class="grp">模板与范式</div><a href="#">行业模板</a><a href="#">技能分发</a>
+      <div class="grp">生成作业</div><a href="#">流水线</a><a href="#">AI 智能建表</a>
+    </div>
+    <div class="main">
+      <div class="crumb">首页 / 上下文工程</div>
+      <div class="page-head"><div class="page-title">上下文工程</div><div class="page-desc">进 LLM 前压缩冗余上下文（token 瘦身 ≥20%）+ 低 token 热注入最新 Web 规范，模板变量契约全程不破。</div></div>
+      <div class="alert"><b>说明</b><span>压缩只删冗余不改语义：双花括号 / 美元花括号形式的模板变量视为契约字段保留；token 口径固定可复现（中文 1 字≈1 token，其余 4 字符≈1 token）；规范按文件关键词命中后低 token 注入。</span></div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">评测次数</div><div class="v blue">3</div><div class="sub">契约通过 3 · 失败 0</div></div>
+        <div class="stat"><div class="k">平均 token 降幅</div><div class="v ok">44%</div><div class="sub">目标 ≥ 20%</div></div>
+        <div class="stat"><div class="k">平均注入 token</div><div class="v warn">36</div><div class="sub">规范热注入成本</div></div>
+        <div class="stat"><div class="k">规范片段</div><div class="v">8</div><div class="sub">累计命中 3</div></div>
+      </div>
+
+      <div class="card">
+        <div class="hd">上下文压缩评测 <small>粘贴原始上下文 → 压缩 → 查看降幅 / 契约 / 步骤明细</small></div>
+        <div class="bd">
+          <div class="op-bar"><span class="lbl">场景</span><span class="sel">GENERAL ▾</span><label><input type="checkbox"> 落评测记录</label><button class="btn pri">压缩</button><button class="btn">填入示例</button></div>
+          <div class="area">// auto-generated header with a very long redundant comment about the pipeline configuration
+# generator config description line that should be dropped during compression
+
+
+SELECT * FROM {{table}}    WHERE    ${column}   =   1;
+log line repeated below
+log line repeated below
+log line repeated below
+// keep this template variable {{table}} in comment
+生成用户订单表的查询   这是一段中文说明文字用于占据token数量</div>
+          <div class="result">
+            <div class="row"><span class="tag g">契约通过 · 0 幻觉字段</span><span class="meta">token 123 → 68 · 字符 414 → 192 · 降幅 <b>44.72%</b></span></div>
+            <div class="line"><span class="k">模板变量：</span><span class="tag b vt">table</span><span class="tag b vt">column</span></div>
+            <div class="line"><span class="k">压缩步骤：</span><span class="mono">trim-line-tail → collapse-blank-lines → collapse-spaces → drop-comment-lines:2 → fold-repeat-lines:3</span></div>
+            <div class="line"><span class="k">压缩后上下文</span></div>
+            <div class="code">SELECT * FROM {{table}} WHERE ${column} = 1;
+log line repeated below  [x3]
+// keep this template variable {{table}} in comment
+生成用户订单表的查询 这是一段中文说明文字用于占据token数量</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">规范热注入 <small>按生成文件关键词命中最新规范，低 token 注入；预算 0 表示不限</small></div>
+        <div class="bd">
+          <div class="op-bar"><span class="lbl">场景</span><span class="sel">FRONTEND ▾</span><span class="inp focus">src/views/order/dialog.vue modal confirm</span><span class="lbl">预算</span><span class="sel">0</span><button class="btn pri">注入</button></div>
+          <div class="result">
+            <div class="row"><span class="tag b">命中 1 条规范</span><span class="meta">注入 token <b>34</b> · 跳过 0</span></div>
+            <div class="line"><span class="tag gray">dialog</span>　Dialog 元素　<span class="meta">34 tok</span></div>
+            <div class="code">/* spec: dialog */
+模态框用 &lt;dialog&gt; + showModal()，自带焦点陷阱与 ::backdrop；关闭用 close()，不要用自定义遮罩层。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">评测台账 <small>每次落库评测可追溯降幅 / 契约 / 步骤</small><button class="btn" style="padding:3px 9px">刷新</button></div>
+        <div class="bd" style="padding:0">
+          <table>
+            <tr><th>时间</th><th>场景</th><th>原始 token</th><th>压缩 token</th><th>降幅</th><th>变量数</th><th>契约</th></tr>
+            <tr><td class="mono">2026-12-18 09:56</td><td><span class="tag b">FRONTEND</span></td><td>123</td><td>68</td><td style="color:var(--cg-success);font-weight:700">44.72%</td><td>2</td><td><span class="tag g">通过</span></td></tr>
+            <tr><td class="mono">2026-12-18 09:54</td><td><span class="tag b">GENERAL</span></td><td>123</td><td>68</td><td style="color:var(--cg-success);font-weight:700">44.72%</td><td>2</td><td><span class="tag g">通过</span></td></tr>
+            <tr><td class="mono">2026-12-18 09:51</td><td><span class="tag b">BACKEND</span></td><td>118</td><td>70</td><td style="color:var(--cg-success);font-weight:700">40.68%</td><td>2</td><td><span class="tag g">通过</span></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">规范片段库 <small>最新 Web / 后端规范（低 token 摘要）</small></div>
+        <div class="bd" style="padding:0">
+          <table>
+            <tr><th>规范 key</th><th>标题</th><th>场景</th><th>token</th><th>优先级</th><th>启用</th><th>内容（注入正文）</th></tr>
+            <tr><td class="mono">view-transitions</td><td>View Transitions API</td><td><span class="tag b">FRONTEND</span></td><td>42</td><td>10</td><td><span class="tag g">是</span></td><td>视图切换用 document.startViewTransition(...) 做过渡…</td></tr>
+            <tr><td class="mono">popover</td><td>Popover API</td><td><span class="tag b">FRONTEND</span></td><td>38</td><td>20</td><td><span class="tag g">是</span></td><td>浮层优先用原生 popover，自动处理顶层堆叠与 ESC…</td></tr>
+            <tr><td class="mono">dialog</td><td>Dialog 元素</td><td><span class="tag b">FRONTEND</span></td><td>34</td><td>30</td><td><span class="tag g">是</span></td><td>模态框用 &lt;dialog&gt; + showModal()，自带焦点陷阱…</td></tr>
+            <tr><td class="mono">springboot3-jakarta</td><td>Spring Boot 3 迁移要点</td><td><span class="tag b">BACKEND</span></td><td>36</td><td>10</td><td><span class="tag g">是</span></td><td>Spring Boot 3 用 jakarta.* 命名空间，Java 17+…</td></tr>
+            <tr><td class="mono">structured-clone</td><td>structuredClone</td><td><span class="tag b">GENERAL</span></td><td>30</td><td>60</td><td><span class="tag g">是</span></td><td>深拷贝用 structuredClone 保留 Date/Map/Set…</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
