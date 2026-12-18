@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V10.1 Skills 分发层 · 技能分发效果图</title>
+<style>
+:root{
+  --cg-primary:#3d6df5; --cg-primary-soft:#ecf0fe; --cg-text:#1f2d50; --cg-text-regular:#3b4867;
+  --cg-text-secondary:#7c87a3; --cg-bg-page:#f3f5fa; --cg-bg-container:#fff; --cg-border:#dde5f2;
+  --cg-border-light:#e9eef8; --cg-success:#18a058; --cg-warning:#e6a23c; --cg-danger:#e05252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--cg-text);background:#e8ebf2;font-size:13px;line-height:1.6}
+.wrap{max-width:1280px;margin:24px auto}
+.browser{background:var(--cg-bg-container);border-radius:10px;box-shadow:0 8px 32px rgba(31,45,80,.14);overflow:hidden;margin-bottom:26px;border:1px solid var(--cg-border)}
+.bar{height:38px;background:#f7f9fc;border-bottom:1px solid var(--cg-border);display:flex;align-items:center;padding:0 14px;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d5dbe6}.dot.r{background:#ee6a6a}.dot.y{background:#e6b84a}.dot.g{background:#4db86a}
+.url{margin-left:14px;background:#fff;border:1px solid var(--cg-border);border-radius:4px;padding:3px 12px;color:var(--cg-text-secondary);font-size:11px;flex:1}
+.app{display:flex;min-height:720px}
+.side{width:176px;background:#1d2842;color:#aab8d8;padding:14px 0;flex-shrink:0}
+.side .logo{color:#fff;font-weight:700;font-size:14px;padding:6px 18px 4px}.side .logo small{display:block;font-weight:400;font-size:10px;color:#8292b8}
+.side .grp{font-size:10px;color:#7384aa;padding:12px 18px 5px;letter-spacing:1px}
+.side a{display:block;padding:8px 18px;color:#aab8d8;text-decoration:none;font-size:12px}
+.side a.on{background:var(--cg-primary);color:#fff}
+.main{flex:1;background:var(--cg-bg-page);padding:18px 22px;min-width:0}
+.crumb{color:var(--cg-text-secondary);font-size:11px;margin-bottom:12px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.page-title{font-size:18px;font-weight:700}.page-desc{color:var(--cg-text-secondary);font-size:11.5px;margin-top:3px}
+.btn{border:1px solid var(--cg-border);background:#fff;color:var(--cg-text-regular);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn.pri{background:var(--cg-primary);color:#fff;border-color:var(--cg-primary)}
+.alert{display:flex;gap:8px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0ff;color:#3a63c7;border-radius:5px;padding:9px 12px;font-size:11px;margin-bottom:13px}
+.alert b{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:11px 12px}
+.stat .k{font-size:10.5px;color:var(--cg-text-secondary)}.stat .v{font-size:22px;font-weight:700;margin:4px 0 2px}
+.stat .v.ok{color:var(--cg-success)}.stat .v.blue{color:var(--cg-primary)}.stat .v.warn{color:var(--cg-warning)}
+.stat .sub{font-size:9.5px;color:var(--cg-text-secondary)}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px}.tag.g{background:#e8f7ef;color:var(--cg-success)}.tag.o{background:#fdf3e5;color:var(--cg-warning)}.tag.r{background:#fdeaea;color:var(--cg-danger)}.tag.b{background:var(--cg-primary-soft);color:var(--cg-primary)}.tag.p{background:#f1ebfd;color:#7b43d6}.tag.gray{background:#f0f2f6;color:#79839b}
+.toolbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--cg-border-light);border-radius:7px 7px 0 0;padding:11px 14px}
+.toolbar input,.toolbar select{border:1px solid var(--cg-border);border-radius:4px;padding:5px 9px;font-size:12px;color:var(--cg-text-regular);background:#fff}
+.panel{background:#fff;border:1px solid var(--cg-border-light);border-top:none;border-radius:0 0 7px 7px;padding:14px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--cg-border-light);font-size:11px}
+th{background:#f8fafc;color:var(--cg-text-secondary);font-weight:600;font-size:10.5px}
+tr:hover td{background:#fafbfe}
+.mono{font-family:Consolas,Monaco,monospace;font-size:11.5px}
+.link{color:var(--cg-primary);cursor:pointer}
+.split{display:grid;grid-template-columns:1fr .9fr;gap:14px;margin-top:14px}
+.mini-card{background:#fff;border:1px solid var(--cg-border-light);border-radius:7px;padding:12px 14px}
+.mini-card h4{font-size:12px;margin-bottom:9px;color:var(--cg-text-regular)}
+pre.md{background:#f7f9fc;border:1px solid var(--cg-border-light);border-radius:5px;padding:9px 11px;font-size:10.3px;color:#3b4867;white-space:pre-wrap;line-height:1.65;max-height:230px;overflow:auto;font-family:Consolas,Monaco,monospace}
+.kv{font-size:11px}.kv div{display:flex;padding:3px 0;border-bottom:1px dashed var(--cg-border-light)}.kv span:first-child{color:var(--cg-text-secondary);width:78px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="browser">
+  <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="url">http://localhost:9531/#/gen/skill　项目：默认系统</span></div>
+  <div class="app">
+    <div class="side">
+      <div class="logo">码匠代码生成器<small>CODEGEN PLATFORM</small></div>
+      <div class="grp">项目与数据</div><a href="#">项目管理</a><a href="#">数据表管理</a><a href="#">MCP 服务</a>
+      <div class="grp">规格与质量</div><a href="#">澄清向导</a><a href="#">Spec-First 工作台</a><a href="#">质量门禁</a><a href="#">后处理</a><a href="#">截图验收</a>
+      <div class="grp">模板与范式</div><a href="#">行业模板</a><a href="#">模板市场</a><a href="#" class="on">技能分发</a>
+      <div class="grp">工作台</div><a href="#">项目记忆</a><a href="#">流程编排</a><a href="#">批量操作</a>
+    </div>
+    <div class="main">
+      <div class="crumb">模板与范式 / 技能分发</div>
+      <div class="page-head">
+        <div><div class="page-title">技能分发</div><div class="page-desc">把生成器能力封装成可被 Coding Agent 按需加载的 SKILL.md 技能包，列示、预览与扫描同步。</div></div>
+        <div><button class="btn pri">⟳ 扫描同步</button></div>
+      </div>
+      <div class="alert"><b>ℹ 说明</b><span>Skills 是 instruction layer（告诉 Agent 怎么做），MCP 是 connectivity layer（把工具接进来）；两者互补，不互相替代。技能包以 classpath:/skills/ 为真源，扫描幂等同步入库。</span></div>
+      <div class="stats">
+        <div class="stat"><div class="k">技能包总数</div><div class="v blue">6</div><div class="sub">classpath 扫描入库</div></div>
+        <div class="stat"><div class="k">启用 ACTIVE</div><div class="v ok">6</div><div class="sub">停用 0</div></div>
+        <div class="stat"><div class="k">覆盖分类</div><div class="v">5</div><div class="sub">建模/建表/生成/验收/回滚</div></div>
+        <div class="stat"><div class="k">SKILL.md 资产</div><div class="v ok">6</div><div class="sub">版本均 1.0.0</div></div>
+      </div>
+      <div class="toolbar">
+        <input placeholder="编码 / 名称 / 描述" style="width:220px">
+        <select><option>全部分类</option><option>建模 modeling</option><option>建表 schema</option><option>生成 gen</option><option>验收 verify</option><option>回滚 rollback</option></select>
+        <button class="btn pri">查询</button><button class="btn">重置</button>
+        <span style="margin-left:auto;color:var(--cg-text-secondary);font-size:10.5px">共 6 条</span>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>编码</th><th>名称</th><th>分类</th><th>版本</th><th>状态</th><th>触发描述</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">modeling</td><td>建模技能包</td><td><span class="tag b">建模</span></td><td>1.0.0</td><td><span class="tag g">启用</span></td><td>用户说"建一个XX系统/帮我建模"时触发</td><td class="link">预览</td></tr>
+            <tr><td class="mono">schema</td><td>建表技能包</td><td><span class="tag g">建表</span></td><td>1.0.0</td><td><span class="tag g">启用</span></td><td>用户说"生成表结构/建表DDL"时触发</td><td class="link">预览</td></tr>
+            <tr><td class="mono">generate</td><td>生成技能包</td><td><span class="tag o">生成</span></td><td>1.0.0</td><td><span class="tag g">启用</span></td><td>用户说"生成代码/跑流水线"时触发</td><td class="link">预览</td></tr>
+            <tr><td class="mono">ddl-preview</td><td>DDL 预览技能包</td><td><span class="tag gray">验收</span></td><td>1.0.0</td><td><span class="tag g">启用</span></td><td>用户说"预览SQL/先看DDL"时触发</td><td class="link">预览</td></tr>
+            <tr><td class="mono">verify</td><td>验收技能包</td><td><span class="tag gray">验收</span></td><td>1.0.0</td><td><span class="tag g">启用</span></td><td>用户说"验收/检查生成页面"时触发</td><td class="link">预览</td></tr>
+            <tr><td class="mono">rollback</td><td>回滚技能包</td><td><span class="tag r">回滚</span></td><td>1.0.0</td><td><span class="tag g">启用</span></td><td>用户说"回滚/撤销上次生成"时触发</td><td class="link">预览</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="split">
+        <div class="mini-card">
+          <h4>技能包预览 · modeling（抽屉）</h4>
+          <div class="kv">
+            <div><span>编码</span><span class="mono">modeling</span></div>
+            <div><span>版本</span><span>1.0.0</span></div>
+            <div><span>分类</span><span>建模 modeling</span></div>
+            <div><span>状态</span><span class="tag g">ACTIVE</span></div>
+            <div><span>文件路径</span><span class="mono">skills/modeling/SKILL.md</span></div>
+          </div>
+        </div>
+        <div class="mini-card">
+          <h4>SKILL.md 正文</h4>
+<pre class="md">---
+name: modeling
+description: 把一句话需求转成结构化领域模型与表清单
+version: 1.0.0
+---
+# 建模技能包
+## 何时使用
+用户说"建一个XX系统"时触发。
+## 步骤
+1. 抽取领域名词 → 实体清单
+2. 识别实体关系（1:N / N:M）
+3. 输出表清单（三段式字段）
+## 硬约束
+- 保留字扫描：desc/order/key 加反引号
+- 审计列：create_by/create_time/...
+- 不落库，仅产出规格供人确认</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
