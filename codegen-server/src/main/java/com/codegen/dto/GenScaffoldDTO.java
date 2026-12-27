@@ -96,6 +96,12 @@ public class GenScaffoldDTO {
     @Schema(description = "V9.31 分布式事务策略覆盖：TCC/LOCAL_MSG/SAGA/SEATA_AT；空=按场景自动选型（支付→TCC、通知/审计→本地消息表、activiti→SAGA、其余→Seata AT）")
     private String txStrategy;
 
+    @Schema(description = "V10.11 是否生成 Redis 缓存能力包（依赖/配置/Cache-Aside/三防/降级/Lua 分布式锁/限流外化），默认 false；关闭时产物逐字节零 diff。系统配置请把 sys_project.cache_enabled 设为同值")
+    private Boolean cacheEnabled;
+
+    @Schema(description = "V10.11 是否生成 RocketMQ 消息能力包（依赖/配置/Producer 三态/Consumer 幂等/事务回查/死信/Topic 预创建），默认 false；关闭时产物逐字节零 diff。系统配置请把 sys_project.mq_enabled 设为同值")
+    private Boolean mqEnabled;
+
     @Schema(description = "V6.7 是否生成测试骨架（src/test 集成测试 + H2 内存库，打开即 mvn test 全绿），默认 true；multi/micro 工程暂不支持（P1）")
     private Boolean testEnabled;
 
