@@ -83,6 +83,11 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
         boolean txOn = cloudOn && Boolean.TRUE.equals(dto.getTxEnabled());
         String txStrategy = org.springframework.util.StringUtils.hasText(dto.getTxStrategy())
                 ? dto.getTxStrategy().trim().toUpperCase(java.util.Locale.ROOT) : "";
+        // V10.11 Redis 缓存 / RocketMQ 消息能力包：开关缺省关 → 存量产物逐字节零 diff。
+        // 与 cloudOn/txOn 一样放局部变量，不放实例字段，避免单例 service 并发生成串状态。
+        boolean cacheOn = Boolean.TRUE.equals(dto.getCacheEnabled());
+        boolean mqOn = Boolean.TRUE.equals(dto.getMqEnabled());
+        String mqPrefix = ScaffoldCacheWriter.normalizedPrefix(project);
         // V6.7 产物测试出厂：缺省开（只写 src/test，零运行时侵入）；
         // V9.31：cloud 增强开启时解开 multi/micro 测试限制（G8），用跨模块 @SpringBootTest 模板
         boolean testEnabled = !Boolean.FALSE.equals(dto.getTestEnabled()) && (!multi || cloudOn);
@@ -281,7 +286,12 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                 }
             }
         } else {
-            write(backendRoot, "pom.xml", ScaffoldPomWriter.pomXml(dto, appName, project, pkg, backendModule, serverPort, activiti, payEnabled, testEnabled), "backend", force, vo, counter);
+            write(backendRoot, "pom.xml",
+                    ScaffoldMqWriter.withMqDependencies(
+                            ScaffoldCacheWriter.withCacheDependencies(
+                                    ScaffoldPomWriter.pomXml(dto, appName, project, pkg, backendModule, serverPort,
+                                            activiti, payEnabled, testEnabled), cacheOn), mqOn),
+                    "backend", force, vo, counter);
         }
 
         String pkgPath = "src/main/java/" + pkg.replace('.', '/');
@@ -405,10 +415,12 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
             write(bootRoot, "Dockerfile", ScaffoldOpsWriter.dockerfileText(), "backend", force, vo, counter);
             write(bootRoot, ".dockerignore", ScaffoldOpsWriter.dockerignoreText(), "backend", force, vo, counter);
             write(bootRoot, "docker-compose.yml",
-                    cloudOn
-                            ? ScaffoldCloudWriter.dockerComposeCloud(project, stem, String.valueOf(serverPort),
-                                    txOn, java.util.Collections.singletonList(stem))
-                            : ScaffoldOpsWriter.dockerComposeYml(project, serverPort, micro),
+                    ScaffoldMqWriter.withMiddlewareCompose(
+                            cloudOn
+                                    ? ScaffoldCloudWriter.dockerComposeCloud(project, stem, String.valueOf(serverPort),
+                                            txOn, java.util.Collections.singletonList(stem))
+                                    : ScaffoldOpsWriter.dockerComposeYml(project, serverPort, micro),
+                            cacheOn, mqOn, project),
                     "backend", force, vo, counter);
             write(bootRoot, "deploy/ci-github-actions.yml.example", ScaffoldOpsWriter.ciGithubActionsText(),
                     "backend", force, vo, counter);
@@ -451,6 +463,59 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                     + "首次启动前导入 db/file.sql 建 sys_file 表（流水线自动导入），"
                     + "生成页面里 html_type=图片/文件上传 的列自动带上传控件与缩略图预览");
         }
+        // V10.11 Redis 缓存能力包：cacheEnabled 开启才生成（缺省关 → 存量产物逐字节零 diff）。
+        if (cacheOn) {
+            write(commonRoot, pkgPath + "/common/cache/CacheConfig.java",
+                    ScaffoldCacheWriter.cacheConfigJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/cache/CacheKeyBuilder.java",
+                    ScaffoldCacheWriter.cacheKeyBuilderJava(pkg, mqPrefix), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/cache/CacheFallback.java",
+                    ScaffoldCacheWriter.cacheFallbackJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/cache/RedisCacheService.java",
+                    ScaffoldCacheWriter.redisCacheServiceJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/cache/RedisLock.java",
+                    ScaffoldCacheWriter.redisLockJava(pkg), "backend", force, vo, counter);
+            // 仅鉴权基座开启时生成限流后端（实现 AuthContextFilter.RateLimitCounter）
+            if (Boolean.TRUE.equals(dto.getWithAuth())) {
+                write(commonRoot, pkgPath + "/common/cache/RedisRateLimitCounter.java",
+                        ScaffoldCacheWriter.redisRateLimitCounterJava(pkg), "backend", force, vo, counter);
+            }
+            vo.getNextSteps().add("Redis 缓存能力包：默认 cache.strict=false，无 Redis 时降级直查 DB 且 /actuator/health 不 DOWN；"
+                    + "docker compose up -d redis 或配置 REDIS_HOST/REDIS_PORT 即可启用；KEY 前缀见 CacheKeyBuilder");
+        }
+        // V10.11 RocketMQ 消息能力包：mqEnabled 开启才生成（缺省关 → 存量产物逐字节零 diff）。
+        if (mqOn) {
+            write(commonRoot, pkgPath + "/common/mq/MqTopics.java",
+                    ScaffoldMqWriter.mqTopicsJava(pkg, mqPrefix), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/mq/MqProducer.java",
+                    ScaffoldMqWriter.mqProducerJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/mq/MqTransactionListener.java",
+                    ScaffoldMqWriter.mqTransactionListenerJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/mq/MqIdempotentStore.java",
+                    ScaffoldMqWriter.mqIdempotentStoreJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/mq/MqConsumerBase.java",
+                    ScaffoldMqWriter.mqConsumerBaseJava(pkg), "backend", force, vo, counter);
+            write(commonRoot, pkgPath + "/common/mq/MqDeadLetterService.java",
+                    ScaffoldMqWriter.mqDeadLetterServiceJava(pkg), "backend", force, vo, counter);
+            write(bootRoot, "db/mq_message.sql", ScaffoldMqWriter.mqMessageDdlSql(), "backend", force, vo, counter);
+            write(bootRoot, "scripts/init-topics.sh",
+                    ScaffoldMqWriter.initTopicsSh(mqPrefix), "backend", force, vo, counter);
+            // 与 V9.31 LOCAL_MSG 组合时补本地消息表投递器（共用 tx_local_message，不重复建表）
+            if (txOn && "LOCAL_MSG".equals(txStrategy)) {
+                write(commonRoot, pkgPath + "/common/mq/LocalMessageRelay.java",
+                        ScaffoldMqWriter.localMessageRelayJava(pkg), "backend", force, vo, counter);
+            }
+            // 双开时补多实例缓存失效广播监听器
+            if (cacheOn) {
+                write(commonRoot, pkgPath + "/common/cache/CacheInvalidateListener.java",
+                        ScaffoldCacheWriter.cacheInvalidateListenerJava(pkg,
+                                mqPrefix + "-cache-invalidate", mqPrefix + "-cache-invalidate-group"),
+                        "backend", force, vo, counter);
+            }
+            vo.getNextSteps().add("RocketMQ 消息能力包：先执行 db/mq_message.sql，再 docker compose up -d namesrv broker"
+                    + " 并运行 bash scripts/init-topics.sh 预创建 Topic（避免首次事务消息 ~10s 延迟）；"
+                    + "无 Broker 时可设 MQ_MOCK=true 走内存通道");
+        }
         // V6.7 产物测试出厂：testEnabled 开启才生成（缺省开；multi/micro 已在上方置关）。
         // src/test 全套：H2 测试 profile + 基座表 DDL + 登录态基类；业务表测试与建表在 /gen/apply 按表落盘。
         // pom 测试依赖（starter-test + h2）随 pomXml 注入，本块只写文件
@@ -467,6 +532,10 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                 write(bootRoot, "src/test/resources/schema/file.sql",
                         ScaffoldOpsWriter.testResource("file.sql", pkg), "backend", force, vo, counter);
             }
+            if (mqOn) {
+                write(bootRoot, "src/test/resources/schema/mq_message.sql",
+                        ScaffoldMqWriter.mqMessageDdlSql(), "backend", force, vo, counter);
+            }
             write(bootRoot, "src/test/java/" + pkg.replace('.', '/') + "/LoginStateTestSupport.java",
                     ScaffoldOpsWriter.testResource("LoginStateTestSupport.java", pkg), "backend", force, vo, counter);
             vo.getNextSteps().add("测试骨架：cd " + bootRoot + " && mvn test（H2 内存库，无需外部 MySQL）；"
@@ -474,7 +543,12 @@ public class GenScaffoldServiceImpl implements GenScaffoldService {
                     + "关掉请在 系统管理→项目 里把「测试骨架」设为不生成后重新脚手架");
         }
         write(bootRoot, "src/main/resources/application.yml",
-                ScaffoldPomWriter.applicationYml(dto, pkg, project, serverPort, stem, micro, payEnabled, fileEnabled),
+                ScaffoldMqWriter.withMqYml(
+                        ScaffoldCacheWriter.withCacheYml(
+                                ScaffoldPomWriter.applicationYml(dto, pkg, project, serverPort, stem, micro,
+                                        payEnabled, fileEnabled),
+                                cacheOn, project),
+                        mqOn, project),
                 "backend", force, vo, counter);
         if (micro) {
             // V6.0：Nacos 配置中心接入模板（注释态）。V9.31 cloudOn 时替换为 Nacos config 契约（namespace/group/dataId 约定）。

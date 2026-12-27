@@ -224,6 +224,8 @@ CREATE TABLE `sys_project` (
   `supported_languages` text DEFAULT NULL COMMENT '启用语言码,逗号分隔(空=全部启用)',
   `i18n_enabled` tinyint DEFAULT NULL COMMENT 'V8.0 产物国际化开关:NULL/0=关 1=开',
   `chart_enabled` tinyint DEFAULT NULL COMMENT 'V9.15 数据可视化图表能力包:NULL/0=关 1=生成看板与聚合接口',
+  `cache_enabled` tinyint DEFAULT NULL COMMENT 'V10.11 Redis缓存能力包:NULL/0=关 1=生成',
+  `mq_enabled` tinyint DEFAULT NULL COMMENT 'V10.11 RocketMQ消息能力包:NULL/0=关 1=生成',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_project_code` (`project_code`,`deleted`),
   KEY `idx_default` (`is_default`)

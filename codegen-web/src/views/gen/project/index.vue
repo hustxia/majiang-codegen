@@ -349,6 +349,9 @@ const defaultForm = () => ({
   fileEnabled: null,
   // V9.15 数据可视化图表：null=未配置（关）
   chartEnabled: null,
+  // V10.11 Redis 缓存 / RocketMQ 消息能力包：null=未配置（关）
+  cacheEnabled: null,
+  mqEnabled: null,
   // V6.7 测试骨架：null=未配置（开）——方向与其它能力包相反，测试零运行时侵入
   testEnabled: null,
   // V6.8 品牌外观：全部可空，空=回落（项目名 / 内置 logo / #e1251b）
@@ -418,6 +421,16 @@ const triStateDefs = [
     key: 'chartEnabled',
     label: '数据可视化图表',
     tip: '开=生成数据看板（ChartCard + echarts + 每表 /stats 聚合接口，图型由列元数据自动推导）；关=不生成；未配置=关'
+  },
+  {
+    key: 'cacheEnabled',
+    label: 'Redis 缓存能力包',
+    tip: '开=生成 Redis 缓存基座（Cache-Aside/三防/降级/Lua 分布式锁/限流外化）；关=不生成；未配置=关。缓存不可用时自动降级 DB 且不影响 /actuator/health'
+  },
+  {
+    key: 'mqEnabled',
+    label: 'RocketMQ 消息能力包',
+    tip: '开=生成 RocketMQ 消息基座（Producer 三态/Consumer 幂等/事务回查/死信/Topic 预创建脚本）；关=不生成；未配置=关。与分布式事务 LOCAL_MSG 策略组合时自动打通本地消息表投递'
   },
   {
     key: 'testEnabled',

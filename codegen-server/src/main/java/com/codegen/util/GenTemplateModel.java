@@ -280,6 +280,22 @@ public final class GenTemplateModel {
     }
 
     /**
+     * V10.11 Redis 缓存能力包开关的回落唯一实现：系统级 → 硬编码关。
+     * 三态可空（V4.4 教训）：NULL/0=关，1=开；关时产物逐字节零 diff。
+     */
+    public static boolean resolveCache(Integer projectVal) {
+        return projectVal != null && projectVal == 1;
+    }
+
+    /**
+     * V10.11 RocketMQ 消息能力包开关的回落唯一实现：系统级 → 硬编码关。
+     * 三态可空（V4.4 教训）：NULL/0=关，1=开；关时产物逐字节零 diff。
+     */
+    public static boolean resolveMq(Integer projectVal) {
+        return projectVal != null && projectVal == 1;
+    }
+
+    /**
      * V6.7 测试骨架开关的回落唯一实现：系统级 → 硬编码<b>开</b>。
      * 与 resolvePay/resolveFile 方向相反：测试只写 src/test 目录，零运行时侵入，
      * 没有理由默认关；test_enabled=0 才显式关闭。
