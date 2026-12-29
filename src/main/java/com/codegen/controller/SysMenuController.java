@@ -2,6 +2,7 @@ package com.codegen.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.dto.SysMenuPageDTO;
 import com.codegen.dto.SysMenuSaveDTO;
 import com.codegen.entity.SysMenu;
@@ -29,6 +30,7 @@ import java.util.List;
  * 菜单 Controller
  */
 @Tag(name = "菜单", description = "菜单管理")
+@RequireSuperAdmin
 @RestController
 @RequestMapping("/menu")
 public class SysMenuController {

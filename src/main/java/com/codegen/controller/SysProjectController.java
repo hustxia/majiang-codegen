@@ -1,5 +1,6 @@
 package com.codegen.controller;
 
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.common.result.Result;
 import com.codegen.entity.SysProject;
 import com.codegen.service.SysProjectService;
@@ -25,6 +26,7 @@ import java.util.List;
  * 前端下拉、筛选、管理页共用同一份数据。
  */
 @Tag(name = "系统台账", description = "多系统输出的根配置")
+@RequireSuperAdmin
 @RestController
 @RequestMapping("/project")
 public class SysProjectController {

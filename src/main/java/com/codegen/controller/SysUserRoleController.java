@@ -2,6 +2,7 @@ package com.codegen.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.dto.SysUserRolePageDTO;
 import com.codegen.dto.SysUserRoleSaveDTO;
 import com.codegen.entity.SysUserRole;
@@ -27,6 +28,7 @@ import java.util.List;
  * 用户角色关联 Controller
  */
 @Tag(name = "用户角色", description = "用户角色关联管理")
+@RequireSuperAdmin
 @RestController
 @RequestMapping("/user-role")
 public class SysUserRoleController {

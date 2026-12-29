@@ -1,6 +1,7 @@
 package com.codegen.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.codegen.common.auth.RequirePermission;
 import com.codegen.common.context.UserContext;
 import com.codegen.common.exception.BusinessException;
 import com.codegen.common.result.Result;
@@ -54,6 +55,7 @@ public class DocController {
     private PermissionService permissionService;
 
     @Operation(summary = "上传文档")
+    @RequirePermission("doc:upload")
     @PostMapping("/upload")
     public Result<DocVO> upload(@RequestParam("file") MultipartFile file) {
         require("doc:upload");
@@ -61,6 +63,7 @@ public class DocController {
     }
 
     @Operation(summary = "文档分页列表")
+    @RequirePermission("doc:list")
     @PostMapping("/page")
     public Result<Page<DocVO>> page(@RequestBody(required = false) DocQuery query) {
         require("doc:list");
@@ -68,6 +71,7 @@ public class DocController {
     }
 
     @Operation(summary = "预览能力探测")
+    @RequirePermission("doc:list")
     @GetMapping("/meta/{id}")
     public Result<DocMetaVO> meta(@PathVariable("id") Long id) {
         require("doc:list");
@@ -75,6 +79,7 @@ public class DocController {
     }
 
     @Operation(summary = "PDF 预览流（原件 PDF 或 Office 转换结果）")
+    @RequirePermission("doc:list")
     @GetMapping("/preview/{id}")
     public ResponseEntity<?> preview(@PathVariable("id") Long id) {
         try {
@@ -90,6 +95,7 @@ public class DocController {
     }
 
     @Operation(summary = "原始文件流（浏览器渲染 .docx 用）")
+    @RequirePermission("doc:list")
     @GetMapping("/raw/{id}")
     public ResponseEntity<?> raw(@PathVariable("id") Long id) {
         try {
@@ -106,6 +112,7 @@ public class DocController {
     }
 
     @Operation(summary = "下载文档（附件，保留原始文件名）")
+    @RequirePermission("doc:list")
     @GetMapping("/download/{id}")
     public ResponseEntity<?> download(@PathVariable("id") Long id) {
         try {
@@ -119,6 +126,7 @@ public class DocController {
     }
 
     @Operation(summary = "删除文档（逻辑删，物理文件保留）")
+    @RequirePermission("doc:remove")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable("id") Long id) {
         require("doc:remove");

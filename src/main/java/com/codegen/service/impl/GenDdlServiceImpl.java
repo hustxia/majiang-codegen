@@ -1,5 +1,6 @@
 package com.codegen.service.impl;
 
+import com.codegen.common.context.UserContext;
 import com.codegen.common.exception.BusinessException;
 import com.codegen.common.result.ResultCode;
 import com.codegen.config.GenPipelineProperties;
@@ -8,6 +9,7 @@ import com.codegen.dto.GenDdlImportDTO;
 import com.codegen.dto.GenColumnDTO;
 import com.codegen.dto.GenTableSaveDTO;
 import com.codegen.service.GenDdlService;
+import com.codegen.service.PermissionService;
 import com.codegen.service.DictDetectService;
 import com.codegen.service.DictService;
 import com.codegen.service.GenTableService;
@@ -75,8 +77,28 @@ public class GenDdlServiceImpl implements GenDdlService {
     private static final Set<String> SYSTEM_SCHEMAS = Set.of(
             "information_schema", "mysql", "performance_schema", "sys");
 
+    /** 本入口只允许标准 DDL 首关键字，杜绝 UPDATE/INSERT/DELETE/GRANT/SET 等 DML 或权限语句 */
+    private static final Pattern DDL_FIRST_WORD = Pattern.compile(
+            "^\\s*(?:--[^\\n]*\\n|#[^\\n]*\\n|/\\*[\\s\\S]*?\\*/\\s*)*"
+                    + "(CREATE|ALTER|DROP|TRUNCATE|RENAME|COMMENT|USE)\\b",
+            Pattern.CASE_INSENSITIVE);
+
+    /** 禁止可执行对象与文件读写，防止借 DDL 入口在部署主机上落地代码或导出文件 */
+    private static final Pattern FORBIDDEN_DDL = Pattern.compile(
+            "\\b(CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:TRIGGER|FUNCTION|PROCEDURE|EVENT)\\b"
+                    + "|INTO\\s+(?:OUTFILE|DUMPFILE)\\b|LOAD_FILE\\s*\\(|LOAD\\s+DATA\\s+INFILE\\b)",
+            Pattern.CASE_INSENSITIVE);
+
+    /** 平台系统表（sys_*）一律禁止通过 DDL 入口触碰 */
+    private static final Pattern PLATFORM_TABLE = Pattern.compile(
+            "(?<![A-Za-z0-9_$])`?sys_[a-z0-9_$]+`?", Pattern.CASE_INSENSITIVE);
+
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    /** 服务层权限兜底：HTTP 入口由 @RequireSuperAdmin + PermissionGuardInterceptor 拦截 */
+    @Autowired
+    private PermissionService permissionService;
 
     /** 建库分批配置（gen.pipeline.db-batch-size）；单测直接 new 本实现时未注入，按不分批兜底 */
     @Autowired
@@ -211,6 +233,7 @@ public class GenDdlServiceImpl implements GenDdlService {
 
     @Override
     public GenDdlExecuteVO execute(GenDdlExecuteDTO dto) {
+        guardCaller();
         List<String> statements = split(dto.getDdl());
         if (statements.isEmpty()) {
             throw new BusinessException(400, "DDL 为空或无法解析出有效语句");
@@ -224,6 +247,7 @@ public class GenDdlServiceImpl implements GenDdlService {
         // 1. 先确定目标库：入参 > DDL 里的 USE / CREATE DATABASE > 当前连接库
         String schema = firstNonBlank(dto.getSchema(), detectSchema(statements), currentSchema());
         validateSchema(schema);
+        validateDdlSafety(statements, schema);
         vo.setSchema(schema);
 
         // 目标库预检（V5.1.4 事故）：库不存在且 DDL 也不建库时必须拒绝执行——
@@ -591,6 +615,55 @@ public class GenDdlServiceImpl implements GenDdlService {
         }
         if (SYSTEM_SCHEMAS.contains(schema.toLowerCase(Locale.ROOT))) {
             throw new BusinessException(400, "禁止操作系统库：" + schema);
+        }
+    }
+
+    /**
+     * Issue #10 纵深防御：DDL 执行器直连平台数据源，因此不仅要在 HTTP 层限定超管，
+     * 还必须在服务层拒绝 DML/权限语句、平台库与 sys_* 系统表，避免误操作或二次提权。
+     */
+    private void guardCaller() {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            // HTTP 请求必带登录态（AuthContextFilter 保证）；此处兼容内部调度与单测直调
+            return;
+        }
+        boolean superAdmin = UserContext.isSuper()
+                || (permissionService != null && permissionService.isSuperAdmin(userId));
+        if (!superAdmin) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "仅超级管理员可执行 DDL");
+        }
+    }
+
+    private void validateDdlSafety(List<String> statements, String targetSchema) {
+        String platformSchema = currentSchema();
+        if (platformSchema != null && platformSchema.equalsIgnoreCase(targetSchema)) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(),
+                    "禁止将平台库 `" + targetSchema + "` 作为 DDL 目标库");
+        }
+        Pattern platformRef = platformSchema == null ? null
+                : Pattern.compile("(?<![A-Za-z0-9_$])`?" + Pattern.quote(platformSchema) + "`?\\s*\\.",
+                        Pattern.CASE_INSENSITIVE);
+        for (String stmt : statements) {
+            Matcher first = DDL_FIRST_WORD.matcher(stmt);
+            if (!first.find()) {
+                throw new BusinessException(ResultCode.FORBIDDEN.getCode(),
+                        "仅允许执行标准 DDL，已拒绝：" + summarize(stmt));
+            }
+            String verb = first.group(1).toUpperCase(Locale.ROOT);
+            if ("USE".equals(verb)) {
+                Matcher use = USE_DB.matcher(stmt);
+                if (!use.find() || !targetSchema.equalsIgnoreCase(use.group(1))) {
+                    throw new BusinessException(ResultCode.FORBIDDEN.getCode(),
+                            "禁止切换到非目标库：" + summarize(stmt));
+                }
+            }
+            if (FORBIDDEN_DDL.matcher(stmt).find()
+                    || PLATFORM_TABLE.matcher(stmt).find()
+                    || (platformRef != null && platformRef.matcher(stmt).find())) {
+                throw new BusinessException(ResultCode.FORBIDDEN.getCode(),
+                        "DDL 包含禁止内容（可执行对象/文件读写/平台系统表）：" + summarize(stmt));
+            }
         }
     }
 
