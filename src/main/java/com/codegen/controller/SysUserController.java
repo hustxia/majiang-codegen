@@ -2,9 +2,12 @@ package com.codegen.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.codegen.common.auth.PermitAuthenticated;
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.common.context.UserContext;
 import com.codegen.common.exception.BusinessException;
 import com.codegen.common.result.ResultCode;
+import com.codegen.dto.ChangePasswordDTO;
 import com.codegen.dto.SysUserPageDTO;
 import com.codegen.dto.SysUserSaveDTO;
 import com.codegen.dto.ThemeSaveDTO;
@@ -32,6 +35,7 @@ import java.util.List;
  * 平台用户 Controller
  */
 @Tag(name = "平台用户", description = "平台用户管理")
+@RequireSuperAdmin
 @RestController
 @RequestMapping("/user")
 public class SysUserController {
@@ -91,7 +95,7 @@ public class SysUserController {
     @Operation(summary = "删除平台用户")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
-        userService.removeById(id);
+        userService.deleteUser(id);
         return Result.ok();
     }
 
@@ -111,7 +115,17 @@ public class SysUserController {
      * <p>保存后不会立即改变当前页面 —— 前端按产品约定提示「重新登录生效」，
      * 由下次登录时 /auth/login 下发的 themeId 驱动首屏渲染。
      */
+    @Operation(summary = "修改当前登录用户自己的密码（需校验原密码）")
+    @PermitAuthenticated
+    @PutMapping("/password")
+    public Result<Void> changeOwnPassword(@RequestBody ChangePasswordDTO dto) {
+        userService.changeOwnPassword(dto == null ? null : dto.getOldPassword(),
+                dto == null ? null : dto.getNewPassword());
+        return Result.ok();
+    }
+
     @Operation(summary = "保存当前用户界面主题偏好")
+    @PermitAuthenticated
     @PutMapping("/theme")
     public Result<String> saveTheme(@RequestBody ThemeSaveDTO dto) {
         Long userId = UserContext.getUserId();

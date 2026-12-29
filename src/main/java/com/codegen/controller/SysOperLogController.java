@@ -2,6 +2,7 @@ package com.codegen.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.common.result.Result;
 import com.codegen.dto.SysOperLogPageDTO;
 import com.codegen.entity.SysOperLog;
@@ -27,6 +28,7 @@ import java.util.List;
  * <p>日志只读：提供查询与清理，不提供新增/修改——能改的日志没有审计价值。
  */
 @Tag(name = "操作日志", description = "操作日志查询")
+@RequireSuperAdmin
 @RestController
 @RequestMapping("/oper-log")
 public class SysOperLogController {

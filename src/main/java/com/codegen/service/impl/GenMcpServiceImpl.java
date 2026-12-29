@@ -1,6 +1,8 @@
 package com.codegen.service.impl;
 
+import com.codegen.common.context.UserContext;
 import com.codegen.common.exception.BusinessException;
+import com.codegen.common.result.ResultCode;
 import com.codegen.entity.GenMcpCallLog;
 import com.codegen.entity.GenSpecArtifact;
 import com.codegen.mapper.GenMcpCallLogMapper;
@@ -8,9 +10,11 @@ import com.codegen.service.GenConvergeService;
 import com.codegen.service.GenMcpService;
 import com.codegen.service.GenPipelineService;
 import com.codegen.service.GenSpecService;
+import com.codegen.service.PermissionService;
 import com.codegen.vo.GenMcpToolDefinition;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,6 +26,10 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class GenMcpServiceImpl implements GenMcpService {
+
+    /** MCP 是独立 Servlet，不走 Spring MVC 权限拦截器，必须在此单独守卫 */
+    @Autowired(required = false)
+    private PermissionService permissionService;
 
     private static final List<GenMcpToolDefinition> TOOLS = List.of(
             new GenMcpToolDefinition("codegen_spec_save", "保存 SDD 规格工件新版本", """
@@ -107,6 +115,7 @@ public class GenMcpServiceImpl implements GenMcpService {
 
     @Override
     public Object call(String toolName, Map<String, Object> arguments) {
+        guardCaller();
         long started = System.nanoTime();
         try {
             Object result = route(toolName, arguments);
@@ -115,6 +124,22 @@ public class GenMcpServiceImpl implements GenMcpService {
         } catch (RuntimeException e) {
             audit(toolName, arguments, "FAILED", null, truncate(e.getMessage(), 2000), started);
             throw e;
+        }
+    }
+
+    /**
+     * Issue #10：MCP 工具可触发流水线构建（ProcessBuilder），不允许普通用户绕过 MVC 拦截器调用。
+     * userId 为空时兼容内部调度/单测直调，HTTP/MCP 入口的登录态由 AuthContextFilter 保证。
+     */
+    private void guardCaller() {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            return;
+        }
+        boolean superAdmin = UserContext.isSuper()
+                || (permissionService != null && permissionService.isSuperAdmin(userId));
+        if (!superAdmin) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "仅超级管理员可调用 MCP 工具");
         }
     }
 

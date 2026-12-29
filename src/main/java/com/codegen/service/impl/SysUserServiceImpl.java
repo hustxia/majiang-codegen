@@ -2,6 +2,7 @@ package com.codegen.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.codegen.common.context.UserContext;
 import com.codegen.dto.LoginDTO;
 import com.codegen.dto.SysUserSaveDTO;
 import com.codegen.entity.SysUser;
@@ -19,13 +20,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -55,6 +59,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Autowired
     private PermissionService permissionService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Override
     public LoginVO login(LoginDTO dto) {
@@ -116,6 +123,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public void saveUser(SysUserSaveDTO dto) {
+        requireSuperAdminCaller();
         if (dto == null || !StringUtils.hasText(dto.getUsername())) {
             throw new BusinessException(400, "用户名不能为空");
         }
@@ -134,6 +142,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public void updateUser(SysUserSaveDTO dto) {
+        requireSuperAdminCaller();
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "用户 ID 不能为空");
+        }
         SysUser entity = new SysUser();
         BeanUtils.copyProperties(dto, entity);
         if (StringUtils.hasText(dto.getPassword())) {
@@ -147,17 +159,88 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void assignRoles(Long userId, List<Long> roleIds) {
+        requireSuperAdminCaller();
+        if (userId == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "用户 ID 不能为空");
+        }
+        // 父账号不得修改自己的角色，也不得剥夺任何超管的角色（避免把 admin 锁死或被降级）
+        if (Objects.equals(userId, UserContext.getUserId()) || permissionService.isSuperAdmin(userId)) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "禁止修改自己或超级管理员的角色");
+        }
+        List<Long> distinctRoleIds = roleIds == null ? List.of() : roleIds.stream()
+                .filter(Objects::nonNull).distinct().toList();
+        if (roleIds != null && distinctRoleIds.size() != roleIds.size()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "角色 ID 重复或为空");
+        }
+        if (!distinctRoleIds.isEmpty()) {
+            String placeholders = String.join(",", Collections.nCopies(distinctRoleIds.size(), "?"));
+            Integer validCount = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM sys_role WHERE deleted = 0 AND status = 1 AND id IN (" + placeholders + ")",
+                    Integer.class, distinctRoleIds.toArray());
+            if (validCount == null || validCount != distinctRoleIds.size()) {
+                throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "存在无效或已停用的角色");
+            }
+        }
         LambdaQueryWrapper<SysUserRole> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SysUserRole::getUserId, userId);
         userRoleService.remove(wrapper);
-        if (roleIds != null && !roleIds.isEmpty()) {
-            List<SysUserRole> list = roleIds.stream().map(roleId -> {
+        if (!distinctRoleIds.isEmpty()) {
+            List<SysUserRole> list = distinctRoleIds.stream().map(roleId -> {
                 SysUserRole ur = new SysUserRole();
                 ur.setUserId(userId);
                 ur.setRoleId(roleId);
                 return ur;
             }).collect(Collectors.toList());
             userRoleService.saveBatch(list);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUser(Long id) {
+        requireSuperAdminCaller();
+        if (id == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "用户 ID 不能为空");
+        }
+        if (Objects.equals(id, UserContext.getUserId()) || permissionService.isSuperAdmin(id)) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "禁止删除自己或超级管理员");
+        }
+        removeById(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void changeOwnPassword(String oldPassword, String newPassword) {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new BusinessException(ResultCode.UNAUTHORIZED.getCode(), "未登录或登录状态已失效");
+        }
+        if (!StringUtils.hasText(oldPassword) || !StringUtils.hasText(newPassword)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "原密码与新密码均不能为空");
+        }
+        SysUser user = getById(userId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.UNAUTHORIZED.getCode(), "用户不存在");
+        }
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "原密码错误");
+        }
+        SysUser update = new SysUser();
+        update.setId(userId);
+        update.setPassword(passwordEncoder.encode(newPassword));
+        updateById(update);
+    }
+
+    /**
+     * 服务层兜底：即使将来新增了绕过拦截器的调用入口，用户写操作也必须由超管发起。
+     */
+    private void requireSuperAdminCaller() {
+        Long callerId = UserContext.getUserId();
+        if (callerId == null) {
+            throw new BusinessException(ResultCode.UNAUTHORIZED.getCode(), "未登录或登录状态已失效");
+        }
+        if (!UserContext.isSuper() && !permissionService.isSuperAdmin(callerId)) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "仅超级管理员可执行该操作");
         }
     }
 

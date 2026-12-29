@@ -2,6 +2,7 @@ package com.codegen.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.dto.SysRoleMenuBatchDTO;
 import com.codegen.dto.SysRoleMenuPageDTO;
 import com.codegen.dto.SysRoleMenuSaveDTO;
@@ -29,6 +30,7 @@ import java.util.List;
  * 角色菜单关联 Controller
  */
 @Tag(name = "角色菜单", description = "角色菜单关联管理")
+@RequireSuperAdmin
 @RestController
 @RequestMapping("/role-menu")
 public class SysRoleMenuController {

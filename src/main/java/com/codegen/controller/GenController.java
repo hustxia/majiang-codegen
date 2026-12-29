@@ -1,6 +1,7 @@
 package com.codegen.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.codegen.common.auth.RequireSuperAdmin;
 import com.codegen.config.GenOutputProperties;
 import com.codegen.dto.GenApplyDTO;
 import com.codegen.dto.GenDbImportDTO;
@@ -426,6 +427,7 @@ public class GenController {
     }
 
     @Operation(summary = "执行 DDL 并自动导入表配置（建库建表一键导入）")
+    @RequireSuperAdmin
     @PostMapping("/db/execute-ddl")
     public Result<GenDdlExecuteVO> executeDdl(@Valid @RequestBody GenDdlExecuteDTO dto) {
         return Result.ok(genDdlService.execute(dto));

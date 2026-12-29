@@ -1,5 +1,6 @@
 package com.codegen.controller;
 
+import com.codegen.common.auth.RequirePermission;
 import com.codegen.common.context.UserContext;
 import com.codegen.common.exception.BusinessException;
 import com.codegen.common.result.Result;
@@ -40,6 +41,7 @@ import java.util.Map;
  * 同时统一加 monitor:view 权限，避免把整个指标树暴露给任意登录用户。
  */
 @Tag(name = "系统监控")
+@RequirePermission("monitor:view")
 @RestController
 @RequestMapping("/monitor")
 public class MonitorController {

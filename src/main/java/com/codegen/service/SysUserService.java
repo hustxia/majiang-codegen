@@ -35,9 +35,19 @@ public interface SysUserService extends IService<SysUser> {
     void updateUser(SysUserSaveDTO dto);
 
     /**
-     * 分配角色（先删后插）
+     * 分配角色（先删后插，仅超级管理员可调用，且不得修改超管自身角色）
      */
     void assignRoles(Long userId, List<Long> roleIds);
+
+    /**
+     * 删除平台用户（仅超级管理员可调用，且不得删除自己或超管）
+     */
+    void deleteUser(Long id);
+
+    /**
+     * 当前登录用户修改自己的密码：必须校验原密码。
+     */
+    void changeOwnPassword(String oldPassword, String newPassword);
 
     /**
      * 保存界面主题偏好，返回落库后的主题 ID。
