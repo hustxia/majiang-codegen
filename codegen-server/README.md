@@ -29,14 +29,21 @@
 mysql -uroot -p -e "CREATE DATABASE gen_platform DEFAULT CHARSET utf8mb4;"
 mysql -uroot -p gen_platform < docs/sql/V1.0__init.sql
 
-# 2. Run backend
+# 2. Run backend (DB_PASSWORD and JWT_SECRET have NO public defaults)
 cp src/main/resources/application-local.yml.example src/main/resources/application-local.yml
+export DB_PASSWORD='<your-mysql-password>'
+export JWT_SECRET=$(openssl rand -hex 32)   # >= 32 chars; startup refuses missing/default secret
 mvn package -DskipTests && java -jar target/codegen-server.jar
+# First boot generates a one-time random password for `admin` in the backend startup log
 
 # 3. Run frontend
 cd ../codegen-web && npm install && npm run dev
-# Open http://localhost:9530  →  admin / admin123
+# Open http://localhost:9530  →  admin + the one-time random password from the startup log
 ```
+> **Docker Compose**：`cp .env.example .env`，填入 `DB_PASSWORD` 与 `JWT_SECRET`，再执行
+> `docker compose up -d --build`。3306/8120 默认只绑定 `127.0.0.1`，缺失密钥或口令时
+> compose 直接报错退出；初始管理员口令见 `docker compose logs codegen-server`。详情见
+> [Docker 快速开始](docs/quick-start-docker.md)。
 
 > Troubleshooting: Vite binds to `localhost` (IPv6 `[::1]`) only. Use `http://localhost:9530`, not `http://127.0.0.1:9530` — the latter will fail to connect.
 
@@ -284,7 +291,7 @@ resources/gen-templates/   22 FreeMarker templates (backend / frontend / shared 
 
 ## 10. Quick Start
 
-### 1. Create the database (13 platform tables + default account admin/admin123)
+### 1. Create the database (13 platform tables; admin uses a one-time random password at first startup)
 
 ```bash
 mysql -uroot -p -e "CREATE DATABASE gen_platform DEFAULT CHARSET utf8mb4;"
@@ -338,7 +345,7 @@ npm install
 npm run dev
 ```
 
-The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120. Default account `admin / admin123`. Open `http://localhost:9530` (not `127.0.0.1` — Vite binds to localhost only).
+The frontend defaults to port **9530**, proxying `/dev-api` to backend port 8120. Default account `admin`, with a one-time random password printed to the backend startup log on first boot (no public default password). Open `http://localhost:9530` (not `127.0.0.1` — Vite binds to localhost only).
 
 ### 5. Key configuration items
 

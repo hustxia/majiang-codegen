@@ -24,6 +24,7 @@
  * 环境变量：CG_MYSQL / CG_DB_HOST / CG_DB_USER / CG_DB_PASSWORD / CG_JAVA_HOME / CG_SERVER_PORT
  */
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -189,9 +190,12 @@ if (WITH_SERVER) {
     ? path.join(process.env.CG_JAVA_HOME, 'bin', 'java.exe')
     : 'java'
   const url = `jdbc:mysql://${HOST}:3306/${DB}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true`
+  // Issue #11：默认 profile 不再内置 JWT 密钥，冒烟启动时注入一次性随机密钥
+  const smokeJwtSecret = randomBytes(32).toString('hex')
   const child = spawn(java, ['-jar', jar, `--server.port=${PORT}`,
     `--spring.datasource.url=${url}`, `--spring.datasource.username=${USER}`,
-    `--spring.datasource.password=${PASSWORD}`], { cwd: ROOT, stdio: 'ignore' })
+    `--spring.datasource.password=${PASSWORD}`, `--jwt.secret=${smokeJwtSecret}`],
+  { cwd: ROOT, stdio: 'ignore' })
   let healthy = false
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 1000))

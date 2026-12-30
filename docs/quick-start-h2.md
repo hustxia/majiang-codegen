@@ -30,7 +30,7 @@ java -jar target/codegen-server*.jar --spring.profiles.active=h2
 | Swagger UI | http://localhost:8120/swagger-ui.html |
 | 健康检查 | http://localhost:8120/actuator/health |
 | 默认账号 | `admin` |
-| 默认密码 | `admin123`（BCrypt 校验，种子在 V1.0__init.sql） |
+| 默认密码 | 无公开默认值；首次启动由 `SecurityBootstrapRunner` 生成 16 位一次性随机口令并打印到后端启动日志 |
 
 登录后可用：代码生成（表配置/批量接管/代码模板/生成台账）、系统管理、多系统台账、
 流水线（手动模式）、文档中心、测试中心、验证中心、i18n 等全部菜单。
