@@ -10,10 +10,10 @@ spring:
     include: local
   datasource:
     url: jdbc:mysql://localhost:3306/gen_platform?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    # 默认值是本机开发用的，生产必须用环境变量或 application-local.yml 覆盖：
-    # 仓库里的口令等于没有口令
+    # 无出厂口令：必须显式提供 DB_PASSWORD（docker compose 也会在缺失时直接报错），
+    # 本机可用 application-local.yml 或环境变量覆盖（Issue #11）
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
+    password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jackson:
     time-zone: Asia/Shanghai
@@ -88,10 +88,11 @@ logging:
   level:
     com.codegen: info
 
-# 生产部署必须用环境变量 JWT_SECRET 覆盖：拿到这个串就能伪造任意用户的 token。
-# 默认值只为「克隆下来直接能跑」，启动时会打 WARN 提醒。
+# 无出厂默认密钥：拿到公开密钥就能伪造任意管理员 token（Issue #11）。
+# 必须显式提供至少 32 字符的 JWT_SECRET，否则 JwtUtil 直接拒绝启动；
+# 仅 test / h2 / local / dev 本机开发 profile 允许退回进程内随机临时密钥。
 jwt:
-  secret: ${JWT_SECRET:codegen-platform-jwt-secret-key-2026-very-long}
+  secret: ${JWT_SECRET:}
   expire-hours: ${JWT_EXPIRE_HOURS:24}
 
 # ============================================================

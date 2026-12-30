@@ -22,6 +22,7 @@ logs/
 Thumbs.db
 
 # 本地环境覆盖（含数据库密码等，不入库）
+.env
 src/main/resources/application-local.yml
 src/main/resources/application-local.yaml
 src/main/resources/application-local.properties

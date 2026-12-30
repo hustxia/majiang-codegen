@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 临时探针：确认运行时 http.server.requests 的直方图桶是否可用（S8 排查 p95 恒 0）。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// Issue #11：默认 profile 不再内置 DB 口令 / JWT 密钥，探针只需指标配置，走 test profile
+@ActiveProfiles("test")
 class HistogramConfigProbeTest {
 
     @LocalServerPort

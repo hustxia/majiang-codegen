@@ -619,9 +619,10 @@ COMMENT ON TABLE `sys_dict_data` IS '字典数据表';
 
 ALTER TABLE `sys_dict_data` ALTER COLUMN `id` RESTART WITH 21;
 
+-- 管理员账号：admin（密码未知；SecurityBootstrapRunner 首次启动生成一次性随机口令并打印到启动日志）
 INSERT INTO `sys_user` (`id`,`username`,`password`,`nickname`,`email`,`phone`,`status`,`create_time`,`update_time`,`create_by`,`update_by`,`deleted`) VALUES
-(1,'admin','$2a$10$nBtf8GMTgvqaZpSotLFpROi8.Z0LRUmFpHhYj9E2wcqUHvYGhVKhW','超级管理员','admin@demo.local','',1,NOW(),NOW(),1,1,0)
-ON DUPLICATE KEY UPDATE `password`=VALUES(`password`), `nickname`=VALUES(`nickname`), `status`=1, `deleted`=0;
+(1,'admin','$2a$10$Ygi4s3I.r9YtCHdddDtazuf1Ci9nWlwAe1R.BhcX.hQ.tL7EF7D/u','超级管理员','admin@demo.local','',1,NOW(),NOW(),1,1,0)
+ON DUPLICATE KEY UPDATE `nickname`=VALUES(`nickname`), `status`=1, `deleted`=0;
 
 INSERT INTO `sys_role` (`id`,`code`,`name`,`status`,`create_time`,`update_time`,`create_by`,`update_by`,`deleted`) VALUES
 (1,'admin','超级管理员',1,NOW(),NOW(),1,1,0)

@@ -29,14 +29,21 @@
 mysql -uroot -p -e "CREATE DATABASE gen_platform DEFAULT CHARSET utf8mb4;"
 mysql -uroot -p gen_platform < docs/sql/V1.0__init.sql
 
-# 2. 跑后端
+# 2. 跑后端（DB_PASSWORD 与 JWT_SECRET 均无公开默认值）
 cp src/main/resources/application-local.yml.example src/main/resources/application-local.yml
+export DB_PASSWORD='<你的 MySQL 口令>'
+export JWT_SECRET=$(openssl rand -hex 32)   # 至少 32 字符；缺失或使用公开默认串会直接拒绝启动
 mvn package -DskipTests && java -jar target/codegen-server.jar
+# 首次启动会在后端日志中打印 admin 的一次性随机口令
 
 # 3. 跑前端
 cd ../codegen-web && npm install && npm run dev
-# 打开 http://localhost:9530  →  admin / admin123
+# 打开 http://localhost:9530  →  admin + 启动日志中的一次性随机口令
 ```
+> **Docker Compose**：`cp .env.example .env`，填入 `DB_PASSWORD` 与 `JWT_SECRET` 后执行
+> `docker compose up -d --build`。3306/8120 默认只绑定 `127.0.0.1`，缺少口令或密钥时
+> compose 直接报错退出；初始管理员口令见 `docker compose logs codegen-server`。详见
+> [Docker 快速开始](docs/quick-start-docker.md)。
 
 > 排错提示：Vite 只绑定 `localhost`（IPv6 `[::1]`），请用 `http://localhost:9530` 访问；用 `http://127.0.0.1:9530` 会连接失败。
 
@@ -282,7 +289,7 @@ resources/gen-templates/   22 个 FreeMarker 模板（backend / frontend / share
 
 ## 十、快速开始
 
-### 1. 建库（13 张平台表 + 默认账号 admin/admin123）
+### 1. 建库（13 张平台表；首次启动为 admin 生成一次性随机口令）
 
 ```bash
 mysql -uroot -p -e "CREATE DATABASE gen_platform DEFAULT CHARSET utf8mb4;"
@@ -336,7 +343,7 @@ npm install
 npm run dev
 ```
 
-前端默认端口 **9530**，`/dev-api` 代理到后端 8120。默认账号 `admin / admin123`。请用 `http://localhost:9530` 访问（不要用 `127.0.0.1`，Vite 只绑定 localhost）。
+前端默认端口 **9530**，`/dev-api` 代理到后端 8120。默认账号 `admin`，首次启动时在后端日志中打印一次性随机口令（不再提供公开默认密码）。请用 `http://localhost:9530` 访问（不要用 `127.0.0.1`，Vite 只绑定 localhost）。
 
 ### 5. 关键配置项
 
