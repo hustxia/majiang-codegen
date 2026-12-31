@@ -424,6 +424,15 @@ Related reading (community posts): see [`docs/blog/`](docs/blog/) for end-to-end
 
 ---
 
+## 15. Project Sponsorship
+
+Majiang CodeGen is free and open source under MulanPSL-2.0, with no feature held back. If it saves you the boilerplate work, you can support its maintenance via:
+
+- **GitHub Sponsors**: <https://github.com/sponsors/hustxia> (monthly or one-time)
+- **Free support matters just as much**: give it a ⭐ **Star**, open an **Issue**, send a **PR**, or share it with a colleague who needs it
+
+> Sponsorship is entirely voluntary, comes with no service commitment, and never affects how Issues or PRs are handled.
+
 ---
 
 <!-- TRAFFIC-BOOST:START -->
